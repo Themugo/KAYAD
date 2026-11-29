@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /cars/
+Allow: /showroom/
+Allow: /auction/
 
 # Block admin and private areas
 Disallow: /admin/*

@@ -5,6 +5,10 @@
   "installCommand": "npm ci",
   "rewrites": [
     {
+      "source": "/sitemap-:name(cars|dealers|auctions).xml",
+      "destination": "https://api.kayad.space/sitemap-:name.xml"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api.kayad.space/api/:path*"
     },
