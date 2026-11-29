@@ -14,6 +14,7 @@ import { findOne } from "../db/index.js";
 // goes through services/auctionClose.service.js.
 import { closeAuction } from "../services/auctionClose.service.js";
 import { startAuction, extendAuction } from "../services/auctionLifecycle.service.js";
+import { listAllFees, setFeeStatus } from "../services/auctionSuccessFee.service.js";
 
 const router = express.Router();
 
@@ -214,5 +215,20 @@ router.post(
     });
   }),
 );
+
+// =============================
+// 💼 SUCCESS FEES (what dealers owe KAYARD KE for sold auctions)
+// =============================
+router.get("/fees", requirePermission(PERM.MANAGE_AUCTIONS), asyncHandler(async (req, res) => {
+  const fees = await listAllFees({ status: req.query.status ? String(req.query.status) : undefined });
+  const owed = fees.filter((f) => f.status === "accrued").reduce((t, f) => t + f.feeAmount, 0);
+  res.json({ success: true, fees, totals: { owed } });
+}));
+router.post("/fees/:feeId/:action", requirePermission(PERM.MANAGE_AUCTIONS), asyncHandler(async (req, res) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(req.params.feeId))) return res.status(400).json({ success: false, message: "Invalid fee id" });
+  if (!["paid", "waived", "void"].includes(req.params.action)) return res.status(404).json({ success: false, message: "Unknown fee action" });
+  const fee = await setFeeStatus({ feeId: req.params.feeId, status: req.params.action, note: req.body?.note });
+  res.json({ success: true, fee });
+}));
 
 export default router;

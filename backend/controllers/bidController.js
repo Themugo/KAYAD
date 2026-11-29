@@ -20,6 +20,7 @@ import { assertBidderAuthorized } from "../services/auctionRegistration.service.
 import { findOne } from "../db/index.js";
 import { getAuctionFinancialPolicy, getAuctionSecurityHold } from "../services/auctionFinancialIntegrity.service.js";
 import { bidderNumber } from "../utils/bidderIdentity.js";
+import { assertNotDealershipInsider } from "../services/auctionConflictOfInterest.service.js";
 import { assertPrivateSellerAuctionEligible } from "../services/privateSellerAuctionEligibility.service.js";
 
 // =============================
@@ -80,6 +81,12 @@ const runAutoBidding = async (carId) => {
       currentBid: result.amount,
       bidsCount: Number(car.bidsCount || 0),
     });
+    try {
+      const { notifyAuctionBid } = await import("../services/auctionEngagement.service.js");
+      await notifyAuctionBid({ auctionId: carIdStr, amount: result.amount, bidderTag: "A bidder (auto-bid)", carTitle: car.title, organizerId: car.dealer || car.dealerId || car.dealer_id || null, excludeUserIds: [result.user_id] });
+      const { notifyOutbidLeader } = await import("../services/auctionEngagement.service.js");
+      await notifyOutbidLeader({ carId: carIdStr, newBidId: String(result.bid_id), newUserId: String(result.user_id), newAmount: Number(result.amount), carTitle: car.title });
+    } catch { /* best effort */ }
 
     logInfo("Auto-bid placed atomically", {
       carId,
@@ -182,6 +189,8 @@ export const placeBid = async (req, res) => {
         message: "You cannot bid on your own car",
       });
     }
+
+    await assertNotDealershipInsider({ dealerId: car.dealer || car.dealerId || car.dealer_id, userId });
 
     if (car.highestBidder?.toString() === userId) {
       return res.status(400).json({

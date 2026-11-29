@@ -78,7 +78,7 @@ jest.unstable_mockModule("../../services/auditService.js", () => ({
 jest.unstable_mockModule("../../services/auctionRegistration.service.js", () => ({
   assertBidderAuthorized: assertBidderAuthorizedMock,
 }));
-jest.unstable_mockModule("../../db/index.js", () => ({
+jest.unstable_mockModule("../../db/index.js", () => ({ findAll: async () => [],
   findOne: jest.fn().mockResolvedValue(null),
 }));
 jest.unstable_mockModule("../../services/auctionFinancialIntegrity.service.js", () => ({

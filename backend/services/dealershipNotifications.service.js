@@ -12,10 +12,10 @@ export async function dealershipStaffRecipients(dealerId, permission) {
   return [...new Set((rows || []).filter((m) => m.member && (!permission || m.permissions?.[permission] === true)).map((m) => String(m.member)))];
 }
 
-export async function notifyDealership(dealerId, { permission, title, message, type = "info", link = "/?nav=dealer-dashboard", data = {} }) {
+export async function notifyDealership(dealerId, { permission, title, message, type = "info", link = "/?nav=dealer-dashboard", data = {}, skipOwner = false }) {
   try {
     if (!dealerId) return { owner: false, staff: 0 };
-    const owner = await sendNotification({ userId: dealerId, title, message, type, link, data });
+    const owner = skipOwner ? true : await sendNotification({ userId: dealerId, title, message, type, link, data });
     let staff = 0;
     for (const memberId of await dealershipStaffRecipients(dealerId, permission)) {
       if (memberId === String(dealerId)) continue;

@@ -34,8 +34,18 @@ export async function getAuctionRoomState(auctionId) {
   const biddingOpen = liveByStatus && (!Number.isFinite(endsAtMs) || endsAtMs > now);
   const registrationOpen = !biddingOpen && !startedBySchedule && (!Number.isFinite(registrationDeadlineMs) || registrationDeadlineMs >= now);
 
+  // What the commitment is, never where to send money (the STK prompt does that): amount, who collects it, and whether it is refundable.
+  const c = config.commitment || {};
+  const commitment = c.required ? {
+    required: true, type: c.type || "fixed", amount: Number(c.amount) || 0, percent: Number(c.percent) || 0,
+    refundable: c.refundable !== false, collectedBy: c.recipient === "platform" ? "platform" : "dealer",
+  } : { required: false };
+
   return {
     auctionId: String(auctionId),
+    // Authoritative clock: clients correct their countdown by (serverTime - their own clock), so a phone with a wrong clock still sees the true time left.
+    serverTime: new Date(now).toISOString(),
+    commitment,
     publicationStatus: setup.publication_status,
     auctionStatus: car.auctionStatus || car.auction_status || "scheduled",
     biddingOpen,

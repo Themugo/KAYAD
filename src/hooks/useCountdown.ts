@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { serverNow } from '../utils/serverClock';
 
 export interface CountdownResult {
   /** Milliseconds remaining, clamped to 0 once the deadline has passed. */
@@ -44,17 +45,17 @@ export function useCountdown(targetIso: string | Date | null | undefined, urgenc
     () => (targetIso ? new Date(targetIso).getTime() : null),
     [targetIso instanceof Date ? targetIso.getTime() : targetIso]
   );
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => serverNow());
 
   useEffect(() => {
     if (!targetMs) return;
-    const msLeft = targetMs - Date.now();
+    const msLeft = targetMs - serverNow();
     // Inside the urgency window (or already past it) - tick every
     // second for a live countdown. Otherwise, a full minute is fine;
     // nothing meaningfully changes for the user between minute ticks
     // this far out, and it's far cheaper across a whole grid.
     const intervalMs = msLeft <= urgencyThresholdMs ? 1000 : 60_000;
-    const timer = setInterval(() => setNow(Date.now()), intervalMs);
+    const timer = setInterval(() => setNow(serverNow()), intervalMs);
     return () => clearInterval(timer);
   }, [targetMs, urgencyThresholdMs, now]);
 

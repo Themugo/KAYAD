@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { findById, findOne } from "../db/index.js";
+import { findById, findOne, findAll } from "../db/index.js";
 import { getSupabase } from "../utils/supabase.js";
 import { bidderNumber } from "../utils/bidderIdentity.js";
 import { getIO } from "../utils/io.js";
@@ -176,11 +176,66 @@ export async function getInsights({ auctionId, user }) {
 }
 
 // ── Follower notifications ───────────────────────────────────
-export async function notifyAuctionFollowers({ auctionId, eventType, title, message, excludeUserIds = [] }) {
+export async function notifyAuctionFollowers({ auctionId, eventType, title, message, excludeUserIds = [], eventId = null }) {
   try {
     const { data } = await sb().from("auction_follows").select("user_id").eq("auction_id", auctionId).limit(2000);
     const skip = new Set(excludeUserIds.filter(Boolean).map(String));
-    await Promise.all((data || []).filter((f) => !skip.has(String(f.user_id))).map((f) => emitCommunication({ userId: f.user_id, eventType, title, message, channels: ["in_app"], metadata: { carId: auctionId } }).catch(() => {})));
+    await Promise.all((data || []).filter((f) => !skip.has(String(f.user_id))).map((f) => emitCommunication({ userId: f.user_id, eventType, title, message, channels: ["in_app"], metadata: { carId: auctionId, ...(eventId ? { eventId } : {}) } }).catch(() => {})));
   } catch { /* follower notices are best effort and must never block an auction transition */ }
 }
+
+/** One confirmed bid, told to the people who care in real time: the organising dealer (and the staff who handle the car) and followers.
+ *  In-app only (instant, free, no email flood); the bidder and the outbid bidder are told by the payment/auction paths. Best effort. */
+export async function notifyAuctionBid({ auctionId, amount, bidderTag = "A bidder", carTitle = null, organizerId = null, excludeUserIds = [] }) {
+  try {
+    const title = carTitle ? `New bid on ${carTitle}` : "New bid on your auction";
+    const message = `${bidderTag} bid KES ${Number(amount || 0).toLocaleString("en-KE")}.`;
+    if (organizerId) {
+      const { notifyDealership } = await import("./dealershipNotifications.service.js");
+      await notifyDealership(organizerId, { permission: "canEditCars", title, message, type: "auction", link: `/auction/${auctionId}`, data: { carId: String(auctionId), amount: Number(amount || 0) } });
+    }
+    await notifyAuctionFollowers({ auctionId, eventType: COMMUNICATION_EVENTS.AUCTION_BID_RECEIVED, title: carTitle ? `New bid: ${carTitle}` : "New bid on an auction you follow", message, excludeUserIds, eventId: `bid-${auctionId}-${Number(amount || 0)}-${Date.now()}` });
+  } catch { /* live-room notices must never affect a bid */ }
+}
+/** The auction has just gone live: everyone cleared to bid (commitment paid, registration active) is told, with the room link. In-app + e-mail. Best effort. */
+export async function notifyAuctionStartedToRegistrants({ carId, carTitle = null, auctionEnd = null, excludeUserIds = [] }) {
+  try {
+    const regs = await findAll("auction_registrations", { filters: { auctionId: carId, status: "active" }, limit: 2000 });
+    const skip = new Set(excludeUserIds.filter(Boolean).map(String));
+    const ids = [...new Set((regs || []).map((r) => String(r.bidderId || r.bidder_id || "")).filter((id) => id && !skip.has(id)))];
+    const ends = auctionEnd ? new Date(auctionEnd).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }) : null;
+    const link = `${String(process.env.FRONTEND_URL || "").replace(/\/$/, "")}/auction/${carId}`;
+    await Promise.all(ids.map((userId) => emitCommunication({
+      userId, eventType: COMMUNICATION_EVENTS.AUCTION_STARTED, title: "The auction is live: bid now",
+      message: `${carTitle || "The auction you registered for"} is now open for bidding${ends ? ` and closes at ${ends} (EAT, it extends if bids arrive in the final minutes)` : ""}. Enter the room: ${link}`,
+      channels: ["in_app", "email"], metadata: { carId: String(carId), eventId: `started-${carId}`, link: `/auction/${carId}` },
+    }).catch(() => {})));
+    return ids.length;
+  } catch { return 0; }
+}
+
+/** The bidder who held the lead until this bid is told, right away (in-app + e-mail), that they were outbid and what it takes to regain the lead.
+ *  Works for manual and automatic (proxy) bids: the displaced leader is the highest earlier confirmed bid by someone else. Best effort. */
+export async function notifyOutbidLeader({ carId, newBidId, newUserId, newAmount, carTitle = null }) {
+  try {
+    const bids = await findAll("bids", { filters: { carId, status: "paid" }, limit: 500 });
+    let leader = null;
+    for (const b of bids || []) {
+      const uid = String(b.user || b.userId || b.user_id || "");
+      if (!uid || uid === String(newUserId) || String(b.id || b._id) === String(newBidId)) continue;
+      if (Number(b.amount || 0) >= Number(newAmount || 0)) continue;
+      if (!leader || Number(b.amount) > Number(leader.amount)) leader = { userId: uid, amount: Number(b.amount) };
+    }
+    if (!leader) return null;
+    return await emitCommunication({
+      userId: leader.userId,
+      eventType: COMMUNICATION_EVENTS.OUTBID,
+      title: "You have been outbid",
+      message: `A higher bid of KES ${Number(newAmount).toLocaleString("en-KE")} was placed on ${carTitle || "this vehicle"}. Your last bid was KES ${leader.amount.toLocaleString("en-KE")}. Open the auction to bid again.`,
+      channels: ["in_app", "email"],
+      metadata: { carId: String(carId), eventId: `outbid-${newBidId}`, currentBid: Number(newAmount), link: `/auction/${carId}` },
+    });
+  } catch { return null; }
+}
+
 export { COMMUNICATION_EVENTS };

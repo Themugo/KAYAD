@@ -16,7 +16,7 @@ const builder = (name) => {
 };
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ rpc: async (n, a) => { state.rpc.push([n, a]); return state.rpcResult; }, from: builder }) }));
 jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: () => ({ to: () => ({ emit: (e, p) => state.emitted.push([e, p]) }), sockets: { adapter: { rooms: new Map([[`car_${A}`, new Set(["s1", "s2", "s3"])]]) } } }) }));
-jest.unstable_mockModule("../../db/index.js", () => ({
+jest.unstable_mockModule("../../db/index.js", () => ({ findAll: async () => [],
   findById: async () => ({ id: A }),
   findOne: async () => ({ publicationStatus: "published", organizerId: "owner1" }),
 }));

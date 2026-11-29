@@ -13,6 +13,11 @@ export const DEFAULT_AUCTION_PLATFORM_POLICY = {
   highValueDepositKes: 50000,
   commitmentCreditTowardWinningPayment: true,
   nonWinnerCommitmentRefundRequired: true,
+  // KAYARD KE's charge to the DEALER for a successful (sold) auction. 0 = not charging yet; the owner sets the rate in the admin
+  // policy. successFeeMinKes / successFeeMaxKes clamp the fee (max 0 = no cap). Never charged to bidders.
+  successFeePercent: 0,
+  successFeeMinKes: 0,
+  successFeeMaxKes: 0,
 };
 
 export async function getAuctionPlatformPolicy() {
@@ -81,6 +86,10 @@ export async function setAuctionPlatformPolicy({ config, actorId }) {
     if (typeof normalized[key] !== "boolean") {
       throw Object.assign(new Error(`Invalid auction platform policy: ${key} must be boolean`), { status: 400 });
     }
+  }
+  const pct = Number(normalized.successFeePercent), min = Number(normalized.successFeeMinKes), max = Number(normalized.successFeeMaxKes);
+  if (![pct, min, max].every(Number.isFinite) || pct < 0 || pct > 20 || min < 0 || max < 0 || (max > 0 && max < min)) {
+    throw Object.assign(new Error("Invalid success fee: percent must be 0-20, minimum/maximum must be 0 or more, and maximum (when set) cannot be below the minimum"), { status: 400 });
   }
   const existing = await findOne("auction_platform_policies", { id: 1 });
   const payload = { id: 1, config: normalized, updated_by: actorId, updated_at: new Date().toISOString() };

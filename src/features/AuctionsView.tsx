@@ -392,6 +392,21 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
         </div>
       </section>
 
+      <ol className="auction-journey-strip" aria-label="How a KAYARD KE auction works" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 10, listStyle: 'none', padding: 0, margin: 0 }}>
+        {[
+          ['1', 'Browse', 'Cars on auction show a badge and countdown.'],
+          ['2', 'Pay commitment', 'A refundable fee, paid by M-Pesa straight to the dealer.'],
+          ['3', 'Join the room', 'Email confirmation, then bid live with instant alerts.'],
+          ['4', 'Win and certificate', 'Highest bidder is notified and gets a certificate.'],
+          ['5', 'Settle or refund', 'Winner pays the balance to the dealer; others are refunded.'],
+        ].map(([n, h, t]) => (
+          <li key={n} style={{ border: '1px solid #dbe7ea', borderRadius: 12, padding: '10px 12px', background: '#f6fbfc' }}>
+            <strong style={{ color: '#176B87' }}>{n}. {h}</strong>
+            <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>{t}</div>
+          </li>
+        ))}
+      </ol>
+
       {message && <div className="p-3 rounded-xl bg-[#EEF7F5] text-[#12576D] text-sm">{message}</div>}
 
       {/* The vehicle stays visually dominant, but the auction — urgency,

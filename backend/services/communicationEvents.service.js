@@ -16,6 +16,12 @@ export const COMMUNICATION_EVENTS = Object.freeze({
   AUCTION_ENDING_SOON: "auction.ending_soon",
   AUCTION_WON: "auction.won",
   AUCTION_LOST: "auction.lost",
+  AUCTION_COMMITMENT_CONFIRMED: "auction.commitment_confirmed",
+  AUCTION_BID_RECEIVED: "auction.bid_received", // to the organising dealer
+  AUCTION_SOLD: "auction.sold", // to the organising dealer when the auction closes
+  AUCTION_REFUND_REQUESTED: "auction.refund_requested", // loser -> dealer
+  AUCTION_REFUND_SENT: "auction.refund_sent", // dealer -> loser
+  AUCTION_FEE_ACCRUED: "auction.fee_accrued", // KAYARD KE -> dealer, success fee on a completed sale
   PAYMENT_SUCCESS: "payment.succeeded",
   PAYMENT_FAILED: "payment.failed",
   RECEIPT_ISSUED: "payment.receipt_issued",
@@ -65,27 +71,76 @@ export async function emitToUserFromRecord(userId, payload) {
   return emitCommunication({ userId, ...payload });
 }
 
-export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, carTitle }) {
-  const bids = await findAll("bids", { filters: { car: carId, status: "lost" }, limit: 500 });
-  const loserIds = bids.map((b) => b.user || b.userId).filter((id) => String(id) !== String(winnerUserId));
+const money = (n) => `KES ${Number(n || 0).toLocaleString("en-KE")}`;
+const auctionLink = (carId) => `${String(process.env.FRONTEND_URL || "").replace(/\/$/, "")}/auction/${carId}`;
+
+/**
+ * Everything that happens when an auction closes, to everyone who must hear about it:
+ *  - the winner (certificate link + balance due),
+ *  - every other holder of a paid commitment AND every losing bidder (what to do next depends on who holds their money),
+ *  - the organising dealer (result, refunds due, success fee),
+ *  - followers (in-app).
+ */
+export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, carTitle, outcome = null, organizerId = null, fee = null }) {
+  const title = carTitle || "the vehicle";
+  const isSale = Boolean(winnerUserId) && outcome?.status !== "no_sale";
+  const bids = await findAll("bids", { filters: { car: carId, status: "lost" }, limit: 500 }).catch(() => []);
+  const holds = await findAll("auction_security_holds", { filters: { auction_id: carId, hold_type: "commitment" }, limit: 1000 }).catch(() => []);
+
+  // bidderId -> custody of that bidder's commitment ("dealer" = paid straight to the dealer, anything else = held by KAYARD KE)
+  const custodyOf = new Map();
+  for (const h of holds || []) {
+    if (["failed", "cancelled", "pending"].includes(h.status)) continue;
+    custodyOf.set(String(h.bidderId || h.bidder_id), (h.custody || "kayad") === "dealer" ? "dealer" : "kayad");
+  }
+  const skip = String(winnerUserId || "");
+  const bidLoserIds = (bids || []).map((b) => String(b.user || b.userId));
+  const loserIds = [...new Set([...bidLoserIds, ...custodyOf.keys()])].filter((id) => id && id !== skip && id !== "undefined" && id !== "null");
+
   const jobs = [];
-  if (winnerUserId) jobs.push(emitCommunication({
+  if (isSale) jobs.push(emitCommunication({
     userId: winnerUserId,
     eventType: COMMUNICATION_EVENTS.AUCTION_WON,
-    title: "Auction won",
-    message: `Congratulations. You won ${carTitle || "the vehicle"} with a bid of KES ${Number(winnerAmount || 0).toLocaleString("en-KE")}. Open the auction page to view your winner certificate and complete payment before the deadline shown there.`,
+    title: "You won the auction",
+    message: `Congratulations. You won ${title} with a bid of ${money(winnerAmount)}. Open ${auctionLink(carId)} to view and print your winner certificate and to see the balance and payment deadline.`,
     channels: ["in_app", "email", "sms", "whatsapp"],
-    metadata: { carId, winnerAmount },
+    metadata: { carId, winnerAmount, eventId: `won-${outcome?.id || carId}-${winnerUserId}`, link: auctionLink(carId) },
   }));
-  for (const userId of loserIds) jobs.push(emitCommunication({
-    userId,
-    eventType: COMMUNICATION_EVENTS.AUCTION_LOST,
-    title: "Auction ended",
-    message: `${carTitle || "The vehicle"} auction has ended. Your bid was not the winning bid. If you paid a bid commitment, open the auction page to refund it to your KAYARD KE wallet or your M-Pesa.`,
-    channels: ["in_app", "email", "sms"],
-    metadata: { carId },
-  }));
+
+  for (const userId of loserIds) {
+    const dealerHeld = custodyOf.get(userId) === "dealer";
+    const refundNote = !custodyOf.has(userId) ? ""
+      : dealerHeld ? " Your commitment was paid directly to the dealer: open the auction page and choose Request refund, and the dealer will send it to you and notify you."
+        : " Your commitment is held by KAYARD KE: open the auction page to refund it to your KAYARD KE wallet or your M-Pesa.";
+    jobs.push(emitCommunication({
+      userId,
+      eventType: COMMUNICATION_EVENTS.AUCTION_LOST,
+      title: isSale ? "Auction ended" : "Auction ended without a sale",
+      message: isSale
+        ? `${title} auction has ended. Your bid was not the winning bid.${refundNote}`
+        : `${title} auction ended without a sale (reserve not met or no qualifying bid).${refundNote}`,
+      channels: ["in_app", "email", "sms"],
+      metadata: { carId, eventId: `close-${outcome?.id || carId}`, link: auctionLink(carId) },
+    }));
+  }
+
+  if (organizerId) {
+    const refundsDue = loserIds.filter((id) => custodyOf.get(id) === "dealer").length;
+    const { notifyDealership } = await import("./dealershipNotifications.service.js");
+    jobs.push(emitCommunication({
+      userId: organizerId,
+      eventType: COMMUNICATION_EVENTS.AUCTION_SOLD,
+      title: isSale ? "Your auction sold" : "Your auction ended without a sale",
+      message: isSale
+        ? `${title} sold for ${money(winnerAmount)}. ${refundsDue ? `${refundsDue} losing bidder${refundsDue === 1 ? "" : "s"} paid their commitment directly to you and can now request a refund: open Auction money in your dealer area (/dealer/auction-money). ` : ""}${fee ? `KAYARD KE success fee: ${money(fee.feeAmount)}. ` : ""}The winner settles the balance with you directly using your selected payment methods.`
+        : `${title} ended without a sale. ${refundsDue ? `${refundsDue} bidder${refundsDue === 1 ? "" : "s"} paid their commitment directly to you and are owed a refund: open Auction money in your dealer area (/dealer/auction-money).` : "No commitment refunds are owed to you."}`,
+      channels: ["in_app", "email"],
+      metadata: { carId, winnerAmount, refundsDue, eventId: `sold-${outcome?.id || carId}`, link: "/dealer/auction-money" },
+    }).catch(() => {}));
+    jobs.push(notifyDealership(organizerId, { permission: "canEditCars", title: isSale ? "Auction sold" : "Auction ended without a sale", message: `${title}${isSale ? ` sold for ${money(winnerAmount)}` : " had no sale"}.`, type: "auction", link: "/dealer/auction-money", skipOwner: true }).catch(() => {}));
+  }
+
   const { notifyAuctionFollowers } = await import("./auctionEngagement.service.js");
-  jobs.push(notifyAuctionFollowers({ auctionId: carId, eventType: COMMUNICATION_EVENTS.AUCTION_LOST, title: "Auction you follow has ended", message: `${carTitle || "The vehicle"} has closed${winnerAmount ? ` at KES ${Number(winnerAmount).toLocaleString("en-KE")}` : ""}.`, excludeUserIds: [winnerUserId, ...loserIds] }));
+  jobs.push(notifyAuctionFollowers({ auctionId: carId, eventType: COMMUNICATION_EVENTS.AUCTION_LOST, title: "Auction you follow has ended", message: `${title} has closed${isSale && winnerAmount ? ` at ${money(winnerAmount)}` : " without a sale"}.`, excludeUserIds: [winnerUserId, ...loserIds] }));
   return Promise.all(jobs);
 }

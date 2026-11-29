@@ -24,7 +24,11 @@ const run = (actorRole, { audit = true } = {}) => asyncHandler(async (req, res) 
 });
 
 // ---- seller -------------------------------------------------------------------------------------------------------------------
-router.post("/seller/proposals", protect, asyncHandler(async (req, res) => {
+// Owner decision (2026-11-29): personal accounts cannot run auctions yet (anti-scam). Dealers only. Switch on later with PRIVATE_SELLER_AUCTIONS_ENABLED=true.
+const personalAuctionsOpen = (req, res, next) => process.env.PRIVATE_SELLER_AUCTIONS_ENABLED === "true"
+  ? next()
+  : res.status(403).json({ success: false, code: "PERSONAL_AUCTIONS_NOT_OPEN", message: "Auctions are open to verified dealers only for now. You can still list your vehicle at a fixed price." });
+router.post("/seller/proposals", protect, personalAuctionsOpen, asyncHandler(async (req, res) => {
   const idem = requireIdempotencyKey(req);
   const result = await createProposal({ carId: req.body?.carId, sellerUserId: req.user.id, idem });
   await logActionFromReq(req, "private_seller_auction_proposal_created", { target: req.body?.carId, targetModel: "Car", details: { idempotent: Boolean(result?.idempotent) } }).catch(() => {});

@@ -6,7 +6,7 @@ const CAR = "05752bf6-34b9-40e2-8566-68c01f133179";
 const stk = jest.fn(async () => ({ CheckoutRequestID: "ws_1" }));
 const gate = jest.fn();
 const db = {
-  findById: jest.fn(async () => ({ id: CAR })),
+  findAll: jest.fn(async () => []), findById: jest.fn(async () => ({ id: CAR })),
   findOne: jest.fn(async (t) => (t === "auction_setups" ? { car_id: CAR, publication_status: "published", config: { commitment: { recipient: "organizer", recipientAccount: "SCAMMER-TILL" } } } : null)),
   create: jest.fn(async (_t, d) => ({ id: "tx", ...d })),
   update: jest.fn(async () => ({})),

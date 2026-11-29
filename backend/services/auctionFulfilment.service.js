@@ -7,6 +7,7 @@ import { openDispute as openEscrowDispute } from "./dispute.service.js";
 import { governanceService } from "../governance/services/governanceService.js";
 import { assertBidderAuthorized } from "./auctionRegistration.service.js";
 import { getSupabase } from "../utils/supabase.js";
+import { voidFeeForOutcome, accrueSuccessFee } from "./auctionSuccessFee.service.js";
 
 const nowIso = () => new Date().toISOString();
 const error = (message, status = 409, code = null) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
@@ -239,6 +240,7 @@ export async function cancelAuctionOutcome({ outcomeId, actorId, reason, req = n
     transfer_status: "blocked",
   });
   await update("cars", outcome.car_id, { allow_bid: false, auction_status: "ended", sold: false, status: "available" }).catch(() => {});
+  await voidFeeForOutcome(outcome.id, "outcome_cancelled");
   await recordFulfilmentEvent({ outcomeId: outcome.id, eventType: "outcome_cancelled", fromStatus: outcome.status, toStatus: "cancelled", actorId, notes: reason });
   await logActionFromReq(req, "auction_outcome_cancelled", { target: outcome.car_id, targetModel: "Car", details: { outcomeId: outcome.id, actorId, reason } }).catch(() => {});
   return updated;
@@ -339,6 +341,7 @@ export async function reawardAuctionOutcome({ outcomeId, actorId, req = null }) 
     channels: ["in_app", "email", "sms", "whatsapp"],
     metadata: { auctionOutcomeId: outcome.id, carId: outcome.car_id, reawardCount: Number(outcome.reaward_count || 0) + 1 },
   }).catch(() => {});
+  await accrueSuccessFee({ outcome: { ...updated, organizerId: updated.organizerId || updated.organizer_id || outcome.organizer_id, carId: outcome.car_id } });
   await recordFulfilmentEvent({ outcomeId: outcome.id, eventType: "reawarded", fromStatus: outcome.status, toStatus: updated.status, actorId, metadata: { previousWinner, newWinner: candidate.user_id, newBidId: candidate.id } });
   await logActionFromReq(req, "auction_outcome_reawarded", { target: outcome.car_id, targetModel: "Car", details: { outcomeId: outcome.id, actorId, newWinner: candidate.user_id, newBidId: candidate.id } }).catch(() => {});
   return updated;

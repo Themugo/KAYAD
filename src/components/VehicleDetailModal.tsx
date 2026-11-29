@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { Modal, Badge, Button, Card, LazyImage } from './ui';
 import { VehicleInspectionSection } from './detail/VehicleInspectionSection';
+import AuctionDetailsPanel from './detail/AuctionDetailsPanel';
 
 interface VehicleDetailModalProps {
   vehicle: Vehicle | null;
@@ -635,6 +636,8 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </div>
 
               </div>
+
+              {isAuction && <AuctionDetailsPanel vehicleId={String(vehicle.id)} onOpenRoom={onViewAuctionLot ? () => onViewAuctionLot(vehicle) : undefined} />}
 
               {/* PRIMARY PURCHASE ACTIONS */}
               <div className="space-y-2.5">
