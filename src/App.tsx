@@ -47,6 +47,7 @@ import { getCars, getCarById, mapBackendCarToVehicle, VehicleApiError } from './
 import { useVehicleCollections } from './hooks/useVehicleCollections';
 import AnalyticsBeacon from './components/AnalyticsBeacon';
 import DesignPreviewBanner from './components/DesignPreviewBanner';
+import { useMyDealership } from './features/DealershipWorkspace/useMyDealership';
 import { AuthProvider, useAuth, RequireAuth, RequireDealer, RequireDealerApplicant, RequireAdmin, SessionRecovery } from './context/AuthContext';
 import { NotificationProvider, useNotifications } from './context/NotificationContext';
 import { SocketProvider } from './context/SocketContext';
@@ -927,6 +928,15 @@ function FooterLogo() {
   return <img src={custom ? branding.logoUrl : DEFAULT_LOGO_DARK_URL} alt="" aria-hidden="true" width={95} height={32} className="h-8 w-auto max-w-[140px] object-contain shrink-0" decoding="async" />;
 }
 
+/** Dealer owners, admins, AND personal accounts that work for a dealership (the server still decides: the page shows what it is allowed to and refuses the rest). */
+function RequireDealerOrTeamMember({ children }: { children: React.ReactNode }) {
+  const { user, isDealer, isAdmin, loading, isAuth } = useAuth();
+  const mine = useMyDealership(user?.id, user?.role);
+  if (loading || (mine.loading && !isDealer && !isAdmin)) return <div className="loading-center"><div className="spinner" /></div>;
+  if (!isAuth || (!isDealer && !isAdmin && !mine.membership)) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
 function DealerJourneySurface({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen min-w-0 bg-[#F6FAF9]">
@@ -1009,7 +1019,7 @@ function AuthRouteSurface() {
   if (path === '/dealer/setup') return <DealerJourneySurface><DealerTeamInvite /></DealerJourneySurface>;
   if (path === '/dealer/onboarding') return <RequireAuth><RequireDealerApplicant><DealerJourneySurface><DealerOnboarding /></DealerJourneySurface></RequireDealerApplicant></RequireAuth>;
   if (path === '/dealer/auction-setup') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionSetupWizard /></DealerJourneySurface></RequireDealer></RequireAuth>;
-  if (path === '/dealer/payment-methods') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerBalanceMethods /></DealerJourneySurface></RequireDealer></RequireAuth>;
+  if (path === '/dealer/payment-methods') return <RequireAuth><RequireDealerOrTeamMember><DealerJourneySurface><DealerBalanceMethods /></DealerJourneySurface></RequireDealerOrTeamMember></RequireAuth>;
   if (path === '/dealer/auction-money') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionMoney /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path === '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperations /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path.startsWith('/dealer/auction-operations/') && path !== '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperationCase /></DealerJourneySurface></RequireDealer></RequireAuth>;

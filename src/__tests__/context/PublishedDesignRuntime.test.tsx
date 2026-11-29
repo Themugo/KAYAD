@@ -27,10 +27,14 @@ describe('the PUBLISHED design reaches the real public components', () => {
   test('branding provider applies colours, brand text and supported fonts site-wide', async () => {
     render(<BrandingProvider><Probe /></BrandingProvider>);
     await waitFor(() => expect(screen.getByTestId('probe').textContent).toBe('SPRING|#AA0000|Spring ltd'.replace('ltd', 'Ltd')));
+    // The text appears when React commits the render; the CSS variables are written by PASSIVE effects that may flush a moment later
+    // (this was the load-dependent race). Wait for the observable outcome instead of reading it immediately.
     const root = document.documentElement.style;
-    expect(root.getPropertyValue('--brand')).toBe('#AA0000');
-    expect(root.getPropertyValue('--font-display')).toContain('Georgia');
-    expect(root.getPropertyValue('--font-sans')).toContain('Arial');
+    await waitFor(() => {
+      expect(root.getPropertyValue('--brand')).toBe('#AA0000');
+      expect(root.getPropertyValue('--font-display')).toContain('Georgia');
+      expect(root.getPropertyValue('--font-sans')).toContain('Arial');
+    });
   });
   test('an unsupported saved font is ignored instead of breaking typography', async () => {
     publicConfig.config.fontDisplay = 'Comic Sans'; publicConfig.config.fontBody = undefined;

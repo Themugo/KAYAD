@@ -289,9 +289,14 @@ describe("collection", () => {
     expect(T().analytics_sessions[0].device_class).toBe("desktop");
   });
   test("the event time is the server's, not the client's", async () => {
+    // Bracket the request instead of comparing with a fixed 5 s window: the stored time must fall between "before the call" and
+    // "after the call returned" however slow the machine is, which is exactly "the server stamped it".
     const before = Date.now();
     await collect({ visitorId: uid(), sessionId: uid() });
-    expect(Math.abs(new Date(T().analytics_events[0].occurred_at).getTime() - before)).toBeLessThan(5000);
+    const after = Date.now();
+    const at = new Date(T().analytics_events[0].occurred_at).getTime();
+    expect(at).toBeGreaterThanOrEqual(before - 1);
+    expect(at).toBeLessThanOrEqual(after + 1);
   });
   test("a returning visit in a new session keeps the original first_seen", async () => {
     const v = uid();
