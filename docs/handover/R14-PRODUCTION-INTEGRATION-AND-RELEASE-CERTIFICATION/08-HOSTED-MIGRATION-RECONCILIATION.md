@@ -1,0 +1,32 @@
+# 08 — Hosted migration reconciliation (R14, read-only, object-level)
+
+**Evidence class:** hosted Supabase project `KAYARD KE` (Postgres 17), **SELECT-only** catalogue queries and `list_migrations`, 2026-11-29. Nothing was written or applied. Source: 221 repo migration files.
+
+## Method (R14 improvement over R13)
+R13 compared file names. R14 parsed every repo migration for the objects it creates (`CREATE TABLE`, `CREATE FUNCTION`, `ALTER TABLE … ADD COLUMN`) and probed the **hosted catalogue for each object**. Filename matching is not used as proof of anything.
+Parsed: 247 tables, 184 functions, 363 added columns. Probed (functions limited to the ones the application calls, columns to the application-critical subset).
+
+## Findings (facts)
+1. Ledger: 134 recorded migrations. Names do not line up with repo files (timestamp and descriptive-name drift, ~39 effect-capture entries).
+2. **40 of 247 repo tables are ABSENT on hosted:** admin_alerts, announcements, auction_comment_reports, auction_comments, auction_daily_visits, auction_follows, auction_fulfilment_events, auction_likes, **auction_platform_fees**, auction_registration_events, **auction_registrations**, **auction_security_holds**, auction_watch_peaks, chat_message_idempotency, chat_message_outbox, **dealer_balance_payment_methods**, dealer_payment_accounts, dealer_suspension_requests, dealer_team_temporary_grants, featured_vehicle_campaign_history, featured_vehicle_campaigns, feedback, hero_placements, hero_slides, private_seller_auction_evidence_events, private_seller_auction_proposals, private_seller_capabilities, private_seller_listing_visibility_events, provider_service_capabilities, report_corrections, report_versions, reports, **site_designs, site_design_publications**, vehicle_custody_capabilities, vehicle_custody_capability_events, **wallets, wallet_transactions, wallet_withdrawals**, webhooks. (Some may be intentionally superseded; each needs a per-migration decision — see matrix classes below.)
+3. **31 application-called functions ABSENT:** apply_private_seller_listing_visibility, handle_new_user, kayad__org_actor, kayad_append_chat_message_idempotent, kayad_append_support_message, kayad_auction_engagement_counts/insights, **kayad_auction_refund_to_wallet_atomic, kayad_auction_request_refund_atomic, kayad_dealer_mark_hold_refunded_atomic**, kayad_chat_outbox_stats, kayad_claim_chat_outbox, kayad_complete_escrow_refund_atomic, kayad_default_auction_winner_atomic, kayad_forfeit_auction_winner_security_holds_atomic, kayad_org_booking_assign, kayad_org_branch_create, kayad_org_member_invite, kayad_psap_create, kayad_reaward_auction_outcome_atomic, kayad_reconcile_auction_security_holds_atomic, kayad_reconciliation_issue_rows, kayad_record_auction_visit, kayad_record_auction_watch_peak, **kayad_settle_auction_security_hold_atomic, kayad_settle_auction_winner_payment_atomic**, kayad_start_scheduled_auction_atomic, kayad_support_create_case, kayad_wallet_request_withdrawal_atomic, kayad_wallet_withdrawal_result_atomic, prevent_late_auction_registration.
+4. **Application-critical columns ABSENT (32 probed misses):** auction_outcomes.{collection_reference, commitment_applied_amount, payment_due_amount, security_reconciliation_status}, auction_security_holds.* (table absent), cars.{creation_idempotency_key, creation_request_hash}, dealers.{logo_url, banner_url}, platform_config.{hero_car_ids, hero_card_content, hero_commercial, hero_featured_mode, hero_presentation, navigation}, inspection_staff.{access_role, branch_id}, inspection_bookings.branch_id, inspection_branches.status, support_tickets.row_version, hero_slides.layout, ad_slots.display_mode, dealer_suspension_requests.request_type, private_seller_auction_proposals.inspection_booking_id, escrows.{disputetitle, disputereason, disputeinspectionid, lastactionkey} (escrow dispute columns may be renamed — manual review), cms_faqs.next_step, cars.{ispaid, statements} (possibly obsolete — manual review).
+5. **Present (verified):** auction_setups, auction_outcomes (older shape), auction_platform_policies, kayad_place_bid_atomic, kayad_auto_bid_atomic, kayad_settle_bid_payment_atomic, communication_deliveries (+ idempotency_key, retry_count, next_retry_at, dead_letter status), communication_event_controls (+ `payment.receipt_issued` row), webhook_events.dedupe_key, payments.processed/metadata/result_desc, a unique `checkout_request_id` index, marketplace_offer_settlements, purchase_outcomes, reconciliation_reports, dealer_teams, notifications.
+
+## What this means in plain terms
+Hosted today lacks the **auction registration, commitment-hold, refund, success-fee, wallet, site-design, homepage-hero-config, listing-idempotency and dealer-branding** schema that the current code expects. Backend paths touching those will fail or silently degrade on hosted. R13/R14 code must NOT be treated as production-compatible until the migration sequence in `09` is applied and verified. The Mongo-compat shim returns errors for unknown columns/tables, so failures are loud, not silent, but they are real.
+
+## Classification of the repo chain (R14 taxonomy)
+| Class | Evidence-based status |
+|---|---|
+| 1 Applied and verified | Early foundational chain through the 2026-09-22 effect-capture set, and the objects in item 5 |
+| 3 Schema present, ledger missing | communication idempotency / dead-letter / retry columns; webhook dedupe; payments processed/metadata |
+| 4 Ledger present, effect incomplete | none positively identified; **not ruled out** — column-level probe covered only a subset |
+| 5 Not applied | everything creating the 40 tables, 31 functions and columns above |
+| 9 Requires manual review | escrow dispute column naming, `handle_new_user`, `cars.ispaid/statements`, remaining ~330 columns not probed, triggers/RLS/grants/index definitions (R14 did not diff definitions) |
+Classes 2, 6, 7, 8 (renamed-applied, partial, conflicting, superseded) were **not determinable** from existence probes alone and need the definition-level diff on a restored copy.
+
+## Not done (honest)
+* Definition-level comparison (function bodies, trigger bodies, RLS policy text, grants, index definitions, constraints) — NOT DONE; needs a schema-only dump of hosted compared with a dump built from the repo chain (`pg_dump -s` on both, diff). This must run on a restored copy per rules.
+* Per-migration data-effect and lock-risk assessment — NOT DONE.
+* The full per-migration matrix (221 rows with all 11 columns) — NOT DONE; only the object-level facts above are verified.
