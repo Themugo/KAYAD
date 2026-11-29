@@ -139,7 +139,8 @@ for (const [role, u] of Object.entries(members)) {
   check(`${role}: values equal the owner's for the sections shown`, (!got.listings || JSON.stringify(x.listings) === JSON.stringify(d.listings)) && (!got.financial || x.financial.releasedRevenue.amount === truth.revenue) && (!got.leads || x.leads.newEnquiries === truth.newLeads), role);
 }
 check('finance officer sees released revenue only', JSON.stringify(Object.keys((await cc(members.finance_officer)).j?.data?.financial || {})) === '["releasedRevenue"]');
-check('attention queue for a sales agent contains only enquiry/offer/draft items', (await cc(members.sales_agent)).j.data.attention.every((i) => ['new-enquiries', 'unanswered-leads', 'offers-awaiting', 'draft-listings'].includes(i.id)));
+// A sales agent holds inventory + leads + auctions access, so the queue may carry items from exactly those sections and NOTHING from finance/team.
+check('attention queue for a sales agent contains only items from the sections it may open (enquiries, offers, listings, auctions); none from finance or team', (await cc(members.sales_agent)).j.data.attention.every((i) => ['new-enquiries', 'unanswered-leads', 'offers-awaiting', 'draft-listings', 'pending-listings', 'auctions-ending-soon', 'auction-outcomes'].includes(i.id)));
 
 // ---------- isolation
 const bres = await cc(Bd); const bd = bres.j?.data;

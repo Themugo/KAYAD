@@ -61,7 +61,7 @@ jest.unstable_mockModule("../../services/notification.service.js", () => ({
   sendNotification: jest.fn().mockResolvedValue({}),
 }));
 jest.unstable_mockModule("../../services/receiptService.js", () => ({
-  sendDigitalReceipt: jest.fn().mockResolvedValue({}),
+  sendDigitalReceipt: jest.fn().mockResolvedValue({}), loadReceiptContext: jest.fn().mockResolvedValue({ carTitle: "Vehicle", dealerId: null, dealerName: null }),
 }));
 jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: jest.fn(() => null) }));
 

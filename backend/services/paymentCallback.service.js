@@ -1,6 +1,6 @@
 import { findById, findOne, findAll, create, update, updateMany } from "../db/index.js";
 import { sendNotification } from "../services/notification.service.js";
-import { sendDigitalReceipt } from "../services/receiptService.js";
+import { sendDigitalReceipt, loadReceiptContext } from "../services/receiptService.js";
 import { getIO } from "../utils/io.js";
 import { logInfo, logWarn, logError } from "../utils/logger.js";
 import { emitBidUpdate, emitListingUpdate } from "../socket/socket.js";
@@ -195,23 +195,6 @@ export const handleMpesaCallback = async (callbackData) => {
         paidAt: new Date(),
       });
     }
-    let userDoc = null;
-    try {
-      userDoc = await findById("users", payment.user, "email name phone");
-    } catch (e) { logWarn("Payment callback user lookup failed", { error: e.message }); }
-    // Phase 14.9: the user lookup selects only contact fields, so the row has no id; receiptService derives the recipient from
-    // user.id and fell back to the whole object, so every receipt and in-app payment notification failed with "invalid uuid".
-    // The receipt also named the vehicle by its UUID; use the listing title when it can be read (best effort).
-    let receiptCarTitle = "Vehicle";
-    if (payment.car) {
-      try { receiptCarTitle = (await findById("cars", payment.car, "title"))?.title || "Vehicle"; } catch { /* receipt wording only */ }
-    }
-    sendDigitalReceipt({
-      amount: payment.amount,
-      carTitle: receiptCarTitle,
-      mpesaReceipt: receipt || String(payment.id).slice(-8),
-      user: { ...(userDoc || { email: null, phone: null }), id: payment.user },
-    }).catch((e) => logWarn("Digital receipt failed", { error: e.message }));
 
     if (payment.type === "bid") {
       // STAGE 3 MARKETPLACE/VEHICLE/AUCTION CONVERGENCE FIX: this is the
@@ -381,6 +364,16 @@ export const handleMpesaCallback = async (callbackData) => {
     await markAttemptByCheckout(checkoutId, "success", { providerReference: receipt }).catch(() => {});
     await markWebhookProcessed(webhookEventId);
     finalized = true;
+
+    // Receipts are issued ONLY now: the provider result is verified and every settlement step has committed. A failure to
+    // deliver them can never undo the payment (it is already final) and is recorded for retry by the communication gateway.
+    try {
+      const ctx = await loadReceiptContext(payment);
+      await sendDigitalReceipt({
+        amount: payment.amount, carTitle: ctx.carTitle, mpesaReceipt: receipt, paidAt: new Date(),
+        user: { id: payment.user }, payment, dealerId: ctx.dealerId, dealerName: ctx.dealerName, outstandingBalance: 0,
+      });
+    } catch (e) { logWarn("Digital receipt failed", { error: e.message, paymentId: payment.id }); }
     return payment;
   } catch (err) {
     // Unexpected failure before a definitive status was written —
