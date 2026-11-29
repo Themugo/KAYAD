@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Building2, MapPin, ShieldCheck, Car, Search, ChevronLeft, MessageSquare } from 'lucide-react';
 import { api } from '../../api/httpClient';
 import { getDealerProfile } from '../../services/dealerPlatformApi';
+import { applySeo, applyDealerJsonLd, SITE_ORIGIN } from '../../utils/seoMeta';
 
 /**
  * Public dealer storefront (`/showroom/:dealerId`). Everything shown comes from the backend allowlist
@@ -50,6 +51,16 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
     })();
     return () => { live = false; };
   }, [id]);
+
+  useEffect(() => {
+    if (state !== 'ready' || !profile) return undefined;
+    const name = profile.businessName || 'Dealership';
+    const title = `${name} | Cars for sale in ${profile.location || 'Kenya'} | KAYARD KE`;
+    document.title = title;
+    const description = `Browse ${profile.stats.activeListings} car${profile.stats.activeListings === 1 ? '' : 's'} for sale from ${name}${profile.location ? ` in ${profile.location}` : ''}${profile.verified ? ', a verified dealer' : ''} on KAYARD KE.`;
+    applySeo({ description, canonical: `${SITE_ORIGIN}/showroom/${profile.id}`, noindex: !profile.verified }, title);
+    return applyDealerJsonLd({ id: profile.id, name: profile.businessName, location: profile.location, logoUrl: profile.logoUrl, description: profile.bio });
+  }, [state, profile]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();

@@ -27,13 +27,15 @@ export const generateVehicleSitemap = async () => {
 
 export const generateDealerSitemap = async () => {
   try {
-    const dealers = await findAll("users", {
-      filters: { role: "dealer", status: "approved" },
-      select: "id,updatedAt",
+    // Only dealerships whose public storefront exists: approved and not suspended (same rule as GET /dealer-platform/profile/:id).
+    const dealers = await findAll("dealers", {
+      filters: { approved: true, isSuspended: { $ne: true } },
+      select: "user,updatedAt",
+      limit: 5000,
     });
 
-    const urls = dealers.map((dealer) => ({
-      loc: `${BASE_URL}/dealer/${dealer.id}`,
+    const urls = dealers.filter((dealer) => dealer.user).map((dealer) => ({
+      loc: `${BASE_URL}/showroom/${dealer.user}`,
       lastmod: dealer.updatedAt ? new Date(dealer.updatedAt).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
       changefreq: "weekly",
       priority: 0.7,
@@ -60,7 +62,7 @@ export const generateAuctionSitemap = async () => {
     const visible = auctions.filter((a) => a.auctionStatus !== "live" || verdicts.get(String(a.id))?.eligible === true);
 
     const urls = visible.map((auction) => ({
-      loc: `${BASE_URL}/auctions/${auction.id}`,
+      loc: `${BASE_URL}/auction/${auction.id}`,
       lastmod: auction.updatedAt
         ? new Date(auction.updatedAt).toISOString().split("T")[0]
         : new Date().toISOString().split("T")[0],

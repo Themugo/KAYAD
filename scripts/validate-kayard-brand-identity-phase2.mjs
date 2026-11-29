@@ -21,7 +21,7 @@ assert.match(read("src/components/Navbar.tsx"), /DEFAULT_LOGO_URL/);
 assert.match(read("src/components/BrandMark.tsx"), /DEFAULT_LOGO_URL/);
 assert.match(read("src/components/admin/LogoUploader.jsx"), /DEFAULT_LOGO_URL = '\/branding\/kayard-ke-logo\.png'/);
 assert.match(read("backend/utils/siteDesign.js"), /logoUrl: "\/branding\/kayard-ke-logo\.png", logoText: "KAYARD KE"/);
-assert.match(read("index.html"), /<title>KAYARD KE \| Vehicle Marketplace in Kenya<\/title>/);
+assert.match(read("index.html"), /<title>KAYARD KE \| Cars for Sale, Auction Cars & Trusted Car Dealers in Kenya<\/title>/);
 const manifest = JSON.parse(read("public/manifest.webmanifest"));
 assert.equal(manifest.name, "KAYARD KE – Kenya's Vehicle Marketplace");
 assert.equal(manifest.short_name, "KAYARD KE");

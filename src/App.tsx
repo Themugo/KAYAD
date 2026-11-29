@@ -6,6 +6,7 @@ import VehicleMarketplace from './features/VehicleMarketplace';
 import TopNoticeStrip from './components/TopNoticeStrip';
 import { titleForRoute } from './utils/pageTitle';
 import { isKnownPath } from './utils/knownRoutes';
+import { seoForRoute, applySeo } from './utils/seoMeta';
 import NotFoundPage from './pages/NotFoundPage';
 import LegalPage from './pages/LegalPage';
 import VehicleDetailModal from './components/VehicleDetailModal';
@@ -325,7 +326,8 @@ function AppInner() {
   // Browser-tab title follows the screen (and the open vehicle) so tabs and history are distinguishable.
   useEffect(() => {
     document.title = titleForRoute(location.pathname, activeNav && activeNav !== 'marketplace' ? (activeNav === 'dashboard' ? location.search : `?nav=${encodeURIComponent(activeNav)}`) : '', quickViewVehicle?.title);
-  }, [location.pathname, activeNav, quickViewVehicle?.title]);
+    applySeo(seoForRoute(location.pathname, location.search), document.title);
+  }, [location.pathname, location.search, activeNav, quickViewVehicle?.title]);
 
   // Central Navigation Handler: Opens Vehicle Details & Updates URL
   const handleOpenVehicleDetails = useCallback((vehicleOrId: Vehicle | string) => {
@@ -935,7 +937,7 @@ function DealerJourneySurface({ children }: { children: React.ReactNode }) {
 function AuthRouteSurface() {
   const location = useLocation();
   const path = location.pathname;
-  useEffect(() => { document.title = titleForRoute(location.pathname, location.search); }, [location.pathname, location.search]);
+  useEffect(() => { document.title = titleForRoute(location.pathname, location.search); applySeo(seoForRoute(location.pathname, location.search), document.title); }, [location.pathname, location.search]);
   if (path === '/login' || path === '/admin/login') return <LoginPage />;
   if (path === '/register') return <OnboardingFlow onClose={() => { window.location.href = '/'; }} />;
   if (path === '/forgot-password') return <ForgotPasswordPage />;
