@@ -8,7 +8,7 @@ const findOne = jest.fn(async (t) => (t === "platform_config" ? { escrowRules: r
 const create = jest.fn(async (t, d) => { created.push(d); return { id: "pay1", ...d }; });
 jest.unstable_mockModule("../../db/index.js", () => ({ findById, findOne, create, update: jest.fn(async () => ({})), findAll: jest.fn(), remove: jest.fn(), updateMany: jest.fn() }));
 jest.unstable_mockModule("../../services/mpesaService.js", () => ({ stkPush: jest.fn(async () => ({ CheckoutRequestID: "ws1", MerchantRequestID: "m1" })) }));
-jest.unstable_mockModule("../../services/receiptService.js", () => ({ sendDigitalReceipt: jest.fn() }));
+jest.unstable_mockModule("../../services/receiptService.js", () => ({ sendDigitalReceipt: jest.fn() , loadReceiptContext: jest.fn().mockResolvedValue({ carTitle: "Vehicle", dealerId: null, dealerName: null })}));
 jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: () => null }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logWarn: jest.fn(), logInfo: jest.fn(), logError: jest.fn() }));
 jest.unstable_mockModule("../../services/paymentFinancialLifecycle.service.js", () => ({ recordPaymentEvent: jest.fn(async () => {}), recordPaymentAttempt: jest.fn(async () => ({})) }));

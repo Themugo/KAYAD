@@ -372,6 +372,10 @@ export const adminAPI = {
   updateCommunicationEventControl: (eventType: string, channel: string, enabled: boolean) => api.patch(`/communications/admin/rollout/events/${encodeURIComponent(eventType)}/${channel}`, { enabled }).then(unwrap),
   communicationHistory: (params?: any) => api.get("/communications/admin/history", { params }).then(unwrap),
   retryCommunication: (id: string) => api.post(`/communications/admin/deliveries/${id}/retry`).then(unwrap),
+  communicationOpsDeliveries: (params?: any) => api.get("/communications/admin/ops/deliveries", { params }).then(unwrap),
+  communicationOpsSummary: (params?: any) => api.get("/communications/admin/ops/summary", { params }).then(unwrap),
+  retryCommunicationOps: (id: string) => api.post(`/communications/admin/ops/deliveries/${id}/retry`, {}).then(unwrap),
+  retryCommunicationOpsBatch: (ids: string[]) => api.post("/communications/admin/ops/deliveries/retry-batch", { ids }).then(unwrap),
 };
 
 // ── DISPUTE ───────────────────────────────────────────

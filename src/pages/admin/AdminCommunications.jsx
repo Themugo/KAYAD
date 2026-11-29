@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, RotateCcw, Activity, FileText, ShieldCheck, Send, Mail, MessageSquare, Smartphone, Power, CheckCircle2 } from 'lucide-react';
 import { adminAPI } from '../../api/api.exports';
+import AdminAuctionEmailOps from './AdminAuctionEmailOps';
 
 const unwrap = (x) => x?.data ?? x;
 const pct = (n) => (n === null || n === undefined || n === '' || !Number.isFinite(Number(n)) ? 'Unavailable' : `${Number(n).toFixed(1)}%`);
@@ -84,5 +85,6 @@ export default function AdminCommunications() {
     </div>
     <section className="bg-white border rounded-xl overflow-hidden"><div className="p-4 border-b flex items-center gap-2 font-black"><Send size={17}/> Delivery Analytics — last 24 hours</div><div className="overflow-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-[#64748B] border-b"><th className="p-3">Channel</th><th className="p-3">Category</th><th className="p-3">Total</th><th className="p-3">Delivered</th><th className="p-3">Failed</th><th className="p-3">Delivery</th></tr></thead><tbody>{analytics.map(x=><tr key={`${x.channel}-${x.category}`} className="border-b last:border-0"><td className="p-3 font-bold">{x.channel}</td><td className="p-3">{x.category}</td><td className="p-3">{x.total}</td><td className="p-3">{x.delivered}</td><td className="p-3">{x.failed}</td><td className="p-3 font-bold">{pct(x.deliveryRate)}</td></tr>)}</tbody></table></div></section>
     <section className="bg-white border rounded-xl overflow-hidden"><div className="p-4 border-b flex items-center gap-2 font-black"><ShieldCheck size={17}/> Recent Delivery Ledger</div><div className="overflow-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-[#64748B] border-b"><th className="p-3">Time</th><th className="p-3">Channel</th><th className="p-3">Event</th><th className="p-3">Provider</th><th className="p-3">Status</th><th className="p-3">Action</th></tr></thead><tbody>{history.map(x=><tr key={x.id} className="border-b last:border-0"><td className="p-3 text-xs">{x.createdAt ? new Date(x.createdAt).toLocaleString() : '—'}</td><td className="p-3">{x.channel}</td><td className="p-3">{x.eventType}</td><td className="p-3">{x.provider}</td><td className="p-3 font-bold">{x.status}</td><td className="p-3">{x.status==='failed'&&<button onClick={()=>void retry(x.id)} disabled={busy===x.id} className="inline-flex items-center gap-1 px-2 py-1 rounded border text-xs font-bold"><RotateCcw size={13}/>{busy===x.id?'Retrying':'Retry'}</button>}</td></tr>)}</tbody></table></div></section>
-  </div>;
+    <AdminAuctionEmailOps />
+</div>;
 }

@@ -6,9 +6,16 @@ import { requireDealerVerification } from "../middleware/dealerVerification.js";
 import { validateObjectId } from "../middleware/validate.js";
 import { requestDealerRefund, listDealerRefunds, markDealerRefunded } from "../services/auctionDealerRefund.service.js";
 import { listDealerFees } from "../services/auctionSuccessFee.service.js";
+import { dealerOrgAccess } from "../middleware/dealerOrgAccess.js";
+import { listForDealer, saveMethod, listForAuctionWinner } from "../services/dealerBalancePaymentMethods.service.js";
 
 /** Mounted at /api/auctions */
 export const auctionRefundRoutes = express.Router();
+// Winner-only: the organising dealer's enabled, complete balance methods (never anyone else's).
+auctionRefundRoutes.get("/:id/balance-payment-methods", protect, validateObjectId, asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, ...(await listForAuctionWinner({ auctionId: req.params.id, userId: req.user.id })) });
+}));
 auctionRefundRoutes.post("/:id/refund-request", protect, validateObjectId, asyncHandler(async (req, res) => {
   res.json({ success: true, refund: await requestDealerRefund({ auctionId: req.params.id, userId: req.user.id }) });
 }));
@@ -26,4 +33,16 @@ dealerAuctionMoneyRoutes.post("/auction-refunds/:holdId/mark-refunded", ...guard
 }));
 dealerAuctionMoneyRoutes.get("/auction-fees", ...guard, asyncHandler(async (req, res) => {
   res.json({ success: true, ...(await listDealerFees(req.user.id)) });
+}));
+
+// Dealer balance payment methods: the owner, or a team member holding canEditSettings. The dealership is resolved server-side from the
+// authorised organisation; a dealerId in the body, query or headers is never read.
+const methodGuard = [protect, dealerOrgAccess("canEditSettings")];
+dealerAuctionMoneyRoutes.get("/balance-payment-methods", ...methodGuard, asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, methods: await listForDealer(req.dealerId) });
+}));
+dealerAuctionMoneyRoutes.put("/balance-payment-methods/:type", ...methodGuard, asyncHandler(async (req, res) => {
+  const method = await saveMethod({ dealerId: req.dealerId, actor: req.user, type: String(req.params.type || "").toLowerCase(), enabled: req.body?.enabled, details: req.body?.details, instructions: req.body?.instructions, req });
+  res.json({ success: true, method });
 }));

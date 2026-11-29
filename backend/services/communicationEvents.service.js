@@ -57,9 +57,9 @@ const defaults = {
   category: "transactional",
 };
 
-export async function emitCommunication({ userId, eventType, title, message, channels = defaults.channels, category = defaults.category, templateCode = null, metadata = {} }) {
+export async function emitCommunication({ userId, eventType, title, message, channels = defaults.channels, category = defaults.category, templateCode = null, html, metadata = {} }) {
   if (!userId) return [];
-  return sendUserCommunication({ userId, channels, eventType, category, templateCode, title, message, metadata });
+  return sendUserCommunication({ userId, channels, eventType, category, templateCode, title, message, html, metadata });
 }
 
 export async function emitToUsers(userIds, payload) {

@@ -1,0 +1,51 @@
+// Admin auction e-mail delivery operations over communication_deliveries, through the real API. Provider = loopback Brevo STUB (acceptance only).
+import fs from 'node:fs';
+import { makeUser, q, check, finish, uid } from './lib.mjs';
+const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const LOG = process.env.BREVO_STUB_LOG || `${OUT}/brevo-stub.log`;
+const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sup = await makeUser({ tag: 'opssup', dbRole: 'technical_support' }); const sa = await makeUser({ tag: 'opssa', dbRole: 'superadmin' }); const mod = await makeUser({ tag: 'opsmod', dbRole: 'moderator' }); const plain = await makeUser({ tag: 'opsplain' });
+const bidder = await makeUser({ tag: 'opsbidder' });
+const carA = '00000000-0000-4000-8000-' + String(Date.now()).slice(-12).padStart(12, '0'); const carB = carA.slice(0, -1) + (carA.slice(-1) === '1' ? '2' : '1');
+const seed = (ev, status, car, extra = '') => q(`insert into communication_deliveries(user_id,channel,event_type,recipient,recipient_hash,provider,status,metadata,last_error,retry_count,next_retry_at,created_at) values ('${bidder.id}','email','${ev}','${bidder.email}','h${uid()}','brevo','${status}','{"carId":"${car}","subject":"Ops ${ev}","message":"Ops message","html":"<p>Ops ${uid()}</p>"}'::jsonb,${extra ? `'${extra}'` : 'null'},${status === 'dead_letter' ? 4 : status === 'failed' ? 1 : 0},${status === 'failed' ? "now()+interval '1 hour'" : 'null'},now()) returning id`).split('\n')[0];
+const ids = { failed: seed('auction.won', 'failed', carA, 'Brevo 503'), rejected: seed('auction.sold', 'failed', carA, 'Provider rejected: invalid recipient'), dead: seed('auction.refund_sent', 'dead_letter', carA, 'Brevo 500'), pending: seed('auction.started', 'queued', carA), delivered: seed('auction.lost', 'delivered', carB), bounced: seed('auction.outbid', 'bounced', carB, 'hard bounce'), sent: seed('auction.sold', 'sent', carB) };
+const list = (u, qs = '') => u.raw(`/api/communications/admin/ops/deliveries${qs}`);
+
+check('a signed-out/plain user cannot list deliveries', (await plain.raw('/api/communications/admin/ops/deliveries')).status === 403 && (await mod.raw('/api/communications/admin/ops/deliveries')).status === 403);
+const all = await list(sup, `?auctionId=${carA}`);
+check('support staff list an auction\'s deliveries with MASKED recipients and no raw email', all.status === 200 && all.j.deliveries.length === 4 && all.j.deliveries.every((d) => d.recipient.includes('***') && d.recipient !== bidder.email) && !JSON.stringify(all.j).includes(bidder.email), all.j);
+const f = async (s, car = carA) => (await list(sup, `?status=${s}&auctionId=${car}`)).j.deliveries.map((d) => d.id).sort().join();
+check('filter: failed (includes retrying)', (await f('failed')) === [ids.failed, ids.rejected].sort().join());
+check('filter: pending', (await f('pending')) === ids.pending);
+check('filter: retrying (failed with a scheduled retry)', (await f('retrying')) === [ids.failed, ids.rejected].sort().join());
+check('filter: rejected', (await f('rejected')) === ids.rejected);
+check('filter: dead_letter', (await f('dead_letter')) === ids.dead);
+check('filter: delivered / bounced / sent on auction B', (await f('delivered', carB)) === ids.delivered && (await f('bounced', carB)) === ids.bounced && (await f('sent', carB)) === ids.sent);
+check('filter by event type and by date range', (await list(sup, `?eventType=auction.refund_sent&auctionId=${carA}`)).j.deliveries.length === 1 && (await list(sup, `?auctionId=${carA}&from=2099-01-01`)).j.deliveries.length === 0);
+check('bad filters are refused, not ignored', (await list(sup, '?status=bogus')).status === 400 && (await list(sup, '?auctionId=not-a-uuid')).status === 400);
+const sm = await sup.raw(`/api/communications/admin/ops/summary?auctionId=${carA}`);
+check('summary counts per status', sm.status === 200 && sm.j.summary.dead_letter === 1 && sm.j.summary.pending === 1 && sm.j.summary.failed === 2, sm.j);
+
+// retry
+check('moderator and plain users cannot retry', (await mod.raw(`/api/communications/admin/ops/deliveries/${ids.failed}/retry`, { method: 'POST', body: {} })).status === 403 && (await plain.raw(`/api/communications/admin/ops/deliveries/${ids.failed}/retry`, { method: 'POST', body: {} })).status === 403);
+let m0 = mails().length;
+const r1 = await sup.raw(`/api/communications/admin/ops/deliveries/${ids.failed}/retry`, { method: 'POST', body: {} });
+await sleep(1500);
+check('support retries a failed delivery: sent once to the real recipient', r1.status === 200 && r1.j.result.outcome === 'sent' && mails().slice(m0).filter((m) => (m.to || [])[0]?.email === bidder.email).length === 1 && q(`select status from communication_deliveries where id='${ids.failed}'`) === 'sent', r1.j);
+m0 = mails().length;
+const r2 = await sup.raw(`/api/communications/admin/ops/deliveries/${ids.failed}/retry`, { method: 'POST', body: {} });
+check('retrying it again is a no-op (idempotent), nothing is sent', r2.j.result.outcome === 'skipped' && r2.j.result.reason === 'already_delivered' && mails().length === m0, r2.j);
+const conc = await Promise.all([1, 2, 3].map(() => sup.raw(`/api/communications/admin/ops/deliveries/${ids.dead}/retry`, { method: 'POST', body: {} })));
+await sleep(1500);
+check('three concurrent retries of a dead-letter row send exactly once', mails().slice(m0).length === 1 && conc.filter((r) => r.j?.result?.outcome === 'sent').length === 1, conc.map((r) => r.j?.result));
+m0 = mails().length;
+const batch = await sup.raw('/api/communications/admin/ops/deliveries/retry-batch', { method: 'POST', body: { ids: [ids.rejected, ids.failed, ids.dead, ids.delivered, ids.rejected] } });
+await sleep(1500);
+const by = Object.fromEntries((batch.j.results || []).map((r) => [r.id, r]));
+check('batch: retries the failed one, skips delivered/already-sent, de-duplicates ids', batch.status === 200 && batch.j.results.length === 4 && by[ids.rejected].outcome === 'sent' && by[ids.delivered].outcome === 'skipped' && by[ids.failed].outcome === 'skipped' && mails().slice(m0).length === 1, batch.j);
+check('batch over 50 ids is refused', (await sup.raw('/api/communications/admin/ops/deliveries/retry-batch', { method: 'POST', body: { ids: Array.from({ length: 51 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`) } })).status === 400);
+check('a malformed id is refused', (await sup.raw('/api/communications/admin/ops/deliveries/xyz/retry', { method: 'POST', body: {} })).status === 400);
+check('every admin retry is audited with the actor; the audit has no e-mail address', Number(q(`select count(*) from audit_logs where action in ('COMMUNICATION_DELIVERY_RETRIED','COMMUNICATION_DELIVERY_BATCH_RETRIED') and actor_id='${sup.id}'`)) >= 3 && Number(q(`select count(*) from audit_logs where action like 'COMMUNICATION_DELIVERY%' and (details::text like '%${bidder.email}%')`)) === 0);
+check('superadmin can also read the list', (await list(sa, `?auctionId=${carB}`)).status === 200);
+finish('42_admin_delivery_ops');

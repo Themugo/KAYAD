@@ -80,6 +80,7 @@ export default function DealerAuctionMoney() {
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 16px' }}>
       <Link to="/dealer/auction-setup" style={{ fontSize: 13 }}>← Auction setup</Link>
       <h1 style={{ margin: '8px 0 4px' }}>Auction money</h1>
+      <p style={{ margin: '0 0 8px' }}><Link to="/dealer/payment-methods">Balance payment methods (Paybill, Till, Bank, Cash)</Link></p>
       <p style={{ color: '#64748b', marginTop: 0 }}>Commitment fees are paid straight to your verified paybill or till. When an auction closes, bidders who did not win ask you for their refund here, and KAYARD KE charges a success fee only on sales that complete.</p>
       {error && <div role="alert" style={{ ...card, borderColor: '#f3b4b4' }}>{error} <button type="button" onClick={load}>Retry</button></div>}
 

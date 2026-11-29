@@ -6,6 +6,7 @@ import { auctionRegistrationAPI, formatKES } from '../api/api';
 import { AuctionEngagementBar, AuctionComments, useAuctionEngagement } from '../components/auction/AuctionEngagement';
 import WinnerHandoverPanel from '../components/auction/WinnerHandoverPanel';
 import AuctionRefundCard from '../components/auction/AuctionRefundCard';
+import AuctionBalanceMethodsCard from '../components/auction/AuctionBalanceMethodsCard';
 import WinnerModal from '../components/features/auction/WinnerModal';
 import { fetchAuction, fetchAuctionOutcome, fetchAuctionCertificate, initiateAuctionWinnerPayment } from '../services/auctionService';
 import { placeBid, BidApiError } from '../services/bidApi';
@@ -440,6 +441,7 @@ export default function AuctionLivePage() {
         </section>}
         {ended && userWon && <div style={{ margin: '12px 0' }}><button type="button" className="btn btn-outline" style={{ minHeight: 44 }} onClick={() => fetchAuctionCertificate(id).then((d) => setCertificate(d.certificate)).catch(() => toast('Your certificate is not available yet. Please try again shortly.', 'error'))}>View winner certificate</button></div>}
         {ended && isAuth && registration && !userWon && !isOwner && <AuctionRefundCard auctionId={id} />}
+        {ended && userWon && <AuctionBalanceMethodsCard auctionId={id} />}
         {ended && userWon && <WinnerHandoverPanel auctionId={id} refreshKey={outcome?.status} />}
         <WinnerModal certificate={certificate} onClose={() => setCertificate(null)} onPayBalance={settling ? undefined : () => { setCertificate(null); handleWinnerSettlement(); }} />
         {/* STAGE 12 PHASE B: symmetric with AuctionWinningCelebration above --
