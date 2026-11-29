@@ -41,7 +41,12 @@ pass("health exposes runtime build identity", /buildId: req\.app\?\.locals\?\.ka
 pass("runtime identity response headers are emitted", /X-KAYAD-Build-ID/.test(server) && /X-KAYAD-Environment/.test(server));
 pass("production verifier accepts the backend's real health status", /\['ok', 'healthy', 'degraded'\]/.test(verifier));
 pass("production verifier checks runtime build identity", /x-kayad-build-id|payload\?\.buildId/.test(verifier));
-pass("Vercel proxies /api before SPA fallback", vercel.rewrites?.[0]?.source === "/api/:path*" && vercel.rewrites?.[0]?.destination === "https://api.kayad.space/api/:path*" && vercel.rewrites?.[1]?.destination === "/index.html");
+pass("Vercel proxies /api before SPA fallback", (() => {
+  const rw = vercel.rewrites || [];
+  const api = rw.findIndex((r) => r.source === "/api/:path*" && r.destination === "https://api.kayad.space/api/:path*");
+  const spa = rw.findIndex((r) => r.destination === "/index.html");
+  return api >= 0 && spa > api; // sitemap proxies may precede /api; the SPA fallback must always come after it
+})());
 pass("Vercel uses npm ci", vercel.installCommand === "npm ci");
 
 if (checks.some((x) => !x)) process.exit(1);

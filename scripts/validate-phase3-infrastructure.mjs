@@ -22,9 +22,9 @@ const requiredRenderEnv = [
 for (const key of requiredRenderEnv) {
   if (render.includes(`key: ${key}`)) pass(`Render env ${key}`); else fail(`Render env ${key}`, "missing from render.yaml");
 }
-if (/type:\s*keyvalue[\s\S]*name:\s*kayad-redis/.test(render)) pass("Render managed Redis", "kayad-redis is declared");
-else fail("Render managed Redis", "kayad-redis resource missing");
-if (/fromService:[\s\S]*type:\s*keyvalue[\s\S]*name:\s*kayad-redis[\s\S]*property:\s*connectionString/.test(render)) pass("Render REDIS_URL binding");
+if (/type:\s*keyvalue[\s\S]*name:\s*kayard-ke-redis/.test(render)) pass("Render managed Redis", "kayard-ke-redis is declared");
+else fail("Render managed Redis", "kayard-ke-redis resource missing");
+if (/fromService:[\s\S]*type:\s*keyvalue[\s\S]*name:\s*kayard-ke-redis[\s\S]*property:\s*connectionString/.test(render)) pass("Render REDIS_URL binding");
 else fail("Render REDIS_URL binding", "backend is not bound to managed Redis connectionString");
 
 const queue = fs.readFileSync(path.join(root, "backend/config/queue.js"), "utf8");
