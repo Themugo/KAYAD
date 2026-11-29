@@ -12,10 +12,11 @@ describe("public inventory edge cache", () => {
   const make = () => new Function(`${block}; return publicInventoryEdgeCache;`)();
 
   const run = (statusCode, headers = {}) => {
-    const out = {};
-    const res = { statusCode, headersSent: false, set: (k, v) => { out[k] = v; }, json: (b) => b };
+    const out = { "Set-Cookie": ["XSRF-TOKEN=abc"] };
+    const res = { statusCode, headersSent: false, set: (k, v) => { out[k] = v; }, removeHeader: (k) => { delete out[k]; }, json: (b) => b };
     make()({ headers }, res, () => {});
     res.json({});
+    run.last = out;
     return out["Cache-Control"];
   };
 
@@ -28,9 +29,15 @@ describe("public inventory edge cache", () => {
   test("anonymous 200 is edge-cacheable with stale-while-revalidate", () => {
     expect(run(200)).toMatch(/s-maxage=30.*stale-while-revalidate=300/);
   });
+  test("cacheable responses carry no Set-Cookie (a CDN will not cache a response that sets one)", () => {
+    run(200);
+    expect(run.last["Set-Cookie"]).toBeUndefined();
+  });
   test("errors and credentialed requests are never cached", () => {
     expect(run(503)).toBe("no-store");
     expect(run(500)).toBe("no-store");
     expect(run(200, { authorization: "Bearer x" })).toBe("no-store");
+    run(503);
+    expect(run.last["Set-Cookie"]).toBeDefined(); // non-cacheable responses keep their cookie
   });
 });
