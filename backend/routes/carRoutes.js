@@ -191,9 +191,16 @@ const publicInventoryEdgeCache = (req, res, next) => {
   const send = res.json.bind(res);
   res.json = (body) => {
     if (!res.headersSent) {
-      res.set("Cache-Control", res.statusCode === 200 && !req.headers.authorization
-        ? "public, max-age=15, s-maxage=30, stale-while-revalidate=300, stale-if-error=600"
-        : "no-store");
+      const cacheable = res.statusCode === 200 && !req.headers.authorization;
+      if (cacheable) {
+        // The global CSRF middleware attaches a Set-Cookie (XSRF-TOKEN) to every response. A CDN must never store or share a
+        // response that sets a cookie, so Vercel silently skips caching it. This list is identical for everyone and needs no
+        // cookie: the browser fetches its own CSRF token (GET /api/v1/auth/csrf) before any write.
+        res.removeHeader("Set-Cookie");
+        res.set("Cache-Control", "public, max-age=15, s-maxage=30, stale-while-revalidate=300, stale-if-error=600");
+      } else {
+        res.set("Cache-Control", "no-store");
+      }
     }
     return send(body);
   };

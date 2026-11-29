@@ -26,3 +26,6 @@ Trade-off: a new listing can take up to ~30 s (edge) to appear to anonymous visi
 ## Not changed (reported)
 - Inventory list does sequential DB calls (list+count in parallel, then reservations); acceptable once same-region.
 - Prerendering vehicle pages is still not implemented.
+
+## Follow-up (found by the owner's live curl after deploy 08f2f8a)
+`Cache-Control` reached the browser but `X-Vercel-Cache` stayed MISS: the global CSRF middleware sets an `XSRF-TOKEN` cookie on every response, and a CDN will not cache a response that sets a cookie. Fix: the public inventory list now removes `Set-Cookie` when it is cacheable (anonymous 200). The CSRF token for writes is fetched separately via `/api/v1/auth/csrf`. Pinned by `publicInventoryEdgeCache.test.js`.

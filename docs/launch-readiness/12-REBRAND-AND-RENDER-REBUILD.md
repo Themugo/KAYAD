@@ -13,7 +13,16 @@ The old name "KAYAD" was not accepted by the Registrar of Companies. The public 
 Internal identifiers invisible to customers and expensive/risky to change: CSS classes (`kayad-*`), database function names (`kayad_*`, already on the hosted database; migrations are forward-only), Helm/k8s resource names, response headers (`X-KAYAD-*`), reference-code prefixes (`KAYAD-INV-…`, `KAYAD-WF-…`) because existing records carry them. They can be migrated later as a planned project.
 **Decision needed:** M-Pesa `AccountReference` still defaults to `KAYAD` (appears on customer statements). Payments are frozen; change it with the Daraja shortcode settings when payments are enabled.
 
-## Domain
+## Domain later (kayard.co.ke or kayardhub.com): nothing to do until it is bought
+Keep `kayad.space` running until then; everything works on it. When the new domain is registered:
+1. Pick ONE primary (e.g. `kayard.co.ke`) and, if you buy both, redirect the other to it (Vercel -> Domains -> Redirect), so search engines see one site.
+2. Vercel: add `www.<domain>` + apex; Render: add `api.<domain>` to `kayard-ke-api`; set the DNS records each shows.
+3. Email first: add the new domain in Brevo, publish its SPF/DKIM/DMARC DNS records, wait for "Authenticated", then change `BREVO_FROM_EMAIL` (e.g. `noreply@<domain>`). Skipping this sends verification emails to spam.
+4. In the repo: `node scripts/rebrand-domain.mjs --to <domain>` (dry run), review, `--apply`, then `npm run typecheck && npm test && node scripts/validate-deployment-runtime-drift.mjs`. Update Render env `FRONTEND_URL` / `BACKEND_URL` and `KEEP_WARM_URL`.
+5. Keep `kayad.space` as a permanent 301 redirect to the new domain for at least 12 months; add the new site to Google Search Console (use "Change of address" if both are verified) and resubmit `sitemap.xml`.
+6. Cookies are per-domain: everyone is signed out once at the switch. Do it at a quiet time.
+
+## Domain (script)
 No new domain was named. If you keep `kayad.space` for now, skip step 5. Otherwise:
 `node scripts/rebrand-domain.mjs --to <new-domain>` (review), then add `--apply`, then `npm run typecheck && npm test`.
 
