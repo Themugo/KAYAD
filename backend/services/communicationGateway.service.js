@@ -309,11 +309,11 @@ export const sendUserCommunication = async ({
       continue;
     }
     if (channel === "in_app") {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, subject: title, message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${channel}` : null }));
+      results.push(await deliver({ userId, channel, eventType, category, templateCode, subject: title, message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
     } else if (channel === "email" && user.email) {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.email, subject, html: html || `<p>${escapeHtml(message)}</p>`, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${channel}` : null }));
+      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.email, subject, html: html || `<p>${escapeHtml(message)}</p>`, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
     } else if ((channel === "sms" || channel === "whatsapp") && user.phone) {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.phone, message, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${channel}` : null }));
+      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.phone, message, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
     }
   }
   return results;

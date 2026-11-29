@@ -24,6 +24,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import DealerOnboarding from './pages/dealer/DealerOnboarding';
 import DealerTeamInvite from './pages/dealer/DealerTeamInvite';
 import DealerAuctionSetupWizard from './pages/dealer/DealerAuctionSetupWizard';
+import DealerAuctionMoney from './pages/dealer/DealerAuctionMoney';
 import DealerAuctionOperations from './pages/dealer/DealerAuctionOperations';
 import DealerAuctionOperationCase from './pages/dealer/DealerAuctionOperationCase';
 import Profile from './pages/Profile';
@@ -1007,6 +1008,7 @@ function AuthRouteSurface() {
   if (path === '/dealer/setup') return <DealerJourneySurface><DealerTeamInvite /></DealerJourneySurface>;
   if (path === '/dealer/onboarding') return <RequireAuth><RequireDealerApplicant><DealerJourneySurface><DealerOnboarding /></DealerJourneySurface></RequireDealerApplicant></RequireAuth>;
   if (path === '/dealer/auction-setup') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionSetupWizard /></DealerJourneySurface></RequireDealer></RequireAuth>;
+  if (path === '/dealer/auction-money') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionMoney /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path === '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperations /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path.startsWith('/dealer/auction-operations/') && path !== '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperationCase /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path === '/terms') return <LegalPage kind="terms" />;

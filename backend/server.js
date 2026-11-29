@@ -44,6 +44,7 @@ import valuationRoutes from "./routes/valuationRoutes.js";
 import bidRoutes from "./routes/bidRoutes.js";
 import dealerRoutes from "./routes/dealerRoutes.js";
 import auctionSetupRoutes from "./routes/auctionSetupRoutes.js";
+import { auctionRefundRoutes, dealerAuctionMoneyRoutes } from "./routes/auctionMoneyRoutes.js";
 import auctionRegistrationRoutes from "./routes/auctionRegistrationRoutes.js";
 import walletRoutes from "./routes/walletRoutes.js";
 import auctionEngagementRoutes from "./routes/auctionEngagementRoutes.js";
@@ -845,9 +846,11 @@ app.use("/api/bids", idempotencyCheck, csrfProtection, bidRoutes); // Idempotenc
 // which previously shadowed every /api/dealer/cars/:id/auction/{setup,publish,amendments} request. Its handlers carry their own
 // guards (protect + allowRoles("dealer") + requireDealerVerification) and unmatched paths fall through to dealerRoutes unchanged.
 app.use("/api/dealer", auctionSetupRoutes);
+app.use("/api/dealer", dealerAuctionMoneyRoutes); // refund desk + success-fee statement; must also precede dealerRoutes' catch-all 404
 app.use("/api/dealer", dealerRoutes);
 app.use("/api/auctions", auctionRoutes);
 app.use("/api/auctions", auctionRegistrationRoutes);
+app.use("/api/auctions", auctionRefundRoutes);
 app.use("/api/auctions", auctionEngagementRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/private-seller-capability", privateSellerCapabilityRoutes); // Phase 13E: personal-account seller application / review

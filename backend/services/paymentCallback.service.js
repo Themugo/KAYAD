@@ -262,33 +262,19 @@ export const handleMpesaCallback = async (callbackData) => {
             }).catch((e) => logWarn("Bid confirmation communication failed", { error: e.message, paymentId: payment.id }));
           }
 
-          // Notify bidders whose confirmed bids are now below the accepted
-          // market-leading bid. This is informational only; auction state and
-          // bid validity remain owned by the atomic settlement function.
           if (settled.applied_to_market) {
-            const confirmedBids = await findAll("bids", {
-              filters: { carId: settled.car_id, status: "paid" },
-              limit: 500,
-            }).catch((e) => {
-              logWarn("Outbid recipient lookup failed", { error: e.message, carId: settled.car_id });
-              return [];
+            const { notifyAuctionBid } = await import("./auctionEngagement.service.js");
+            await notifyAuctionBid({
+              auctionId: String(settled.car_id), amount: settled.amount, bidderTag: settledBid?.bidderTag || settledBid?.bidder_tag || "A bidder",
+              carTitle: settledCar?.title || null, organizerId: settledCar?.dealer || settledCar?.dealerId || settledCar?.dealer_id || null,
+              excludeUserIds: [settled.user_id || settledBid?.user],
             });
-            const recipients = new Map();
-            for (const priorBid of confirmedBids || []) {
-              const priorBidId = String(priorBid.id || priorBid._id || "");
-              const priorUserId = priorBid.user || priorBid.userId || priorBid.user_id;
-              if (!priorUserId || priorBidId === String(settled.bid_id) || String(priorUserId) === String(settled.user_id || settledBid?.user)) continue;
-              if (Number(priorBid.amount || 0) >= Number(settled.amount || 0)) continue;
-              recipients.set(String(priorUserId), priorBid);
-            }
-            await Promise.all([...recipients.keys()].map((userId) => emitCommunication({
-              userId,
-              eventType: COMMUNICATION_EVENTS.OUTBID,
-              title: "You have been outbid",
-              message: `A higher confirmed bid has been placed on ${settledCar?.title || "this vehicle"}.`,
-              channels: ["in_app", "email"],
-              metadata: { carId: String(settled.car_id), currentBid: Number(settled.amount || 0) },
-            }).catch((e) => logWarn("Outbid communication failed", { error: e.message, carId: settled.car_id }))));
+          }
+
+          // Tell the bidder who just LOST THE LEAD (not every earlier bidder: that would repeat the message on every new bid).
+          if (settled.applied_to_market) {
+            const { notifyOutbidLeader } = await import("./auctionEngagement.service.js");
+            await notifyOutbidLeader({ carId: String(settled.car_id), newBidId: String(settled.bid_id), newUserId: String(settled.user_id || settledBid?.user || ""), newAmount: Number(settled.amount || 0), carTitle: settledCar?.title || null });
           }
         } catch (emitErr) {
           // A missed realtime/communication emit must never reverse payment

@@ -5,12 +5,14 @@ import { getIdFromPathPrefix } from '../utils/navigation';
 import { auctionRegistrationAPI, formatKES } from '../api/api';
 import { AuctionEngagementBar, AuctionComments, useAuctionEngagement } from '../components/auction/AuctionEngagement';
 import WinnerHandoverPanel from '../components/auction/WinnerHandoverPanel';
+import AuctionRefundCard from '../components/auction/AuctionRefundCard';
 import WinnerModal from '../components/features/auction/WinnerModal';
 import { fetchAuction, fetchAuctionOutcome, fetchAuctionCertificate, initiateAuctionWinnerPayment } from '../services/auctionService';
 import { placeBid, BidApiError } from '../services/bidApi';
 import { useAuth } from '../context/AuthContext';
 const WalletPanel = lazy(() => import('../components/WalletPanel'));
 import { loginPathFor } from '../utils/authIntent';
+import { syncServerClock } from '../utils/serverClock';
 import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import { CountdownDisplay } from '../components/CountdownDisplay';
@@ -113,7 +115,7 @@ export default function AuctionLivePage() {
   useEffect(() => {
     if (!id) return;
     auctionRegistrationAPI.room(id)
-      .then((data) => setRoomState(data.room || null))
+      .then((data) => { syncServerClock(data.room?.serverTime); setRoomState(data.room || null); })
       .catch(() => setRoomState(null));
   }, [id, car?.auctionStatus]);
 
@@ -437,6 +439,7 @@ export default function AuctionLivePage() {
           </p>
         </section>}
         {ended && userWon && <div style={{ margin: '12px 0' }}><button type="button" className="btn btn-outline" style={{ minHeight: 44 }} onClick={() => fetchAuctionCertificate(id).then((d) => setCertificate(d.certificate)).catch(() => toast('Your certificate is not available yet. Please try again shortly.', 'error'))}>View winner certificate</button></div>}
+        {ended && isAuth && registration && !userWon && !isOwner && <AuctionRefundCard auctionId={id} />}
         {ended && userWon && <WinnerHandoverPanel auctionId={id} refreshKey={outcome?.status} />}
         <WinnerModal certificate={certificate} onClose={() => setCertificate(null)} onPayBalance={settling ? undefined : () => { setCertificate(null); handleWinnerSettlement(); }} />
         {/* STAGE 12 PHASE B: symmetric with AuctionWinningCelebration above --
@@ -676,7 +679,7 @@ export default function AuctionLivePage() {
                     ) : registration.status === 'pending_commitment' || registration.commitment_status === 'payment_pending' ? (
                       <>
                         <div style={{ padding: 12, marginBottom: 10, borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 11, color: 'var(--text-muted)' }}>
-                          <strong style={{ color: 'var(--text)' }}>Bidder commitment:</strong> {formatKES(Number(registration.commitment_amount || 0))} · {registrationSetup?.config?.commitment?.recipient === 'platform' ? 'KAYARD KE' : 'auction organizer'} · {registrationSetup?.config?.commitment?.refundable === false ? 'non-refundable' : 'refundable according to the published terms'}
+                          <strong style={{ color: 'var(--text)' }}>Bidder commitment:</strong> {formatKES(Number(registration.commitment_amount || 0))} · {registrationSetup?.config?.commitment?.recipient === 'platform' ? 'KAYARD KE' : 'auction organizer'} · {(roomState?.commitment ?? registrationSetup?.config?.commitment)?.refundable === false ? 'non-refundable' : 'refundable according to the published terms'}
                         </div>
                         <button className="btn btn-gold btn-full" onClick={handleCommitment} disabled={registrationLoading || registration.commitment_status === 'payment_pending'}>
                           {registration.commitment_status === 'payment_pending' ? 'Awaiting M-Pesa confirmation…' : 'Pay bidder commitment'}
@@ -697,10 +700,10 @@ export default function AuctionLivePage() {
               <div className="card" style={{ padding: 16 }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 }}>
                   <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 6 }}><Lock size={13} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-2px' }} />How Bidding Works</strong>
-                  <p>1. Register before the room opens and satisfy any required bidder commitment.</p>
-                  <p>2. Place bids using your verified profile. Bid confirmation is completed through KAYARD KE's M-Pesa flow.</p>
-                  <p>3. If you win, settlement follows the auction's published <strong>{String(registrationSetup?.config?.settlement?.mode || outcome?.settlement_mode || 'direct') === 'escrow' ? 'escrow' : 'direct settlement'}</strong> rule.</p>
-                  <p>4. Collection and ownership transfer are completed through the controlled post-auction fulfilment workflow.</p>
+                  <p>1. Pay the {(roomState?.commitment ?? registrationSetup?.config?.commitment)?.refundable === false ? 'non-refundable' : 'refundable'} bid commitment{((roomState?.commitment?.collectedBy ?? registrationSetup?.config?.commitment?.recipient) === 'platform') ? ' to KAYARD KE' : ' straight to the dealer'} by M-Pesa. You get an email confirmation and your bidder ID, and you can enter the room.</p>
+                  <p>2. On auction day, bid live. Every bid is confirmed through KAYARD KE's M-Pesa flow and you are alerted the moment you are outbid.</p>
+                  <p>3. When the time closes, the highest bidder is notified and gets a winner certificate. Settlement of the balance follows the auction's published <strong>{String(registrationSetup?.config?.settlement?.mode || outcome?.settlement_mode || 'direct') === 'escrow' ? 'escrow' : 'direct settlement'}</strong> rule, using the dealer's payment methods.</p>
+                  <p>4. {(roomState?.commitment ?? registrationSetup?.config?.commitment)?.refundable === false ? 'This auction\'s commitment is non-refundable under its published terms.' : 'If you do not win, your commitment is refunded: request it on this page and the dealer sends it and notifies you.'} Collection and ownership transfer follow the controlled post-auction workflow.</p>
                 </div>
               </div>
 

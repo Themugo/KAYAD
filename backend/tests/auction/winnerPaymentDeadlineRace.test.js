@@ -28,7 +28,7 @@ const findOneMock = jest.fn();
 const createMock = jest.fn();
 const updateMock = jest.fn();
 jest.unstable_mockModule("../../db/index.js", () => ({
-  findById: findByIdMock, findOne: findOneMock, create: createMock, update: updateMock,
+  findAll: jest.fn(async () => []), findById: findByIdMock, findOne: findOneMock, create: createMock, update: updateMock,
 }));
 jest.unstable_mockModule("../../utils/securityLogger.js", () => ({ logActionFromReq: jest.fn().mockResolvedValue(undefined) }));
 const getAuctionPlatformPolicyMock = jest.fn().mockResolvedValue({ allowDealerReaward: false });

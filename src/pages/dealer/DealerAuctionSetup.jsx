@@ -172,6 +172,7 @@ export default function DealerAuctionSetup() {
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button onClick={fetchCars} style={styles.secondaryButton}><RefreshCw size={14} /> Refresh</button>
+              <Link to="/dealer/auction-money" style={{ ...styles.secondaryButton, textDecoration: 'none' }}>Refunds &amp; fees</Link>
               <Link to="/dealer" style={{ ...styles.secondaryButton, textDecoration: 'none' }}>Back to Dashboard</Link>
             </div>
           </div>

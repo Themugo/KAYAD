@@ -6,7 +6,7 @@ jest.unstable_mockModule("../../db/index.js", () => ({
     : table === "cars" ? state.car
     : table === "users" ? state.user
     : table === "auction_registrations" ? state.registration : null,
-  findOne: async (table) => table === "auction_setups" ? state.setup : table === "auction_registrations" ? state.registration : null,
+  findAll: async () => [], findOne: async (table) => table === "auction_setups" ? state.setup : table === "auction_registrations" ? state.registration : null,
   create: async (table, row) => { state.events.push({ table, row }); return { id: "event-1", ...row }; },
   update: async (table, id, patch) => {
     state.updates.push({ table, id, patch });

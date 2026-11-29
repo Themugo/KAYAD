@@ -2,6 +2,8 @@ import { stkPush } from "./mpesaService.js";
 import { resolveDealerCollection } from "./dealerPaymentAccount.service.js";
 import { evaluatePrivateSellerAuctionEligibility } from "./privateSellerAuctionEligibility.service.js";
 import { sendNotification } from "./notification.service.js";
+import { emitCommunication, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
+import { bidderNumber } from "../utils/bidderIdentity.js";
 import { findById, findOne, create, update } from "../db/index.js";
 import { getSupabase } from "../utils/supabase.js";
 import { createSecurityPayment, findSecurityPaymentByCheckout, updateSecurityPayment } from "./securityPaymentStore.js";
@@ -148,9 +150,26 @@ export async function handleBidSecurityCallback({ checkoutRequestID, resultCode,
         receipt: mpesaReceipt || null,
       });
     }
+    if (resultCode === 0 && transaction.metadata?.auctionSecurityHoldType !== "high_value_deposit") {
+      // The email the bidder is waiting for: what was paid, to whom, the bidder ID they will bid under, when the room opens.
+      try {
+        const aId = transaction.metadata?.auctionId || transaction.car;
+        const [car, setup] = await Promise.all([findById("cars", aId), findOne("auction_setups", { car_id: aId })]);
+        const startsAt = setup?.config?.startsAt ? new Date(setup.config.startsAt).toLocaleString("en-KE", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Nairobi" }) : null;
+        const link = `${String(process.env.FRONTEND_URL || "").replace(/\/$/, "")}/auction/${aId}`;
+        await emitCommunication({
+          userId: transaction.user,
+          eventType: COMMUNICATION_EVENTS.AUCTION_COMMITMENT_CONFIRMED,
+          title: "Auction commitment confirmed",
+          message: `Your commitment of KES ${Number(transaction.amount).toLocaleString("en-KE")} for ${car?.title || "this vehicle"} is confirmed${transaction.mpesaReceipt || mpesaReceipt ? ` (M-Pesa ${mpesaReceipt || transaction.mpesaReceipt})` : ""}. Your bidder ID is ${bidderNumber(transaction.user, aId)}.${startsAt ? ` The auction starts ${startsAt} (EAT).` : ""} Join the auction room here: ${link}`,
+          channels: ["in_app", "email"],
+          metadata: { carId: String(aId), eventId: `commitment-${checkoutRequestID}`, link },
+        });
+      } catch (e) { console.warn("Commitment confirmation email failed", e.message); }
+    }
     if (resultCode === 0) {
       const highValue = transaction.metadata?.auctionSecurityHoldType === "high_value_deposit";
-      await sendNotification({
+      if (highValue) await sendNotification({
         userId: transaction.user,
         title: highValue ? "High-value deposit confirmed" : "Auction commitment confirmed",
         message: highValue

@@ -5,6 +5,7 @@ import { createEscrow } from "./escrow.service.js";
 import { reconcileAuctionSecurityHolds, forfeitAuctionWinnerSecurityHolds } from "./auctionFinancialIntegrity.service.js";
 import { getSupabase } from "../utils/supabase.js";
 import { atomicSettleAuctionWinnerPayment, atomicDefaultAuctionWinner } from "../utils/atomicTransactions.js";
+import { voidFeeForOutcome } from "./auctionSuccessFee.service.js";
 
 const nowIso = () => new Date().toISOString();
 const policyAllowsCommitmentCredit = (config, platformPolicy) =>
@@ -20,6 +21,15 @@ export async function ensureAuctionOutcome({ carId, closeResult, req = null }) {
   const platformPolicy = await getAuctionPlatformPolicy();
   const existing = await findOne("auction_outcomes", { car_id: carId });
   if (existing) {
+    if (existing.securityReconciliationStatus !== "reconciled" && existing.status === "no_sale") {
+      // A no-sale auction owes EVERY paid commitment back; previously these stayed "held" forever.
+      try {
+        await reconcileAuctionSecurityHolds({ auctionId: carId, outcomeId: existing.id, winnerUserId: null });
+        return await update("auction_outcomes", existing.id, { security_reconciliation_status: "reconciled", security_reconciled_at: nowIso() });
+      } catch (_) {
+        return existing;
+      }
+    }
     if (existing.securityReconciliationStatus !== "reconciled" && existing.status !== "no_sale" && existing.winnerUserId) {
       try {
         await reconcileAuctionSecurityHolds({ auctionId: carId, outcomeId: existing.id, winnerUserId: existing.winnerUserId });
@@ -86,6 +96,18 @@ export async function ensureAuctionOutcome({ carId, closeResult, req = null }) {
     } catch (securityError) {
       await update("auction_outcomes", created.id, { security_reconciliation_status: "needs_external_refund" }).catch(() => {});
       throw securityError;
+    }
+  }
+
+  if (!isSale) {
+    // No winner or reserve not met: every commitment becomes refundable. A failure leaves the outcome flagged so it is retried
+    // on the next close/backfill pass instead of silently stranding bidders' money.
+    try {
+      await reconcileAuctionSecurityHolds({ auctionId: carId, outcomeId: created.id, winnerUserId: null });
+      const reconciled = await update("auction_outcomes", created.id, { security_reconciliation_status: "reconciled", security_reconciled_at: nowIso() });
+      Object.assign(created, reconciled || {});
+    } catch (securityError) {
+      await update("auction_outcomes", created.id, { security_reconciliation_status: "needs_external_refund" }).catch(() => {});
     }
   }
 
@@ -230,6 +252,7 @@ export async function defaultAuctionWinner({ outcomeId, actorId, req = null }) {
   // second bidder may receive the vehicle. This prevents that same hold from
   // being reused as credit if the former winner appears in a later re-award.
   await forfeitAuctionWinnerSecurityHolds({ outcomeId: outcome.id, actorId });
+  await voidFeeForOutcome(outcome.id, "winner_defaulted"); // the sale did not complete: no success fee
   await logActionFromReq(req, "auction_winner_defaulted", { target: outcome.carId, targetModel: "Car", details: { outcomeId: outcome.id, reawardAllowed } }).catch(() => {});
   return findById("auction_outcomes", outcome.id);
 }

@@ -1,4 +1,5 @@
 import { bidderNumber } from "../utils/bidderIdentity.js";
+import { assertNotDealershipInsider } from "./auctionConflictOfInterest.service.js";
 import crypto from "crypto";
 import { findById, findOne, create, update } from "../db/index.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
@@ -68,6 +69,7 @@ export async function registerForAuction({ auctionId, userId, body, req }) {
   if (config.registrationDeadline && Date.parse(config.registrationDeadline) < now) throw Object.assign(new Error("Auction registration has closed"), { status: 409, code: "AUCTION_REGISTRATION_CLOSED" });
   if (!config.startsAt || Date.parse(config.startsAt) <= now) throw Object.assign(new Error("Bidding room is closed to new bidders. Registration must be completed before the auction starts."), { status: 409, code: "AUCTION_BIDDING_ROOM_CLOSED" });
   if (String(car.dealer || car.dealer_id) === String(userId)) throw Object.assign(new Error("Auction organizer cannot register as a bidder"), { status: 403 });
+  await assertNotDealershipInsider({ dealerId: car.dealer || car.dealer_id, userId });
   const existing = await findOne("auction_registrations", { auction_id: auctionId, bidder_id: userId });
   if (existing) return { registration: existing, duplicate: true };
   const termsVersion = normalizeTerms(body.termsVersion);

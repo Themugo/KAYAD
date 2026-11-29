@@ -7506,6 +7506,90 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /api/auction-admin/fees:
+    get:
+      tags:
+      - Auctions
+      summary: List success fees (admin)
+      description: 'List success fees (admin)'
+      operationId: getApiAuctionAdminFees
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /api/auction-admin/fees/{feeId}/{action}:
+    post:
+      tags:
+      - Auctions
+      summary: Mark a success fee paid, waived or void (admin)
+      description: 'Mark a success fee paid, waived or void (admin)'
+      operationId: postApiAuctionAdminFeesFeeidAction
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /api/auctions/{id}/refund-request:
+    post:
+      tags:
+      - Auctions
+      summary: Bidder requests a dealer-held commitment refund
+      description: 'Bidder requests a dealer-held commitment refund'
+      operationId: postApiAuctionsIdRefundRequest
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /api/dealer/auction-refunds:
+    get:
+      tags:
+      - Auctions
+      summary: Dealer refund desk
+      description: 'Dealer refund desk'
+      operationId: getApiDealerAuctionRefunds
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /api/dealer/auction-refunds/{holdId}/mark-refunded:
+    post:
+      tags:
+      - Auctions
+      summary: Dealer records a refund sent
+      description: 'Dealer records a refund sent'
+      operationId: postApiDealerAuctionRefundsHoldidMarkRefunded
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /api/dealer/auction-fees:
+    get:
+      tags:
+      - Auctions
+      summary: Dealer success-fee statement
+      description: 'Dealer success-fee statement'
+      operationId: getApiDealerAuctionFees
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /api/dealer/cars:
     get:
       tags:
