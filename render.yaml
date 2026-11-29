@@ -1,19 +1,22 @@
-# render.yaml — KAYAD Backend
-# Deploy on Render: Connect GitHub repo → Render auto-detects this file
+# render.yaml — KAYARD KE API (fresh service)
+# Deploy on Render: New -> Blueprint -> connect the GitHub repo. Render creates BOTH resources below.
+# Region is Frankfurt to sit next to the Supabase project (eu-central-1): one DB round trip is ~2 ms, not ~150 ms.
+# FREE plan for now: the API sleeps after ~15 min idle (first request then takes ~30-60 s), so .github/workflows/keep-warm.yml
+# pings it every 10 min. Upgrade the web service to `starter` once there are paying clients, and re-add a persistent disk if needed.
+# Cut-over steps: docs/launch-readiness/12-REBRAND-AND-RENDER-REBUILD.md
 
 services:
   - type: web
-    name: kayad-backend
-    region: oregon
+    name: kayard-ke-api
+    region: frankfurt
+    plan: free
     env: docker
     dockerfilePath: backend/Dockerfile
     dockerCommand: []
     dockerContext: ./
-    healthCheckPath: /health
-    disk:
-      name: uploads
-      mountPath: /app/uploads
-      sizeGB: 5
+    healthCheckPath: /health/live
+    # No persistent disk on the free plan. Images are stored on Cloudinary; /app/uploads is only scratch space
+    # (it is wiped on each deploy/restart). Add a `disk:` block back when moving to a paid plan if local files are ever needed.
     envVars:
       - key: NODE_ENV
         value: production
@@ -52,7 +55,7 @@ services:
       - key: BREVO_FROM_EMAIL
         value: noreply@kayad.space
       - key: BREVO_FROM_NAME
-        value: KAYAD
+        value: KAYARD KE
       - key: BREVO_WEBHOOK_TOKEN
         sync: false
       - key: AT_API_KEY
@@ -78,7 +81,7 @@ services:
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: kayad-redis
+          name: kayard-ke-redis
           property: connectionString
       - key: WEBHOIST_EMAIL
         sync: false
@@ -86,8 +89,8 @@ services:
         sync: false
 
   - type: keyvalue
-    name: kayad-redis
-    region: oregon
-    plan: starter
+    name: kayard-ke-redis
+    region: frankfurt
+    plan: free
     ipAllowList: []
     maxmemoryPolicy: noeviction

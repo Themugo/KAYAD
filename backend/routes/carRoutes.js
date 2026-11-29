@@ -184,10 +184,27 @@ const requireCarsDatabase = (req, res, next) => {
   next();
 };
 
+// The public inventory list is identical for every visitor, so the edge (Vercel) and browsers may reuse it briefly.
+// A repeat visit is then answered without waking or waiting for the API; stale copies are served while a fresh one loads.
+// Only a successful anonymous-safe 200 is cacheable; errors (503 while the database is down, etc.) are never stored.
+const publicInventoryEdgeCache = (req, res, next) => {
+  const send = res.json.bind(res);
+  res.json = (body) => {
+    if (!res.headersSent) {
+      res.set("Cache-Control", res.statusCode === 200 && !req.headers.authorization
+        ? "public, max-age=15, s-maxage=30, stale-while-revalidate=300, stale-if-error=600"
+        : "no-store");
+    }
+    return send(body);
+  };
+  next();
+};
+
 router.get(
   "/",
   requireCarsDatabase,
   validateQuery(carListQuerySchema),
+  publicInventoryEdgeCache,
   validateResponse(carListResponseSchema),
   cacheVehicleSearch,
   trackVehicleSearchLatency,

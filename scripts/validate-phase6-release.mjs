@@ -31,7 +31,7 @@ for (const token of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','JWT_SECRET','RE
   (render.includes(token) || envExample.includes(token)) ? pass(`Production contract contains ${token}`) : fail(`Production contract contains ${token}`, 'Missing from render.yaml or backend/.env.example');
 }
 
-render.includes('kayad-redis') ? pass('Render declares managed kayad-redis') : fail('Render declares managed kayad-redis', 'Missing Redis service');
+render.includes('kayard-ke-redis') ? pass('Render declares managed kayard-ke-redis') : fail('Render declares managed kayard-ke-redis', 'Missing Redis service');
 render.includes('REDIS_URL') ? pass('Render binds REDIS_URL') : fail('Render binds REDIS_URL', 'Missing Redis binding');
 
 playwright.includes("baseURL: process.env.BASE_URL") ? pass('Playwright supports remote BASE_URL') : fail('Playwright supports remote BASE_URL');
