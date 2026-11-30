@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const component = fs.readFileSync('src/components/navigation/PageJourneyNavigation.tsx', 'utf8');
 const app = fs.readFileSync('src/App.tsx', 'utf8');
 const checks = [
-  ['shared navigation component is mounted in the primary application shell', app.includes("import PageJourneyNavigation from './components/navigation/PageJourneyNavigation'") && app.includes('<PageJourneyNavigation />')],
+  ['shared navigation component is mounted in the primary application shell', app.includes("import PageJourneyNavigation from './components/navigation/PageJourneyNavigation'") && app.includes('<PageJourneyNavigation ')],
   ['previous control uses router history back', /onClick=\{\(\) => canGoBack \? navigate\(-1\)/.test(component)],
   ['forward control uses router history forward', /onClick=\{\(\) => navigate\(1\)\}/.test(component)],
   ['home fallback is available', /navigate\('\/'\)/.test(component)],

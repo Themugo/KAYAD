@@ -15,6 +15,7 @@ import { accessRoleForTitle, normaliseTitle, setMemberStatus, acceptInvitation, 
 import { getSupabase } from '../../utils/supabase.js';
 import { AppError } from '../../utils/AppError.js';
 import { logInfo } from '../../utils/logger.js';
+import { modelAllowsCategory } from '../config/businessModels.js';
 import {
   getCategory, isHighRiskCategory, isValidCategory, isValidPowertrain, isValidSubcategory,
 } from '../config/serviceTaxonomy.js';
@@ -34,6 +35,22 @@ async function audit(entityType, entityId, from, to, actorId, notes) {
   });
   if (error) throw new AppError(`Audit write failed: ${error.message}`, 500);
 }
+
+/**
+ * R15: in-app notification for a business-lifecycle event. Addressed to ONE identity (the business owner or the affected person), in-app
+ * only (`channels: []`: no e-mail/SMS rule is changed here), best effort and never awaited by the caller: a notification failure can
+ * never undo or delay an administrative decision. Messages name only the recipient's OWN business.
+ */
+function notifyInApp(userId, title, message, link = '/?nav=inspections') {
+  if (!userId) return;
+  void (async () => {
+    try {
+      const { sendNotification } = await import('../../services/notification.service.js');
+      await sendNotification({ userId, title, message, type: 'system', link, channels: [] });
+    } catch (e) { logInfo('Business notification skipped', { reason: String(e?.message || e).slice(0, 120) }); }
+  })();
+}
+const ownerOf = async (providerId) => { try { return (await sb().from('inspection_providers').select('user_id,company_name').eq('id', providerId).maybeSingle()).data || null; } catch { return null; } };
 
 const text = (v, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -86,6 +103,8 @@ export async function adminDecideCredential(adminId, credentialId, { decision, n
   const next = decision === 'verify' ? 'verified' : 'rejected';
   must(await sb().from('provider_credentials').update({ verification_status: next, reviewed_by: adminId, reviewed_at: new Date().toISOString(), review_notes: note || null }).eq('id', credentialId));
   await audit('credential', credentialId, cred.verification_status, next, adminId, note);
+  const credOwner = await ownerOf(cred.provider_id);
+  notifyInApp(credOwner?.user_id, `Credential ${next}`, `A credential for "${credOwner?.company_name || 'your business'}" is now ${next}.`);
   return { id: credentialId, verificationStatus: next };
 }
 
@@ -159,6 +178,8 @@ export async function adminDecideProvider(adminId, providerId, { decision, route
   if (!updated || updated.length === 0) throw new AppError('The provider changed while you were reviewing it; reload and try again', 409);
   await audit('provider', providerId, stage, toStage, adminId, [decision, route, note, text(reason)].filter(Boolean).join(' | '));
   logInfo('Provider decision', { providerId, decision, adminId });
+  const decisionLabel = { approve: 'approved and verified', reject: 'not approved', request_info: 'waiting for more information', suspend: 'suspended', reinstate: 'reinstated' }[decision] || decision;
+  notifyInApp(provider.user_id, `Business review: ${decisionLabel}`, `Your business "${provider.company_name}" is ${decisionLabel}.${decision === 'request_info' || decision === 'reject' || decision === 'suspend' ? ` ${text(reason, 300)}` : ''}`.trim());
   return updated[0];
 }
 
@@ -175,6 +196,8 @@ export async function declareCapability(actorId, providerId, input) {
 
   const provider = await getProviderRow(providerId);
   if (['SUSPENDED', 'INACTIVE'].includes(provider.lifecycle_stage)) throw new AppError('A suspended or inactive provider cannot change its services', 403);
+  // A service category is a capability of ONE canonical model: an inspection business does not gain garage services, nor a garage inspection certification.
+  if (!modelAllowsCategory(provider.business_type, category)) throw new AppError('This service is not available to your business type', 403);
 
   if (staffId) {
     const staff = must(await sb().from('inspection_staff').select('id,provider_id,is_active,affiliation_status').eq('id', staffId).maybeSingle());
@@ -244,6 +267,8 @@ export async function adminDecideCapability(adminId, capabilityId, { decision, n
     .eq('id', capabilityId).eq('status', cap.status).select('*'));
   if (!updated || updated.length === 0) throw new AppError('The capability changed while you were reviewing it; reload and try again', 409);
   await audit('capability', capabilityId, cap.status, next, adminId, note);
+  const capOwner = await ownerOf(cap.provider_id);
+  notifyInApp(capOwner?.user_id, `Service ${next}`, `Your service "${cap.category_code}" for "${capOwner?.company_name || 'your business'}" is now ${next}.`);
   return updated[0];
 }
 
@@ -280,6 +305,7 @@ export async function requestAffiliation(userId, providerId, role) {
     invitation_expires_at: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
   }).select('*').single());
   await audit('staff', created.id, null, 'pending', userId, 'affiliation requested by the individual');
+  notifyInApp(provider.user_id, 'Someone asked to join your business', `${user.name || 'A person'} asked to join "${provider.company_name}" as ${title.replace(/_/g, ' ')}. Confirm or ignore it from your team page.`);
   return created;
 }
 
@@ -301,26 +327,46 @@ export async function inviteStaff(ownerId, providerId, email, role) {
     invitation_expires_at: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
   }).select('*').single());
   await audit('staff', created.id, null, 'pending', ownerId, 'invited by the business');
+  notifyInApp(user.id, 'Invitation to join a business', `"${provider.company_name}" invited you to join as ${title.replace(/_/g, ' ')}. Review it under your memberships; it expires in 7 days.`);
   return created;
 }
 
 /** Accept is bound to the invited user, single-use and time-limited inside the database (kayad_org_member_accept). */
 export async function acceptAffiliation(userId, staffId) {
-  return acceptInvitation(userId, staffId);
+  const result = await acceptInvitation(userId, staffId);
+  // The business owner learns the invitee joined. Recipient comes from the stored membership, never from the request.
+  try {
+    const row = must(await sb().from('inspection_staff').select('provider_id,user_id').eq('id', staffId).maybeSingle());
+    if (row && String(row.user_id) === String(userId)) {
+      const biz = await getProviderRow(row.provider_id);
+      notifyInApp(biz?.user_id, 'Invitation accepted', `Someone accepted the invitation to join "${biz?.company_name || 'your business'}".`);
+    }
+  } catch { /* a notification must never fail the membership action */ }
+  return result;
 }
 
 /** A person asked to join; the business confirms. The database verifies the confirmer's authority over THIS membership. */
 export async function confirmAffiliationByBusiness(ownerId, providerId, staffId) {
-  const row = must(await sb().from('inspection_staff').select('id,provider_id').eq('id', staffId).maybeSingle());
+  const row = must(await sb().from('inspection_staff').select('id,provider_id,user_id').eq('id', staffId).maybeSingle());
   if (!row || String(row.provider_id) !== String(providerId)) throw new AppError('Affiliation not found', 404);
-  return confirmMember(ownerId, staffId);
+  const result = await confirmMember(ownerId, staffId);
+  try {
+    const biz = await getProviderRow(providerId);
+    notifyInApp(row.user_id, 'Membership confirmed', `"${biz?.company_name || 'A business'}" confirmed your membership.`);
+  } catch { /* a notification must never fail the membership action */ }
+  return result;
 }
 
 /** Ends an affiliation (immediate loss of standing, assignments released, staff-bound capabilities revoked) — all in one DB transaction. */
 export async function endAffiliation(actorId, staffId, { providerId } = {}) {
   const row = must(await sb().from('inspection_staff').select('id,provider_id,user_id').eq('id', staffId).maybeSingle());
   if (!row || (providerId && String(row.provider_id) !== String(providerId))) throw new AppError('Affiliation not found', 404);
-  return setMemberStatus(actorId, staffId, 'revoke', 'affiliation ended', String(row.user_id) === String(actorId) ? 'self' : 'org');
+  const self = String(row.user_id) === String(actorId);
+  const result = await setMemberStatus(actorId, staffId, 'revoke', 'affiliation ended', self ? 'self' : 'org');
+  const biz = await ownerOf(row.provider_id);
+  if (self) notifyInApp(biz?.user_id, 'A team member left', `A team member left "${biz?.company_name || 'your business'}".`);
+  else notifyInApp(row.user_id, 'Your membership ended', `Your membership with "${biz?.company_name || 'a business'}" has ended. Your own professional record is unchanged.`);
+  return result;
 }
 
 export async function listStaff(providerId) {

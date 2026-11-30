@@ -72,10 +72,10 @@ describe('invitation-first registration (/register?next=/dealer/setup?invite=…
   });
   it('only a well-formed invitation path switches this mode on (a look-alike next never skips the role chooser)', () => {
     mount(`/register?next=${encodeURIComponent('/dealer/setup?invite=short')}`);
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
     expect(m.preview).not.toHaveBeenCalled();
     cleanup();
     mount(`/register?next=${encodeURIComponent('/somewhere?invite=' + TOKEN)}`);
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
   });
 });

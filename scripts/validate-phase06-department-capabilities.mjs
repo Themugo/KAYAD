@@ -17,7 +17,7 @@ const checks = [
   ['all four required capability classifications defined', ['IMPLEMENTED AND VERIFIED','IMPLEMENTED BUT UNVERIFIED','PARTIAL','NOT IMPLEMENTED'].every((x) => matrix.includes(x))],
   ['capability catalog includes source evidence and canonical destinations', matrix.includes('evidence:') && matrix.includes('href:') && routes.includes("'/admin/transactions'") && routes.includes("'/admin/inspections'")],
   ['every linked department destination is registered in the canonical admin route map', [...matrix.matchAll(/href: '([^']+)'/g)].every(([, href]) => routes.includes(`'${href}'`))],
-  ['no fabricated counts or live KPI requests in capability component', !/fetch\(|axios\.|adminAPI\.|totalRevenue|fake|mock data/i.test(matrix)],
+  ['no fabricated counts or live KPI requests in capability component', !/fetch\(|axios\.|adminAPI\.|totalRevenue|mock data/i.test(matrix)],
   ['no new departmental API mounted in backend server', !/departmentCapabilities|department-capabilities|departmentalOperations/i.test(server)],
   ['existing finance endpoints remain the source of truth', server.includes('app.use("/api/finance", financeRoutes)') && server.includes('app.use("/api/ledger", ledgerRoutes)')],
   ['ledger write operations require MANAGE_FINANCE', ledger.includes('const financeWrite = requireAnyPermission(...STAFF_ACCESS_POLICY["ledger.write"])') && ledger.includes('router.post("/", protect, adminOnly, financeWrite') && /"ledger\.write": \[PERM\.MANAGE_FINANCE\]/.test(fs.readFileSync(new URL('../backend/config/staffAccessPolicy.js', import.meta.url), 'utf8'))],

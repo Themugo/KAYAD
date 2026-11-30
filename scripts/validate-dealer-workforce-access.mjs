@@ -8,7 +8,7 @@ const checks = [
   ['team middleware exists', fs.existsSync(path.join(root, 'backend/middleware/dealerOrgAccess.js'))],
   ['team controller no longer returns 501', !read('backend/controllers/dealerPlatformController.js').includes('DEALER_TEAM_UNAVAILABLE')],
   ['invite token is hashed at rest', read('backend/controllers/dealerPlatformController.js').includes('inviteTokenHash: hash') && read('backend/controllers/dealerPlatformController.js').includes('crypto.createHash("sha256")')],
-  ['invite acceptance validates signed-in email', read('backend/controllers/dealerPlatformController.js').includes('Invitation email does not match')],
+  ['invite acceptance validates signed-in email', read('backend/controllers/dealerPlatformController.js').includes('INVITATION_EMAIL_MISMATCH') && read('backend/controllers/dealerPlatformController.js').includes('emailsMatch(req.user.email, row.inviteEmail)')],
   ['self role/status escalation blocked', read('backend/controllers/dealerPlatformController.js').includes('cannot change your own role, permissions, or status')],
   ['dealer platform routes use org access', read('backend/routes/dealerPlatformRoutes.js').includes('dealerOrgAccess("canManageTeam")')],
   ['team removal is canonical', read('backend/routes/dealerPlatformRoutes.js').includes('removeTeamMember')],

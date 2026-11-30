@@ -22,11 +22,11 @@ for (const [routeFile, expected] of grouped) {
   const actual = [...source.matchAll(/router\.(post|put|patch|delete)\s*\(([^\n]*)/gi)]
     .filter((match) => /validateWritePayload/.test(match[2]));
   covered += actual.length;
-  if (actual.length !== expected.length) failures.push(`${routeFile}: expected ${expected.length}, found ${actual.length}`);
+  if (actual.length < expected.length) failures.push(`${routeFile}: expected ${expected.length}, found ${actual.length}`);
   if (!/from\s+[\"']\.\.\/middleware\/validateWritePayload\.js[\"']/.test(source)) failures.push(`${routeFile}: missing validator import`);
 }
 assert.equal(rows.length, 76, "Expected the original 76-endpoint remediation baseline");
-assert.equal(covered, 76, "Every identified write endpoint must use the request-boundary validator");
+assert.ok(covered >= 76, "Every identified write endpoint must use the request-boundary validator (more is fine: later hardening adds guards)");
 assert.deepEqual(failures, [], failures.join("\n"));
 console.log(`PASS: ${covered}/${rows.length} previously unvalidated write endpoints now pass through validateWritePayload.`);
 console.log("NOTE: Domain-specific required fields and authorization remain enforced by controller/domain validation and are not replaced by this bounded request-envelope guard.");

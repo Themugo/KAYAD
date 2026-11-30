@@ -4,7 +4,7 @@ import { CheckCircle2, Clock3, Mail } from 'lucide-react';
 import PremiumAuthShell from './auth/PremiumAuthShell';
 import { PasswordField, TextField } from './onboarding/fields';
 import {
-  AFFILIATION_PATH, PUBLIC_ROLES, roleById, roleForIntent, providerApplicationPath, type PublicRoleId,
+  AFFILIATION_PATH, PUBLIC_ROLES, roleById, roleForIntent, type PublicRoleId,
 } from './onboarding/roles';
 import { validateAccount, type FieldErrors } from './onboarding/validation';
 import { AuthApiError, newRegistrationIdempotencyKey, resendVerification } from '../services/authApi';
@@ -88,7 +88,6 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
   const refs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const role = roleId ? roleById(roleId) : null;
-  const needsMode = role?.id === 'professional' && mode === null;
   const set = (key: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((p) => ({ ...p, [key]: e.target.value }));
     if (errors[key]) setErrors((p) => { const n = { ...p }; delete n[key]; return n; });
@@ -114,7 +113,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
   const inviteLocked = invite?.status === 'ok' && invite.state === 'valid' && !!invite.invitedEmail;
 
   // Where to send the person once they have verified and signed in.
-  const destination = role?.id === 'professional' && mode === 'employed' ? AFFILIATION_PATH : (role?.id === 'professional' && mode === 'independent' ? providerApplicationPath('individual_inspector') : (role?.afterSignIn || ctx.next));
+  const destination = role?.afterSignIn || ctx.next;
 
   const choose = (id: PublicRoleId) => { setRoleId(id); setMode(null); setErrors({}); setServerError(''); };
 
@@ -182,9 +181,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
         ? 'After you sign in, complete business verification. Once you submit the required details, you can publish and manage your own vehicle listings while verification is processed; sensitive dealer features require approval.'
         : (role?.id === 'garage_business' || role?.id === 'inspection_company')
             ? 'After you sign in you will go straight to the provider application. KAYARD KE reviews it; nothing is published until it is approved.'
-            : role?.id === 'professional'
-              ? mode === 'independent' ? 'After you sign in, submit your inspector or mechanic credentials from the professional application. KAYARD KE reviews them and adds approved access to this same account.' : 'After you sign in, ask your garage or inspection company to confirm you as staff. They must accept, and KAYARD KE verifies qualifications separately.'
-              : 'After email verification you can browse, save, bid and sell your own vehicle for free from this account. No package selection, seller application or administrator approval is required.';
+            : 'After email verification you can browse, save, bid and sell your own vehicle for free from this account. No package selection, seller application or administrator approval is required.';
       return (
         <PremiumAuthShell {...common} eyebrow="Account created" title="Check your email." description={`We sent a verification link to ${outcome.email}. You must verify before you can sign in.`}>
           <div className="space-y-5" role="status">
@@ -279,14 +276,14 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
     steps: [
       { title: 'Everyone starts with an email', body: 'Every account must verify its email before it can sign in.' },
       { title: 'Private selling is free and immediate', body: 'Every verified personal account can list a private vehicle without a package, seller application or administrator approval.' },
-      { title: 'Business and professional access stays separate', body: 'Dealer verification, garage and inspection-company reviews, and professional qualifications retain their own approval processes.' },
+      { title: 'Business and professional access stays separate', body: 'Dealer verification and the reviews of vehicle inspection and garage & automotive services businesses (including each staff credential) keep their own approval processes.' },
     ],
     note: 'Staff and administrator accounts are provisioned by KAYARD KE and cannot be created here.',
   };
 
   if (!role) {
     return (
-      <PremiumAuthShell mode="register" eyebrow="Create your account" title="Choose your KAYARD KE account" description="One personal account lets you buy and sell vehicles. Dealerships, garages, inspection companies and professionals apply for additional verified access." rail={rail}>
+      <PremiumAuthShell mode="register" eyebrow="Create your account" title="Choose your KAYARD KE account" description="One personal account lets you buy and sell vehicles. Dealerships, vehicle inspection businesses and garage & automotive services businesses apply for additional verified access." rail={rail}>
         <div role="radiogroup" aria-label="How you will use KAYARD KE" className="grid gap-3">
           {PUBLIC_ROLES.map((r, i) => (
             <button
@@ -302,10 +299,12 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
               <strong>{r.title}</strong>
               <span>{r.summary}</span>
               <em>{r.outcome}</em>
+              {r.details && <dl className="mt-2 grid gap-1 text-left text-xs text-[#475569]">{r.details.map((d) => <div key={d.label}><dt className="inline font-black text-[#0A3340]">{d.label}: </dt><dd className="inline m-0">{d.text}</dd></div>)}</dl>}
             </button>
           ))}
         </div>
-        <p className="mt-5 text-xs text-[#64748B]">Already have an account? <Link to={buildAuthPath('login', ctx)} className="font-black text-[#176B87] underline">Sign in</Link></p>
+        <p className="mt-5 text-xs text-[#64748B]" data-testid="register-staff-note">Work for a garage or inspection business? You do not register a business: create a personal account, then <Link to={buildAuthPath('register', { next: AFFILIATION_PATH, intent: 'buyer' })} className="font-black text-[#176B87] underline">ask the business to add you as staff</Link>.</p>
+        <p className="mt-3 text-xs text-[#64748B]">Already have an account? <Link to={buildAuthPath('login', ctx)} className="font-black text-[#176B87] underline">Sign in</Link></p>
         {onClose && <button type="button" onClick={onClose} className="mt-3 inline-flex min-h-[44px] items-center px-2 text-xs font-bold text-[#64748B] underline">Not now</button>}
       </PremiumAuthShell>
     );
@@ -338,22 +337,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
       )}
       {inviteToken && invite?.status === 'unavailable' && <p className="mb-5 text-sm text-[#7A2E0E]" role="alert" data-testid="register-invite-unavailable">We could not check the invitation just now. You can still register; your invitation link will bring you back to it afterwards.</p>}
 
-      {role.id === 'professional' && (
-        <fieldset className="mb-5 grid gap-3">
-          <legend className="mb-2 text-sm font-black text-[#0A3340]">How do you work?</legend>
-          {([
-            ['independent', 'On my own', 'Create your personal account first, then submit inspector or mechanic credentials for KAYARD KE review.'],
-            ['employed', 'For a garage or inspection company', 'Create an account, then ask the business to confirm you as staff. No separate KAYARD KE application.'],
-          ] as const).map(([value, title, body]) => (
-            <label key={value} className="kayad-role-card cursor-pointer" aria-checked={mode === value}>
-              <span className="flex items-center gap-2"><input type="radio" name="professional-mode" value={value} checked={mode === value} onChange={() => { setMode(value); setErrors({}); setServerError(''); }} /><strong>{title}</strong></span>
-              <span>{body}</span>
-            </label>
-          ))}
-        </fieldset>
-      )}
-
-      {!needsMode && (
+      {(
         <form onSubmit={submit} noValidate className="kayad-auth-form" aria-busy={submitting}>
           {errorKeys.length > 0 && (
             <div className="kayad-auth-error" role="alert">

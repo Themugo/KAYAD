@@ -9,7 +9,7 @@ import type { AuthIntent } from '../../utils/authIntent';
  * here is a request - the backend (schema, RPC and approval workflow) decides
  * what they actually become.
  */
-export type PublicRoleId = 'buyer' | 'dealer' | 'garage_business' | 'inspection_company' | 'professional';
+export type PublicRoleId = 'buyer' | 'dealer' | 'garage_business' | 'inspection_company';
 
 /** How the person enters the system. */
 export type RegistrationRoute =
@@ -31,6 +31,8 @@ export interface PublicRole {
   /** Where a person should land after verifying and signing in, when it is not their default home. */
   afterSignIn: string | null;
   steps: Array<{ title: string; body: string }>;
+  /** Business options only: who should register, services, verification, operations, staff and categories. */
+  details?: Array<{ label: string; text: string }>;
 }
 
 export const PROVIDER_APPLICATION_PATH = '/?nav=inspections&action=apply-provider';
@@ -57,32 +59,39 @@ export const PUBLIC_ROLES: PublicRole[] = [
     ],
   },
   {
-    id: 'garage_business', title: 'Garage / workshop', summary: 'Offer vehicle servicing, repairs, diagnostics and workshop services.',
+    id: 'inspection_company', title: 'Vehicle Inspection Business', summary: 'Independent inspection organisations, from one-person inspectors to multi-branch companies.',
+    outcome: 'Business and each inspection service reviewed separately', intent: 'provider', backendRole: 'user', route: 'account_then_provider', afterSignIn: providerApplicationPath('inspection_company'),
+    details: [
+      { label: 'Who should register', text: 'Inspection companies, registered inspection businesses and independent inspectors operating as their own business.' },
+      { label: 'Services', text: 'Pre-purchase vehicle inspections, condition reports and evidence.' },
+      { label: 'Verification', text: 'Business identity, inspector credentials and each inspection service, reviewed by KAYARD KE.' },
+      { label: 'What you get', text: 'Inspection requests, assignment, scheduling, reports, history and business settings.' },
+      { label: 'Staff', text: 'Invite inspectors, managers and reviewers; each works only within your business and their role.' },
+      { label: 'Specialisations', text: 'Set after approval in your business profile (vehicle types, powertrains, coverage).' },
+    ],
+    steps: [
+      { title: 'Create your personal account', body: 'The owner signs up with their own name and email. Inspectors who work for you are added later as staff.' },
+      { title: 'Verify your email', body: 'Required before you can sign in.' },
+      { title: 'Register your inspection business', body: 'Business identity, location and coverage, inspection services offered, and credentials. A solo inspector registers here too, as the owner and only inspector.' },
+      { title: 'KAYARD KE review', body: 'The business and each inspection service are reviewed separately. Then invite inspectors and administrators from your business portal.' },
+    ],
+  },
+  {
+    id: 'garage_business', title: 'Garage & Automotive Services Business', summary: 'Garages, workshops, mechanics, diagnostics, maintenance, roadside assistance and recovery.',
     outcome: 'Business and each service reviewed separately', intent: 'provider', backendRole: 'user', route: 'account_then_provider', afterSignIn: providerApplicationPath('garage_business'),
-    steps: [
-      { title: 'Create your personal account', body: 'The owner signs up with their own name and email; the business is registered separately.' },
-      { title: 'Verify your email', body: 'Required before you can sign in.' },
-      { title: 'Register your garage', body: 'Add the business identity, branches, service coverage and services offered.' },
-      { title: 'KAYARD KE review', body: 'Business approval and service verification are separate. Only verified services become bookable.' },
+    details: [
+      { label: 'Who should register', text: 'Garages, workshops, independent mechanics, diagnostic specialists, roadside assistance and recovery providers.' },
+      { label: 'Services', text: 'Repairs, maintenance, diagnostics, roadside help and recovery, as categories of one business. KAYARD KE does not dispatch or perform the work.' },
+      { label: 'Verification', text: 'Business identity and each declared service, reviewed by KAYARD KE. Unverified services are shown as declared only.' },
+      { label: 'What you get', text: 'A public profile, service categories, locations, enquiries and business settings. Features not yet live are marked as such.' },
+      { label: 'Staff', text: 'Invite mechanics, service advisers and recovery operators as staff of your business.' },
+      { label: 'Specialisations', text: 'Configured in your profile after the business is created; they are not separate account types.' },
     ],
-  },
-  {
-    id: 'inspection_company', title: 'Inspection company', summary: 'Register an organization offering vehicle inspections and condition reports.',
-    outcome: 'Company and inspection services reviewed separately', intent: 'provider', backendRole: 'user', route: 'account_then_provider', afterSignIn: providerApplicationPath('inspection_company'),
     steps: [
-      { title: 'Create your personal account', body: 'The company owner signs up with their own name and email.' },
+      { title: 'Create your personal account', body: 'The owner signs up with their own name and email. Mechanics and recovery operators who work for you are added later as staff.' },
       { title: 'Verify your email', body: 'Required before you can sign in.' },
-      { title: 'Register your inspection company', body: 'Add company details, inspection coverage, branches and professional staff.' },
-      { title: 'KAYARD KE review', body: 'Company verification, inspector credentials and inspection services are reviewed separately.' },
-    ],
-  },
-  {
-    id: 'professional', title: 'Inspector or mechanic', summary: 'Apply as an individual professional or join an approved business.',
-    outcome: 'Your personal account is verified first; professional access requires approval.', intent: 'professional', backendRole: 'user', route: 'account_then_provider', afterSignIn: providerApplicationPath('individual_inspector'),
-    steps: [
-      { title: 'Choose how you work', body: 'On your own, or as staff of a garage or inspection company already on KAYARD KE.' },
-      { title: 'Independent', body: 'Create your personal account first, then submit professional credentials for KAYARD KE review. Approval adds professional access to that same account.' },
-      { title: 'Employed by a business', body: 'You create an account, then ask the business to confirm you. The business must accept, and KAYARD KE verifies qualifications separately.' },
+      { title: 'Register your business', body: 'Business identity, locations, and the services you offer (repairs, diagnostics, maintenance, roadside and recovery). An independent mechanic registers here too, as the owner.' },
+      { title: 'KAYARD KE review', body: 'The business and each service are reviewed separately; only verified services are shown as verified. Then invite staff from your business portal.' },
     ],
   },
 ];
@@ -94,8 +103,8 @@ export const roleForIntent = (intent: AuthIntent | null | undefined): PublicRole
     case 'buyer': return 'buyer';
     case 'seller': return 'buyer';
     case 'dealer': return 'dealer';
-    case 'provider': return 'garage_business';
-    case 'professional': return 'professional';
+    case 'provider': return null;
+    case 'professional': return null; // legacy deep link: inspectors and mechanics are staff or owners of a canonical business, not an account type
     default: return null;
   }
 };

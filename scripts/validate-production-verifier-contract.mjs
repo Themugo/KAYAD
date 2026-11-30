@@ -18,12 +18,13 @@ else fail('Production verifier inventory response validation');
 if (verifier.includes("Vercel deployment /api/cars") && verifier.includes("Public production /api/cars")) pass('Production verifier checks both Vercel rewrite and public-domain inventory paths');
 else fail('Production verifier rewrite/public inventory coverage');
 
-if (vercel.rewrites?.[0]?.source === '/api/:path*' && vercel.rewrites?.[0]?.destination === 'https://api.kayad.space/api/:path*') pass('Vercel canonical API rewrite remains explicit');
+if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source === '/api/:path*' && vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination === 'https://api.kayad.space/api/:path*') pass('Vercel canonical API rewrite remains explicit');
 else fail('Vercel canonical API rewrite');
 
 // The SPA fallback must stay second (after the API rewrite) and must serve application routes
 // only: /api/* and missing /assets/* must never be answered with index.html.
-const spaRule = vercel.rewrites?.[1];
+if (vercel.rewrites.findIndex(r=>r.source==='/api/:path*') < vercel.rewrites.findIndex(r=>r.source==='/((?!api/|assets/|uploads/).*)')) pass('API rewrite is evaluated before the SPA fallback'); else fail('API rewrite must precede the SPA fallback');
+const spaRule = vercel.rewrites?.find(r=>r.source==='/((?!api/|assets/|uploads/).*)');
 const spaRe = spaRule?.source ? new RegExp(`^${spaRule.source}$`) : null;
 if (
   spaRule?.destination === '/index.html' &&

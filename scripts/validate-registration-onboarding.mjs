@@ -191,9 +191,10 @@ const checks = [
     /location/.test(read('src/components/onboarding/validation.ts')),
   ],
   [
-    'professional registration creates a personal account before provider application',
-    /id: 'professional'[\s\S]*backendRole: 'user'[\s\S]*route: 'account_then_provider'/.test(read('src/components/onboarding/roles.ts')) &&
-    /after you sign in, submit your inspector or mechanic credentials/i.test(read('src/components/OnboardingFlow.tsx')),
+    'business registration creates a personal account before provider application (two canonical models, no professional type)',
+    /id: 'inspection_company'[\s\S]*route: 'account_then_provider'/.test(read('src/components/onboarding/roles.ts')) &&
+    /id: 'garage_business'[\s\S]*route: 'account_then_provider'/.test(read('src/components/onboarding/roles.ts')) &&
+    !/id: 'professional'/.test(read('src/components/onboarding/roles.ts')),
   ],
   [
     'inspector application validates specialties before submit',

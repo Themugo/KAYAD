@@ -1,5 +1,6 @@
 import { getSupabase } from '../../utils/supabase.js';
 import { AppError } from '../../utils/AppError.js';
+import { normalizeBusinessType } from '../config/businessModels.js';
 
 const rpc = async (name, args, message) => {
   const { data, error } = await getSupabase().rpc(name, args);
@@ -22,7 +23,10 @@ const rpc = async (name, args, message) => {
 
 export class Phase22Service {
   async registerProvider(userId, profile) {
-    return rpc('kayad_create_inspection_provider_application', { p_user_id: userId, p_profile: profile }, 'Provider registration failed');
+    // The live registration endpoint. Only the two canonical business models are accepted; legacy individual_* values map onto them.
+    const model = normalizeBusinessType(profile?.businessType);
+    const serviceTerms = { ...(profile?.serviceTerms && typeof profile.serviceTerms === 'object' ? profile.serviceTerms : {}), ...(model.legacy ? { requestedLegacyType: model.legacy } : {}) };
+    return rpc('kayad_create_inspection_provider_application', { p_user_id: userId, p_profile: { ...profile, businessType: model.type, serviceTerms } }, 'Provider registration failed');
   }
 
   async nearbyProviders({ latitude, longitude, serviceType, radiusKm = 50 }) {

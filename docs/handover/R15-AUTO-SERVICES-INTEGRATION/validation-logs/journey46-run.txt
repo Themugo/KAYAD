@@ -1,0 +1,9 @@
+NOTICE:  database "kayad_ci" does not exist, skipping
+psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "anon" by role "postgres"
+psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "authenticated" by role "postgres"
+psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "service_role" by role "postgres"
+psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:23: WARNING:  wal_level is insufficient to publish logical changes
+HINT:  Set wal_level to "logical" before creating subscriptions.
+migrations applied: 223/223
+46_r15_legacy_inspector_and_tenant_isolation exit=0 fails=0
+overall=PASS

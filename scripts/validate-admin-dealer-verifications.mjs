@@ -22,7 +22,7 @@ const checks = [
   ['Approval wording does not promise listing publication', ui.includes('Listings remain subject to their own review workflow')],
   ['Approve and reject actions remain wired to API', ui.includes('adminVerificationAPI.approve') && ui.includes('adminVerificationAPI.reject')],
   ['Suspend and reinstate actions are wired to API', ui.includes('adminVerificationAPI.suspend') && ui.includes('adminVerificationAPI.reinstate')],
-  ['Reject/suspend reasons are required in UI', ui.includes("['reject', 'suspend'].includes(actionModal.action)")],
+  ['Reject/suspend reasons are required in UI', (ui.includes("['reject', 'suspend', 'suspend_request', 'reinstate_request'].includes(actionModal.action) && !actionNotes.trim()") && ui.includes('A specific rejection reason is required.'))],
   ['Backend compare-and-swap lifecycle is retained', service.includes('updateMany("dealer_verifications", { id: verificationId, verificationStatus: current.verificationStatus }')],
   ['Approval does not conflate dealer and listing approval', controller.includes('Dealer approval and listing approval are separate decisions')],
   ['Admin API includes all required decision endpoints', api.includes("/verification/admin/${id}/suspend") && api.includes("/verification/admin/${id}/reinstate")],

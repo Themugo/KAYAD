@@ -144,15 +144,21 @@ describe('assertStaffAssignable', () => {
 describe('public active-inspector list', () => {
   test('exposes no email or phone, no fabricated rating, only ACTIVE', async () => {
     fake = createFakeSupabase({ inspection_providers: [
-      { id: 'a', user_id: 'u', company_name: 'A', email: 'secret@x.co', phone: '0700', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', reviews_count: 0, average_rating: 0 },
-      { id: 'b', user_id: 'u2', company_name: 'B', email: 'b@x.co', phone: '1', status: 'active', verification_status: 'verified', lifecycle_stage: 'SUSPENDED' },
+      { id: 'a', user_id: 'u', business_type: 'inspection_company', company_name: 'A', email: 'secret@x.co', phone: '0700', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', reviews_count: 0, average_rating: 0 },
+      { id: 'b', user_id: 'u2', business_type: 'inspection_company', company_name: 'B', email: 'b@x.co', phone: '1', status: 'active', verification_status: 'verified', lifecycle_stage: 'SUSPENDED' },
+      // R15: a garage is not an inspector, and an unclassified legacy row is not listed until it is reviewed.
+      { id: 'g', user_id: 'u3', business_type: 'garage_business', company_name: 'Garage', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE' },
+      { id: 'n', user_id: 'u4', business_type: null, company_name: 'Unclassified', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE' },
     ] });
     const res = { json: jest.fn(), status: jest.fn(() => res) };
     // the in-memory builder ignores column projection, so assert on the mapped output
     await listActiveInspectors({}, res);
     const body = res.json.mock.calls[0][0];
-    expect(body.inspectors).toHaveLength(1);
+    expect(body.inspectors.map((i) => i.id)).toEqual(['a']);
     expect(JSON.stringify(body)).not.toMatch(/secret@x\.co|0700/);
     expect(body.inspectors[0].rating).toBeNull();
+    expect(body.inspectors[0]).not.toHaveProperty('userId');
+    expect(JSON.stringify(body)).not.toContain('"u"');
+    expect(body.inspectors[0].businessModel).toEqual({ code: 'inspection_company', label: 'Vehicle Inspection Business' });
   });
 });

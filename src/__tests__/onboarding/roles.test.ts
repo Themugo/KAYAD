@@ -14,10 +14,12 @@ describe('public role matrix', () => {
     }
   });
   it('every intent maps to exactly one real role and back', () => {
+    // 'provider' and 'professional' are legacy deep-link intents: they open the chooser (two business options), they never preselect a model.
     for (const i of AUTH_INTENTS) {
-      const id = roleForIntent(i)!;
+      const id = roleForIntent(i);
+      if (i === 'provider' || i === 'professional') { expect(id).toBeNull(); continue; }
       expect(id).toBeTruthy();
-      expect(roleById(id).intent).toBe(i === 'seller' ? 'buyer' : i);
+      expect(roleById(id!).intent).toBe(i === 'seller' ? 'buyer' : i);
     }
     expect(roleForIntent('admin' as never)).toBeNull();
   });
@@ -28,10 +30,16 @@ describe('public role matrix', () => {
     expect(roleById('garage_business').afterSignIn).toContain('providerType=garage_business');
     expect(roleById('inspection_company').afterSignIn).toContain('providerType=inspection_company');
   });
-  it('professionals start with a personal account and apply for provider access afterward', () => {
-    const p = roleById('professional');
-    expect(p.route).toBe('account_then_provider');
-    expect(p.backendRole).toBe('user');
-    expect(p.afterSignIn).toContain('providerType=individual_inspector');
+  it('Auto Services shows exactly two business options and no inspector/mechanic/roadside account type', () => {
+    const business = PUBLIC_ROLES.filter((r) => r.route === 'account_then_provider');
+    expect(business.map((r) => r.id)).toEqual(['inspection_company', 'garage_business']);
+    expect(business.map((r) => r.title)).toEqual(['Vehicle Inspection Business', 'Garage & Automotive Services Business']);
+    expect(PUBLIC_ROLES.map((r) => r.id)).toEqual(['buyer', 'dealer', 'inspection_company', 'garage_business']);
+    for (const r of PUBLIC_ROLES) expect(r.id).not.toMatch(/inspector|mechanic|roadside|recovery|professional/i);
+  });
+  it('each business option explains who, services, verification, operations, staff and specialisations', () => {
+    for (const id of ['inspection_company', 'garage_business'] as const) {
+      expect(roleById(id).details?.map((d) => d.label)).toEqual(['Who should register', 'Services', 'Verification', 'What you get', 'Staff', 'Specialisations']);
+    }
   });
 });

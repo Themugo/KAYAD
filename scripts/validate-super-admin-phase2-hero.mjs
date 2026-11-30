@@ -10,7 +10,7 @@ const checks = [
   ['Operational date and time use the established Nairobi timezone', /timeZone: 'Africa\/Nairobi'/.test(view) && /timeStyle: 'short'/.test(view)],
   ['Data status reflects existing loading/error/restriction state', /Some operational data unavailable or restricted/.test(view) && /Operational data loaded/.test(view)],
   ['Quick action destination /admin/staff preserved', /canOpen\('\/admin\/staff'\) && <Link [^>]*to="\/admin\/staff"[\s\S]*?Add Staff/.test(view)],
-  ['Quick action destination /admin/dealer-verifications preserved', /canOpen\('\/admin\/dealer-verifications'\) && <Link [^>]*to="\/admin\/dealer-verifications"[\s\S]*?Approve Dealer/.test(view)],
+  ['Quick action destination /admin/dealer-verifications preserved', /canOpen\('\/admin\/dealer-verifications'\) && <Link [^>]*to="\/admin\/dealer-verifications"[\s\S]*?Review Dealers/.test(view)],
   ['Quick action destination /admin/cars preserved', /canOpen\('\/admin\/cars'\) && <Link [^>]*to="\/admin\/cars"[\s\S]*?View Vehicles/.test(view)],
   ['Quick action destination /admin/reports preserved', /canOpen\('\/admin\/reports'\) && <Link [^>]*to="\/admin\/reports"[\s\S]*?View Reports/.test(view)],
   // The command hero moved from the KICC photo to the Kenyan highlands road artwork in the Nov-9 brand update; assert the current asset is wired and present.

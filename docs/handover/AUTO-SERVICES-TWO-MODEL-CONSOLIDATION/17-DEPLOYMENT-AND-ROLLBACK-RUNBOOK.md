@@ -1,0 +1,3 @@
+# 17 — Deployment and rollback
+
+Do NOT apply to hosted until R14 gates (docs 09, 12, 14 in the R14 folder) pass. Order: (1) merge code via PR; (2) rehearse the full migration sequence incl. `20261129140000` on a restored hosted copy; (3) owner-approved window; apply; (4) verify: `select business_type,count(*) from inspection_providers group by 1` shows only the two values/NULL; `business_type_review_required` rows reviewed by an admin; register one test business of each model on staging. Rollback: drop `inspection_providers_model_lock` trigger and the CHECK; restore `business_type` from `legacy_business_type`; revert the frontend deploy. Columns retained. No data is deleted by this migration.
