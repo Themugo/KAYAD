@@ -10,6 +10,7 @@ import { getSupabase } from "../utils/supabase.js";
 import { isReservedOwnerEmail } from "../config/owners.js"; // STAGE 5B closure
 import { deliver } from "../services/communicationGateway.service.js"; // STAGE 5C
 import { COMMUNICATION_EVENTS } from "../services/communicationEvents.service.js"; // STAGE 5C
+import { getBusinessModel } from "../inspection/config/businessModels.js"; // R15: two canonical models
 
 const escHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
@@ -97,8 +98,10 @@ export const listActiveInspectors = async (req, res) => {
   try {
     const { data, error } = await getSupabase()
       .from("inspection_providers")
-      .select("id,user_id,company_name,trading_name,county,town,description,inspection_types,status,verification_status,lifecycle_stage,average_rating,reviews_count")
+      .select("id,company_name,trading_name,county,town,description,inspection_types,status,verification_status,lifecycle_stage,average_rating,reviews_count,business_type")
       .eq("status", "active")
+      // R15: this list is the INSPECTION model only (a garage is not an inspector); and it never exposes the owner's user id.
+      .eq("business_type", "inspection_company")
       .eq("verification_status", "verified")
       .eq("lifecycle_stage", "ACTIVE")
       .order("average_rating", { ascending: false })
@@ -108,7 +111,7 @@ export const listActiveInspectors = async (req, res) => {
 
     const inspectors = (data || []).map((provider) => ({
       id: provider.id,
-      userId: provider.user_id,
+      businessModel: { code: provider.business_type, label: getBusinessModel(provider.business_type)?.label || null },
       name: provider.trading_name || provider.company_name,
       companyName: provider.company_name,
       location: provider.town || provider.county,
@@ -186,6 +189,15 @@ export const approveApplication = async (req, res) => {
     if (isReservedOwnerEmail(application.email)) {
       return res.status(409).json({ success: false, message: "That address is reserved for platform-owner provisioning and cannot be approved as an inspector account." });
     }
+    // R15: an inspector approval can only ever create/extend a Vehicle Inspection Business. It must never convert, merge into or
+    // mutate a business of the OTHER canonical model that the same person owns, and it never reclassifies an existing business.
+    if (user) {
+      const { data: ownedBusiness, error: ownedBusinessError } = await getSupabase().from("inspection_providers").select("id,business_type").eq("user_id", user.id).maybeSingle();
+      if (ownedBusinessError) throw ownedBusinessError;
+      if (ownedBusiness && ownedBusiness.business_type && ownedBusiness.business_type !== "inspection_company") {
+        return res.status(409).json({ success: false, code: "INSPECTOR_BUSINESS_MODEL_CONFLICT", message: "This person already owns a business of a different type (Garage & Automotive Services). An inspector application cannot be approved onto it." });
+      }
+    }
     let setPasswordLink = null;
     if (!user) {
       const inspectorPw = await bcrypt.hash(
@@ -227,6 +239,7 @@ export const approveApplication = async (req, res) => {
 
     const providerPayload = {
       user_id: user.id,
+      business_type: "inspection_company", // R15: a one-person Vehicle Inspection Business, explicitly classified (never an unclassified third model)
       company_name: application.fullName,
       trading_name: application.fullName,
       email: application.email,

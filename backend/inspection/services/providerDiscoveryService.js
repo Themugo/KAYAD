@@ -15,6 +15,7 @@
 // ============================================================
 
 import { getSupabase } from '../../utils/supabase.js';
+import { getBusinessModel, isCanonicalBusinessType } from '../config/businessModels.js';
 import { isHighRiskCategory, isValidCategory, isValidSubcategory, isValidPowertrain } from '../config/serviceTaxonomy.js';
 
 const PROVIDER_COLUMNS = [
@@ -23,7 +24,7 @@ const PROVIDER_COLUMNS = [
   'total_completed_inspections', 'response_time_minutes', 'languages', 'has_workshop', 'offers_mobile',
   'mobile_inspection_fee', 'weekend_available', 'same_day_available', 'vehicle_types', 'inspection_types',
   'commercial_vehicles', 'electric_vehicles', 'luxury_vehicles', 'verification_status', 'status',
-  'lifecycle_stage', 'starting_price', 'verified_at',
+  'lifecycle_stage', 'starting_price', 'verified_at', 'business_type',
 ].join(',');
 
 const CANDIDATE_LIMIT = 500;
@@ -107,6 +108,7 @@ export async function searchEligibleProviders(raw = {}) {
   if (f.weekendAvailable) q = q.eq('weekend_available', true);
   if (f.commercialVehicles) q = q.eq('commercial_vehicles', true);
   if (f.luxuryVehicles) q = q.eq('luxury_vehicles', true);
+  if (f.businessType) q = q.eq('business_type', f.businessType);
   const { data: providers, error } = await q;
   if (error) throw error;
 
@@ -176,6 +178,8 @@ function toPublicItem(p, caps, distanceKm, withinServiceRadius) {
     id: p.id,
     companyName: p.company_name,
     tradingName: p.trading_name,
+    // The canonical business model (public classification). Null only for an unclassified legacy row awaiting review.
+    businessModel: getBusinessModel(p.business_type) ? { code: p.business_type, label: getBusinessModel(p.business_type).label } : null,
     logo: p.logo_url,
     location: { country: p.country, county: p.county, town: p.town },
     businessHours: {},
@@ -226,6 +230,7 @@ export function normaliseFilters(raw) {
     country: raw.country ? String(raw.country).slice(0, 60) : null,
     county: raw.county ? String(raw.county).slice(0, 60) : null,
     town: raw.town ? String(raw.town).slice(0, 60) : null,
+    businessType: isCanonicalBusinessType(raw.businessType) ? raw.businessType : null,
     mobileOnly: bool(raw.mobileOnly),
     workshopOnly: bool(raw.workshopOnly),
     sameDayAvailable: bool(raw.sameDayAvailable),

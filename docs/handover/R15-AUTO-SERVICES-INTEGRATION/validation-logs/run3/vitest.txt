@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /home/claude/p13
+
+Not implemented: navigation to another Document
+
+ Test Files  245 passed (245)
+      Tests  2121 passed | 1 skipped (2122)
+   Start at  20:53:06
+   Duration  385.28s (transform 9.83s, setup 23.16s, import 36.73s, tests 148.47s, environment 146.12s)
+

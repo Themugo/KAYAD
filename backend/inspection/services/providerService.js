@@ -6,6 +6,7 @@ import db from './dbAdapter.js';
 import { AppError } from '../../utils/AppError.js';
 import { logInfo, logError } from '../../utils/logger.js';
 import { searchEligibleProviders, publicCapability } from './providerDiscoveryService.js';
+import { normalizeBusinessType } from '../config/businessModels.js';
 
 const providersCollection = 'inspection_providers';
 
@@ -18,14 +19,16 @@ class ProviderService {
    */
   async createProvider(providerData, userId) {
     const { getSupabase } = await import('../../utils/supabase.js');
+    // Only the two canonical models can register. Legacy values map onto them; anything else is rejected.
+    const model = normalizeBusinessType(providerData.businessType);
     const profile = {
       companyName: providerData.companyName, tradingName: providerData.tradingName,
-      businessType: providerData.businessType, email: providerData.email, phone: providerData.phone,
+      businessType: model.type, email: providerData.email, phone: providerData.phone,
       county: providerData.county, town: providerData.town, address: providerData.address,
       latitude: providerData.latitude, longitude: providerData.longitude, serviceRadiusKm: providerData.serviceRadius || 50,
       offersMobile: providerData.offersMobile !== false, hasWorkshop: providerData.hasWorkshop || false,
       inspectionTypes: providerData.inspectionTypes || [],
-      serviceTerms: providerData.serviceTerms || {},
+      serviceTerms: { ...(providerData.serviceTerms || {}), ...(model.legacy ? { requestedLegacyType: model.legacy } : {}) },
     };
     const { data, error } = await getSupabase().rpc('kayad_create_inspection_provider_application', {
       p_user_id: userId, p_profile: profile,

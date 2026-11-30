@@ -25,8 +25,10 @@ describe('OnboardingFlow', () => {
   it('lists only the public roles - no staff, no broker', () => {
     mount();
     const names = screen.getAllByRole('radio').map((r) => r.textContent || '');
-    expect(names.length).toBe(5);
-    expect(names.join(' ')).not.toMatch(/admin|staff member|broker|moderator/i);
+    expect(names.length).toBe(4);
+    expect(names.join(' ')).not.toMatch(/admin|broker|moderator|inspector or mechanic/i);
+    expect(names.filter((n) => /Vehicle Inspection Business|Garage & Automotive Services Business/.test(n))).toHaveLength(2);
+    expect(screen.getByTestId('register-staff-note').textContent).toMatch(/Work for a garage or inspection business/);
   });
 
   it('buyer: registers role "user", creates NO session and tells them to verify email', async () => {
@@ -59,7 +61,7 @@ describe('OnboardingFlow', () => {
   it('a role cannot be escalated through the URL', async () => {
     m.register.mockResolvedValue({});
     mount('/register?intent=admin&role=admin');
-    expect(screen.getAllByRole('radio').length).toBe(5); // unknown intent is ignored: picker shown
+    expect(screen.getAllByRole('radio').length).toBe(4); // unknown intent is ignored: picker shown
     pick(/^personal account/i);
     type('Full name', 'Jane W'); type(/^Email/, 'j@example.com'); type('Password', STRONG);
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
@@ -201,16 +203,9 @@ describe('OnboardingFlow', () => {
     release({});
   });
 
-  it('independent professionals create one personal account before applying for credentials', async () => {
-    m.register.mockResolvedValue({ user: { id: 'professional-user' } });
+  it('a legacy professional intent opens the chooser; it never preselects a model or an inspector/mechanic type', () => {
     mount('/register?intent=professional');
-    fireEvent.click(screen.getByLabelText(/on my own/i));
-    type('Full name', 'Ian Inspector'); type(/^Email/, 'i@example.com'); type('Password', STRONG);
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-    await waitFor(() => expect(m.register).toHaveBeenCalledTimes(1));
-    expect(m.register.mock.calls[0][0]).toMatchObject({ role: 'user', email: 'i@example.com' });
-    expect(m.apply).not.toHaveBeenCalled();
-    expect(await screen.findByText(/professional application/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').length).toBe(4);
   });
 
   it('keeps passwords and ID numbers out of browser storage', async () => {

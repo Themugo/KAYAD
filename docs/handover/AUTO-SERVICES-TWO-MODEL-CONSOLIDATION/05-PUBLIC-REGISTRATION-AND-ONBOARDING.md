@@ -1,0 +1,6 @@
+# 05 — Public registration and onboarding
+
+Registration chooser now lists: Personal account, Dealer (not Auto Services), **Vehicle Inspection Business**, **Garage & Automotive Services Business**. Each business option shows: who should register, services, verification, what you get, staff, specialisations. "Inspector or mechanic" is gone; a note explains employees create a personal account and the business adds them (link keeps the existing affiliation path).
+Flow (unchanged mechanism): personal account → email verification → provider application (business details, county/town/address, phone, declared services) → KAYARD KE review → business portal. Application modal offers exactly two models; services shown are filtered to the chosen model; legacy deep links `providerType=individual_*` map to the right model. Legacy intents `provider` / `professional` open the chooser.
+Evidence: Vitest (onboarding + automotive 98/98 before full run), browser journey 45 (38/38 at 320/360/390/430/768/1024/1280/1440/1750, screenshots in `browser-evidence/`).
+Not done / NOT VERIFIED: a full signed-in browser run of the provider application form and the draft/rejected/suspended state screens (existing behaviour, not re-tested in a browser this round).

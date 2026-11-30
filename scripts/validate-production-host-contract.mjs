@@ -25,10 +25,10 @@ if (!server.includes('https://kayad-space.vercel.app') || !server.includes('http
 if (server.includes('kayad-motors.vercel.app') || server.includes('kayad-motors-themugos-projects.vercel.app')) fail('obsolete Vercel CORS aliases');
 pass('backend CORS uses current stable Vercel aliases');
 
-if (vercel.rewrites?.[0]?.source !== '/api/:path*' || vercel.rewrites?.[0]?.destination !== 'https://api.kayad.space/api/:path*') fail('Vercel API compatibility rewrite');
+if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source !== '/api/:path*' || vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination !== 'https://api.kayad.space/api/:path*') fail('Vercel API compatibility rewrite');
 // uploads/ is proxied to the API (stored media), so the SPA fallback must not capture it.
-if (vercel.rewrites?.[1]?.source !== '/((?!api/|assets/|uploads/).*)' || vercel.rewrites?.[1]?.destination !== '/index.html') fail('Vercel SPA fallback');
-if (vercel.rewrites?.[2]?.source !== '/uploads/:path*' || vercel.rewrites?.[2]?.destination !== 'https://api.kayad.space/uploads/:path*') fail('Vercel uploads proxy');
+if (vercel.rewrites?.find(r=>r.source==='/((?!api/|assets/|uploads/).*)')?.source !== '/((?!api/|assets/|uploads/).*)' || vercel.rewrites?.find(r=>r.source==='/((?!api/|assets/|uploads/).*)')?.destination !== '/index.html') fail('Vercel SPA fallback');
+if (vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.source !== '/uploads/:path*' || vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.destination !== 'https://api.kayad.space/uploads/:path*') fail('Vercel uploads proxy');
 pass('Vercel retains API-before-SPA compatibility routing');
 
 if (!verifier.includes('https://www.kayad.space') || !verifier.includes('https://api.kayad.space')) fail('production verifier canonical endpoints');

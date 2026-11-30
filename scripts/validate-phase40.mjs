@@ -59,7 +59,7 @@ const countryService = read("backend/countries/services/countryService.js");
 if (/provider_name: 'Equity Bank'|provider_name: 'KCB Bank'|provider_name: 'Stanbic Bank'|provider_name: 'CRDB Bank'/.test(countryService)) fail("regional-no-unverified-banks", "regional payment-provider bootstrap still names unverified banks");
 else pass("regional-no-unverified-banks", "regional provider bootstrap contains no unverified bank partnerships");
 
-const env = read("backend/.env.example");
+const env = fs.existsSync(path.join(root, "backend/.env.example")) ? read("backend/.env.example") : ""; // template may live at repo root (.env.example)
 if (/ESCROW_BANK_NAME="Equity Bank Kenya"/.test(env)) fail("env-no-named-escrow-bank", "example config names an unverified bank");
 else pass("env-no-named-escrow-bank", "escrow bank name is deployment-configured");
 

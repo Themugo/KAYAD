@@ -23,6 +23,8 @@ export interface InspectionProvider {
     serviceRadius?: number;
   };
   businessHours: BusinessHours;
+  /** Canonical Auto Services model as classified by the server (public discovery). Absent for legacy unclassified rows. */
+  businessModel?: { code: 'inspection_company' | 'garage_business'; label: string } | null;
   operatingModel: {
     hasWorkshop: boolean;
     offersMobile: boolean;

@@ -96,6 +96,15 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
           >
             {companyName}
           </h3>
+          {provider.businessModel?.label && (
+            <span
+              data-testid="provider-business-model"
+              className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-1"
+              style={{ backgroundColor: KAYAD_COLORS.warmBeige, color: KAYAD_COLORS.lightNavy, border: `1px solid ${KAYAD_COLORS.mutedTerracotta}` }}
+            >
+              {provider.businessModel.label}
+            </span>
+          )}
           <div
             className="flex items-center gap-1 text-sm"
             style={{ color: KAYAD_COLORS.softBlue }}

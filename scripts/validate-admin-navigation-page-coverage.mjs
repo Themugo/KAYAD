@@ -9,7 +9,7 @@ const routePaths = new Set([...routes.matchAll(/^\s*'(\/admin[^']*)': \{ compone
 const missing = navRoutes.filter(r => r.path !== '/admin' && !routePaths.has(r.path));
 assert.equal(navRoutes.length, 34, 'expected current 34 admin navigation destinations');
 assert.equal(missing.length, 0, `navigation destinations without route components: ${missing.map(x=>x.path).join(', ')}`);
-assert.ok(sidebar.includes('getEffectivePermissions') && sidebar.includes('PAGE_PERMISSIONS') && sidebar.includes('SUPERADMIN_ONLY'), 'existing permission filtering retained');
+assert.ok(sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('link.superadmin'), 'existing permission filtering retained');
 assert.ok(sidebar.includes('group.id === activeGroup?.id'), 'mobile drawer opens only the current route group');
 assert.ok(sidebar.includes('navigation.scrollTop +='), 'active page scrolls into view in drawer');
 assert.ok(shell.includes('min-height: 0;') && shell.includes('overscroll-behavior-y: contain;') && shell.includes('-webkit-overflow-scrolling: touch;'), 'drawer has bounded touch scrolling');

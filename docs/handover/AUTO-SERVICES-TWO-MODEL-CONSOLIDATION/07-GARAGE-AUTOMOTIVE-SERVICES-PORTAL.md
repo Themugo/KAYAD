@@ -1,0 +1,5 @@
+# 07 — Garage & Automotive Services Business portal
+
+Exists: the same organisation workspace serves garages (provider row + branches + staff + service capabilities). Service categories: diagnostics, engine, transmission, electrical, hybrid/EV (high-risk, needs evidence), bodywork, brakes/steering/suspension, cooling/HVAC, tyres, roadside & recovery, other.
+**Not implemented (stated honestly):** repair/service requests (taxonomy `requestable:false` for every category), job cards, estimates/quotations, appointments for repairs, dispatch of roadside/recovery, payments for garage work. The public site must say "discovery only" for these. No screens were added for them; no capability is presented as live.
+Staff roles gap: required roles `workshop manager`, `service adviser`, `recovery operator` do not exist as access roles (existing: org_admin, operations_manager, branch_manager, inspector, technician, finance, report_reviewer). Mapping today: workshop manager ≈ operations_manager/branch_manager, mechanic ≈ technician. Service adviser and recovery operator need a new, migrated, tested role — NOT built (needs owner decision; touches permissions).

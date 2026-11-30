@@ -19,11 +19,15 @@ interface Props {
 const fieldClass =
   'w-full px-3.5 py-3 bg-[#F6FAF9] text-[#0A3340] placeholder-[#91CEC5] border border-[#D7E7E4] rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#176B87] focus:bg-white';
 
+/** Mirrors backend/inspection/config/businessModels.js: an inspection business declares inspection services only; a garage declares everything except pre-purchase inspection. The server enforces it. */
+const INSPECTION_ONLY = ['pre_purchase_inspection'];
+const allowedForModel = (model: string, code: string) => (model === 'inspection_company' ? INSPECTION_ONLY.includes(code) : !INSPECTION_ONLY.includes(code));
+
 /** Provider application: authenticated, reviewed by KAYAD, grants no access by itself. */
 export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, onClose, onOpenAuth, onOpenRegister }) => {
   const uid = useId();
   const [form, setForm] = useState({ companyName: '', phone: '', county: '', town: '', address: '' });
-  const [businessType, setBusinessType] = useState<'individual_inspector' | 'individual_mechanic' | 'garage_business' | 'inspection_company'>('individual_inspector');
+  const [businessType, setBusinessType] = useState<'garage_business' | 'inspection_company'>('inspection_company');
   const [hasWorkshop, setHasWorkshop] = useState(false);
   const [offersMobile, setOffersMobile] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -39,7 +43,9 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
   useEffect(() => {
     if (!isOpen) return;
     const requested = new URLSearchParams(window.location.search).get('providerType');
-    if (requested === 'garage_business' || requested === 'inspection_company' || requested === 'individual_mechanic' || requested === 'individual_inspector') setBusinessType(requested);
+    // Legacy deep links still land on the right canonical model: an independent inspector or mechanic registers as the owner of their own business.
+    const canonical = requested === 'individual_mechanic' ? 'garage_business' : requested === 'individual_inspector' ? 'inspection_company' : requested;
+    if (canonical === 'garage_business' || canonical === 'inspection_company') setBusinessType(canonical);
   }, [isOpen]);
 
   useEffect(() => {
@@ -56,7 +62,7 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
     e.preventDefault();
     if (inFlight.current) return;
     setTouched(true);
-    if (['garage_business', 'inspection_company'].includes(businessType) && !form.companyName.trim()) { setError('Enter the registered business or trading name for this organization application.'); return; }
+    if (!form.companyName.trim()) { setError('Enter the registered business or trading name for this organization application.'); return; }
     if (!isPlausiblePhone(form.phone)) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -103,7 +109,7 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
   );
 
   return (
-    <Modal isOpen={isOpen} onClose={() => { if (!submitting) onClose(); }} title={businessType === 'garage_business' ? "Apply as a garage / workshop" : businessType === 'inspection_company' ? "Apply as an inspection company" : businessType === 'individual_mechanic' ? "Apply as a mechanic / technician" : "Apply as an independent inspector"} size="lg">
+    <Modal isOpen={isOpen} onClose={() => { if (!submitting) onClose(); }} title={businessType === 'garage_business' ? "Register a garage & automotive services business" : "Register a vehicle inspection business"} size="lg">
       {!signedIn ? (
         <div className="kayad-provider-onboarding py-4 text-center space-y-4">
           <BriefcaseBusiness className="w-8 h-8 mx-auto text-[#176B87]" aria-hidden="true" />
@@ -131,21 +137,19 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
             <legend className="text-xs font-bold text-[#64748B]">Provider account type</legend>
             <div className="grid sm:grid-cols-2 gap-3">
               {([
-                ['individual_inspector', 'Independent inspector', 'Conduct vehicle inspections and prepare condition reports.'],
-                ['individual_mechanic', 'Independent mechanic / technician', 'Provide diagnostics, repairs and mechanical services.'],
-                ['garage_business', 'Garage / workshop', 'A registered repair, maintenance or vehicle-service organization.'],
-                ['inspection_company', 'Inspection company', 'An organization offering vehicle inspections and condition reports.'],
+                ['inspection_company', 'Vehicle Inspection Business', 'Inspection companies and independent inspectors operating as their own business. Inspectors you employ are added as staff.'],
+                ['garage_business', 'Garage & Automotive Services Business', 'Garages, workshops, independent mechanics, diagnostics, maintenance, roadside assistance and recovery. Mechanics you employ are added as staff.'],
               ] as const).map(([value, title, description]) => (
                 <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${businessType === value ? 'border-[#176B87] bg-[#F3FAF9] ring-1 ring-[#176B87]' : 'border-[#D7E7E4] bg-white'}`}>
-                  <input type="radio" name="providerBusinessType" value={value} className="mt-1 accent-[#176B87]" checked={businessType === value} onChange={() => setBusinessType(value)} />
+                  <input type="radio" name="providerBusinessType" value={value} className="mt-1 accent-[#176B87]" checked={businessType === value} onChange={() => { setBusinessType(value); setChosen((v) => v.filter((c) => allowedForModel(value, c))); }} />
                   <span><strong className="block text-sm text-[#0A3340]">{title}</strong><span className="mt-1 block text-xs text-[#64748B]">{description}</span></span>
                 </label>
               ))}
             </div>
-            {['garage_business', 'inspection_company'].includes(businessType) && <p className="rounded-lg border border-[#B8E3DC] bg-[#F0FBF8] p-3 text-xs text-[#12576D]">This application represents the organization. Branches and staff memberships are added through authorized business controls. Business approval does not automatically verify every service or staff credential.</p>}
+            <p className="rounded-lg border border-[#B8E3DC] bg-[#F0FBF8] p-3 text-xs text-[#12576D]">This application represents the organization. Branches and staff memberships are added through authorized business controls. Business approval does not automatically verify every service or staff credential.</p>
           </fieldset>
           <div className="grid sm:grid-cols-2 gap-3">
-            {text('companyName', ['garage_business', 'inspection_company'].includes(businessType) ? 'Registered business / trading name' : 'Professional / trading name (optional)', { autoComplete: 'organization', required: ['garage_business', 'inspection_company'].includes(businessType) })}
+            {text('companyName', 'Registered business / trading name', { autoComplete: 'organization', required: true })}
             <div className="space-y-1.5">
               <label htmlFor={`${uid}-phone`} className="text-xs font-bold text-[#64748B] block">Contact phone</label>
               <input
@@ -164,7 +168,7 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
             <p className="text-xs text-[#64748B]">These are your claims. KAYARD KE verifies each service separately from evidence you provide; until then it is shown as “declared”.</p>
             {taxonomyError && <p role="alert" className="text-xs text-rose-700">The service list could not be loaded. You can submit now and add services later.</p>}
             <div className="grid sm:grid-cols-2 gap-1">
-              {(taxonomy?.categories || []).map((c) => (
+              {(taxonomy?.categories || []).filter((c) => allowedForModel(businessType, c.code)).map((c) => (
                 <label key={c.code} className="flex items-start gap-2 text-sm min-h-[44px] items-center">
                   <input type="checkbox" className="w-4 h-4 accent-[#176B87]" checked={chosen.includes(c.code)} onChange={(e) => setChosen((v) => (e.target.checked ? [...v, c.code] : v.filter((x) => x !== c.code)))} />
                   <span>{c.label}{c.highRisk ? ' (needs evidence)' : ''}</span>
@@ -176,7 +180,7 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
             <legend className="text-xs font-bold text-[#64748B]">How you work</legend>
             <label className="flex items-center gap-2 text-sm min-h-[44px]"><input type="checkbox" className="w-4 h-4 accent-[#176B87]" checked={hasWorkshop} onChange={(e) => setHasWorkshop(e.target.checked)} /> I have a workshop or premises customers can visit</label>
             <label className="flex items-center gap-2 text-sm min-h-[44px]"><input type="checkbox" className="w-4 h-4 accent-[#176B87]" checked={offersMobile} onChange={(e) => setOffersMobile(e.target.checked)} /> I travel to the vehicle</label>
-            {['individual_inspector', 'individual_mechanic'].includes(businessType) && !hasWorkshop && <p className="text-xs text-[#64748B]">No premises? That is fine. KAYARD KE has an evidence-based route for legitimate businesses without customer-facing premises; you will be asked for a registration or tax number and supporting documents.</p>}
+            {!hasWorkshop && <p className="text-xs text-[#64748B]">No premises? That is fine. KAYARD KE has an evidence-based route for legitimate businesses without customer-facing premises; you will be asked for a registration or tax number and supporting documents.</p>}
           </fieldset>
           {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2 border-t border-[#D7E7E4]">

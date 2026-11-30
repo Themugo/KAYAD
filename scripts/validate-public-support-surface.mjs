@@ -16,8 +16,8 @@ const supportTests = read('src/__tests__/features/support/supportView.test.tsx')
 const faqTests = read('src/__tests__/features/support/supportFaq.test.tsx');
 
 const checks = [
-  ['public FAQ list route precedes auth middleware', routes.indexOf('router.get("/faqs", asyncHandler(getFaqs));') >= 0 && routes.indexOf('router.get("/faqs", asyncHandler(getFaqs));') < routes.indexOf('router.use(protect)')],
-  ['public FAQ detail route precedes auth middleware', routes.indexOf('router.get("/faqs/:id", validateObjectId, asyncHandler(getFaqById));') >= 0 && routes.indexOf('router.get("/faqs/:id", validateObjectId, asyncHandler(getFaqById));') < routes.indexOf('router.use(protect)')],
+  ['public FAQ list route precedes auth middleware', routes.indexOf('router.get("/faqs", asyncHandler(getFaqs));') >= 0 && routes.indexOf('router.get("/faqs", asyncHandler(getFaqs));') < routes.indexOf('router.use(protect, adminOnly)')],
+  ['public FAQ detail route precedes auth middleware', routes.indexOf('router.get("/faqs/:id", validateObjectId, asyncHandler(getFaqById));') >= 0 && routes.indexOf('router.get("/faqs/:id", validateObjectId, asyncHandler(getFaqById));') < routes.indexOf('router.use(protect, adminOnly)')],
   ['FAQ write routes remain behind auth middleware', routes.indexOf('router.post("/faqs", allowRoles') > routes.indexOf('router.use(protect)') && routes.includes('router.delete("/faqs/:id", validateObjectId, allowRoles("admin", "superadmin")')],
   ['public FAQ reads use explicit allow-list projection', controller.includes('function publicFaqProjection(faq)') && controller.includes('faqs.map(publicFaqProjection)') && controller.includes('res.json(publicFaqProjection(faq))')],
   ['public FAQ projection excludes editor identity fields', (() => { const block = controller.slice(controller.indexOf('function publicFaqProjection'), controller.indexOf('export async function getFaqs')); return !block.includes('createdBy:') && !block.includes('updatedBy:') && block.includes('question: faq.question') && block.includes('nextStep: faq.nextStep'); })()],

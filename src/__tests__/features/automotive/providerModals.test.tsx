@@ -38,13 +38,15 @@ describe('Provider application', () => {
     const previous = window.location.href;
     window.history.pushState({}, '', '/?nav=inspections&action=apply-provider&providerType=inspection_company');
     render(<ProviderApplicationModal isOpen signedIn onClose={vi.fn()} />);
-    expect(await screen.findByRole('radio', { name: /Inspection company/ })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: /Vehicle Inspection Business/ })).toBeChecked();
     window.history.pushState({}, '', previous);
   });
 
   it('offers services from the canonical taxonomy (no free-text list) and records them as declared after the application', async () => {
     register.mockResolvedValue('prov-123'); declare.mockResolvedValue({});
     render(<ProviderApplicationModal isOpen signedIn onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /Garage & Automotive Services Business/ }));
+    fireEvent.change(screen.getByLabelText(/Registered business \/ trading name/), { target: { value: 'Acme Garage' } });
     const diag = await screen.findByRole('checkbox', { name: /Diagnostics and fault assessment/ });
     expect(screen.getByText(/Hybrid and electric vehicles \(needs evidence\)/)).toBeTruthy();
     expect(screen.queryByLabelText(/comma separated/i)).toBeNull();
@@ -58,14 +60,29 @@ describe('Provider application', () => {
   });
 
 
-  it('offers distinct garage and inspection-company organization types and sends the selected type', async () => {
+  it('offers exactly the two canonical business models and sends the selected type', async () => {
     register.mockResolvedValue('prov-company');
     render(<ProviderApplicationModal isOpen signedIn onClose={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Inspection company/ }));
+    expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['inspection_company', 'garage_business']);
+    fireEvent.click(await screen.findByRole('radio', { name: /Vehicle Inspection Business/ }));
     fireEvent.change(screen.getByLabelText(/Registered business \/ trading name/), { target: { value: 'Kenya Vehicle Inspections Ltd' } });
     fireEvent.change(screen.getByLabelText('Contact phone'), { target: { value: '0712345678' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
     await waitFor(() => expect(register).toHaveBeenCalledWith(expect.objectContaining({ businessType: 'inspection_company', companyName: 'Kenya Vehicle Inspections Ltd' })));
+  });
+
+  it('an inspection business is offered inspection services only; a garage is not offered pre-purchase inspection; legacy deep links map onto the two models', async () => {
+    getTax.mockResolvedValue({ ...TAX, categories: [...TAX.categories, { code: 'pre_purchase_inspection', label: 'Pre-purchase inspection', description: '', highRisk: false, bookable: true, requestable: false, travelsToCustomer: false, subcategories: [] }] });
+    const previous = window.location.href;
+    window.history.pushState({}, '', '/?nav=inspections&action=apply-provider&providerType=individual_mechanic');
+    render(<ProviderApplicationModal isOpen signedIn onClose={vi.fn()} />);
+    expect(await screen.findByRole('radio', { name: /Garage & Automotive Services Business/ })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /Pre-purchase inspection/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /Diagnostics/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Vehicle Inspection Business/ }));
+    expect(screen.getByRole('checkbox', { name: /Pre-purchase inspection/ })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /Diagnostics/ })).toBeNull();
+    window.history.pushState({}, '', previous);
   });
 
   it('tells a business without premises that an evidence-based route exists, and does not promise approval', async () => {
@@ -77,6 +94,8 @@ describe('Provider application', () => {
   it('reports services that could not be recorded instead of pretending they were', async () => {
     register.mockResolvedValue('prov-1'); declare.mockRejectedValue(new Error('x'));
     render(<ProviderApplicationModal isOpen signedIn onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /Garage & Automotive Services Business/ }));
+    fireEvent.change(screen.getByLabelText(/Registered business \/ trading name/), { target: { value: 'Acme Garage' } });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Diagnostics/ }));
     fireEvent.change(screen.getByLabelText('Contact phone'), { target: { value: '0712345678' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));

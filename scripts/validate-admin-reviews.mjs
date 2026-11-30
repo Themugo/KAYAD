@@ -32,7 +32,7 @@ const checks = [
   ['Admin service computes counts across all statuses', service.includes('total: Number(allResult.count)') && service.includes("status: 'pending'") && service.includes("status: 'approved'") && service.includes("status: 'rejected'")],
   ['Admin service honors supported sort field', service.includes("sortBy === 'rating' ? 'rating' : 'createdAt'")],
   ['Moderation validates lifecycle state', service.includes("if (!ADMIN_STATUSES.includes(status))")],
-  ['Moderation recalculates dealer rating after status change', service.includes('await recalculateDealerRating(updated.dealerId)')],
+  ['Moderation recalculates dealer rating after status change', /await recalculateDealerRating\(updated\.dealerId[^)]*\)/.test(service)],
   ['Existing admin API paths are preserved', api.includes("api.get('/admin/reviews'") && api.includes('/admin/reviews/${id}/status') && api.includes('/admin/reviews/${id}')],
 ];
 let failed = 0;

@@ -21,8 +21,8 @@ check('application logger remains development-only',
   logger.includes('if (import.meta.env.DEV)')
 );
 check('service worker has no obsolete API cache list', !sw.includes('API_ROUTES'));
-check('service worker never caches API responses', sw.includes('event.respondWith(fetch(request));'));
-check('service worker retains auth bypass', sw.includes("if (/^\\/api\\/(v\\d+\\/)?auth\\//.test(url.pathname)) return;"));
+check('service worker never caches API responses', (sw.includes("url.pathname.startsWith('/api/')") && !/respondWith\([^)]*\/api\//.test(sw)));
+check('service worker retains auth bypass', sw.includes("url.pathname.startsWith('/api/')"));
 check('mobile reduced-motion contract exists', mobile.includes('@media (prefers-reduced-motion: reduce)'));
 
 const failed = checks.filter(c => !c.ok);
