@@ -19,7 +19,9 @@ export const ORG_STATUS = Object.freeze({
   ORG_INVITATION_EXPIRED: 410,
 });
 
-export const ORG_ACCESS_ROLES = Object.freeze(['org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer']);
+export const ORG_ACCESS_ROLES = Object.freeze(['org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer', 'garage_admin', 'service_adviser', 'mechanic', 'recovery_operator']);
+/** R16: roles that exist only in a garage business (the database refuses them in an inspection company). */
+export const GARAGE_ONLY_ROLES = Object.freeze(['garage_admin', 'service_adviser', 'mechanic', 'recovery_operator']);
 export const TECH_TITLES = Object.freeze(['lead_engineer', 'senior_inspector', 'junior_inspector', 'field_technician', 'workshop_technician', 'quality_reviewer']);
 export const DEFAULT_TITLE = 'junior_inspector';
 
@@ -77,25 +79,29 @@ export async function getStanding(providerId, userId) {
 
 /** Capability → roles allowed to reach the endpoint. The database re-checks the precise per-row authority. */
 export const CAPABILITIES = Object.freeze({
-  'org.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician'],
-  'branch.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician'],
-  'branch.manage': ['owner', 'org_admin'],
-  'member.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager'],
-  'member.manage': ['owner', 'org_admin', 'branch_manager'],
+  'org.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician', 'garage_admin', 'service_adviser', 'mechanic', 'recovery_operator'],
+  'branch.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician', 'garage_admin', 'service_adviser', 'mechanic', 'recovery_operator'],
+  'branch.manage': ['owner', 'org_admin', 'garage_admin'],
+  'member.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'garage_admin'],
+  'member.manage': ['owner', 'org_admin', 'branch_manager', 'garage_admin'],
   'booking.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'report_reviewer', 'inspector', 'technician'],
   'booking.manage': ['owner', 'org_admin', 'operations_manager', 'branch_manager'],
   'booking.execute': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician'],
   'report.read': ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance'],
+  // R16 garage operations. The database re-checks the precise per-row authority (adviser / manager / assigned executor).
+  'garage.read': ['owner', 'garage_admin', 'service_adviser', 'mechanic', 'technician', 'recovery_operator'],
+  'garage.review': ['owner', 'garage_admin', 'service_adviser'],
+  'garage.execute': ['owner', 'garage_admin', 'mechanic', 'technician', 'recovery_operator'],
 });
 export const roleKey = (standing) => (standing?.isOwner ? 'owner' : standing?.accessRole || null);
 export const can = (standing, capability) => !!standing && (CAPABILITIES[capability] || []).includes(roleKey(standing));
 
 // ---------------------------------------------------------------- organization overview
 export async function getOrganization(providerId, standing) {
-  const p = must(await sb().from('inspection_providers').select('id,company_name,trading_name,status,verification_status,lifecycle_stage').eq('id', providerId).maybeSingle(), 'organization');
+  const p = must(await sb().from('inspection_providers').select('id,company_name,trading_name,status,verification_status,lifecycle_stage,business_type').eq('id', providerId).maybeSingle(), 'organization');
   if (!p) throw new AppError('Organization not found', 404);
   return {
-    id: p.id, name: p.trading_name || p.company_name, status: p.status, verificationStatus: p.verification_status, lifecycleStage: p.lifecycle_stage,
+    id: p.id, name: p.trading_name || p.company_name, status: p.status, verificationStatus: p.verification_status, lifecycleStage: p.lifecycle_stage, businessType: p.business_type || null,
     you: { role: roleKey(standing), branchId: standing.branchId, staffId: standing.staffId, isOwner: standing.isOwner },
   };
 }
@@ -150,7 +156,11 @@ export async function listMembers(providerId, standing) {
 }
 
 /** Resolve an invitee by e-mail on the server. The same 404 is returned for "unknown" and "ineligible" so the endpoint is not an account-existence oracle. */
-export async function inviteMember(actor, providerId, { email, accessRole, title, branchId, ttlHours }) {
+/** R16: the legacy `role` column holds a technical title constrained to six values. Garage roles have no inspector-style title, so they get a
+ *  neutral stored label; the AUTHORITY is always `access_role`, never this label. */
+const GARAGE_DEFAULT_TITLE = Object.freeze({ garage_admin: 'workshop_technician', service_adviser: 'workshop_technician', mechanic: 'workshop_technician', recovery_operator: 'field_technician' });
+export async function inviteMember(actor, providerId, { email, accessRole, title: requestedTitle, branchId, ttlHours }) {
+  const title = requestedTitle ?? GARAGE_DEFAULT_TITLE[accessRole];
   const clean = String(email || '').trim().toLowerCase();
   const user = must(await sb().from('users').select('id').ilike('email', clean).maybeSingle(), 'invitee');
   if (!user) throw new AppError('No eligible KAYARD KE account uses that email', 404, { code: 'ORG_USER_NOT_ELIGIBLE' });

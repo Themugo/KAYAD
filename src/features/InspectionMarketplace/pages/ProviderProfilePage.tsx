@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock, FileCheck2, MapPin, Phone, Shield, Star
 import type { InspectionProvider, InspectionPackage, ServiceTaxonomy } from '../types/inspection';
 import CapabilityBadges, { categoryLabel, capabilityScope } from '../components/CapabilityBadges';
 import type React from 'react';
+import RequestServiceForm from '../garage/RequestServiceForm';
 
 const COLORS = {
   navy: '#12576D',
@@ -126,6 +127,10 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
                     <p className="text-xs" style={{ color: COLORS.muted }}>Asks the business to confirm you as part of its team.</p>
                     {aff.text && <p role={aff.state === 'error' ? 'alert' : 'status'} className="text-xs mt-1" style={{ color: aff.state === 'error' ? '#b91c1c' : COLORS.navy }}>{aff.text}</p>}
                   </div>
+                  {provider.businessModel?.code === 'garage_business' && provider.verification.status === 'verified' && (
+                    <RequestServiceForm providerId={provider.id} garageName={provider.tradingName || provider.companyName}
+                      categories={caps.filter((c) => c.status === 'verified' && c.category !== 'pre_purchase_inspection').filter((c, i, a) => a.findIndex((x) => x.category === c.category) === i).map((c) => ({ code: c.category, label: categoryLabel(taxonomy, c.category) }))} />
+                  )}
                   <p className="text-xs mt-3 text-center" style={{ color: COLORS.muted }}>Availability is checked again when you choose a time. Roadside help is not dispatched or tracked by KAYARD KE.</p>
                 </aside>
               </div>

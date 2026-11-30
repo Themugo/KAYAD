@@ -16,6 +16,7 @@ import bcrypt from "bcryptjs";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { getIO } from "../utils/io.js";
 import inspectionGovernanceRoutes from "./adminInspectionGovernanceRoutes.js";
+import professionalVerificationRoutes from "./adminProfessionalRoutes.js";
 
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
@@ -240,6 +241,8 @@ router.use((req, res, next) => {
 
 // Provider-network governance (path contains "inspection" => MANAGE_INSPECTIONS applies above).
 router.use("/inspection-governance", inspectionGovernanceRoutes);
+// R16: professional (inspector / mechanic) verification queue — administrator-only (gate is inside the router).
+router.use("/professional-verification", professionalVerificationRoutes);
 
 // =============================
 // ⚙️ SAFE PAGINATION HELPER

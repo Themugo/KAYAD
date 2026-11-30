@@ -78,6 +78,8 @@ import userRoutes from "./routes/userRoutes.js";
 import savedSearchRoutes from "./routes/savedSearchRoutes.js";
 import ntsaVerificationRoutes from "./routes/ntsaVerificationRoutes.js";
 import inspectionRoutes from "./inspection/routes/inspectionRoutes.js";
+import garageRoutes from "./garage/garageRoutes.js";
+import professionalRoutes from "./professionals/professionalRoutes.js";
 import referralRoutes from "./routes/referralRoutes.js";
 import securityLogRoutes from "./routes/securityLogRoutes.js";
 import smsBiddingRoutes from "./routes/smsBiddingRoutes.js";
@@ -888,6 +890,7 @@ app.use("/api/ntsa-verification", ntsaVerificationRoutes);
 app.use("/api/inspection", inspectionRoutes);
 // Backward-compatible alias for clients using the earlier plural path.
 app.use("/api/inspections", inspectionRoutes);
+app.use("/api/garage", garageRoutes);
 app.use("/api/security-logs", securityLogRoutes);
 app.use("/api/sms-bidding", smsBiddingRoutes);
 app.use("/api/inspector-applications", inspectorApplicationRoutes);
@@ -964,6 +967,7 @@ app.use(seoRoutes);
 // checkSystemStatus is already global under /api, so the versioned mount
 // does not need a second copy of that middleware.
 app.use("/api/v1/payments/callback", mpesaIpWhitelist, validateMpesaCallback);
+app.use("/api/v1/professionals", professionalRoutes);
 app.use("/api/v1", v1Routes);
 
 // ─── ERROR HANDLING ───────────────────────────────────────────

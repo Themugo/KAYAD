@@ -5,7 +5,7 @@ import { z } from 'zod';
 const uuid = z.string().uuid();
 const name = z.string().trim().min(2).max(120);
 const optText = (n) => z.string().trim().max(n).nullable().optional();
-export const ACCESS_ROLES = ['org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer'];
+export const ACCESS_ROLES = ['org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer', 'garage_admin', 'service_adviser', 'mechanic', 'recovery_operator'];
 export const TITLES = ['lead_engineer', 'senior_inspector', 'junior_inspector', 'field_technician', 'workshop_technician', 'quality_reviewer'];
 
 export const branchCreateSchema = z.object({

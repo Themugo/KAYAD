@@ -25,7 +25,9 @@ describe('service taxonomy', () => {
     expect(t.categories.filter((c) => c.bookable).map((c) => c.code)).toEqual(['pre_purchase_inspection']);
     expect(tax.isHighRiskCategory('hybrid_ev')).toBe(true);
     expect(tax.isHighRiskCategory('diagnostics')).toBe(false);
-    expect(t.categories.every((c) => c.requestable === false)).toBe(true);
+    // R16: garage service requests exist (/api/garage/requests); pre-purchase inspection is booked, never "requested" as a garage job
+    expect(t.categories.filter((c) => c.requestable).map((c) => c.code)).not.toContain('pre_purchase_inspection');
+    expect(t.categories.filter((c) => c.requestable)).toHaveLength(11);
   });
   test('"I am not sure" maps to diagnostics; no symptom claims a diagnosis', () => {
     const unsure = tax.getTaxonomy().symptoms.find((s) => /not sure/i.test(s.label));

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card } from '../components/ui';
 import { providerGovernanceApi } from './InspectionMarketplace/services/api';
+import AdminProfessionalVerification from './AdminProfessionalVerification';
 
 /**
  * Admin governance of the single provider network (existing admin console + control plane).
@@ -52,6 +53,7 @@ export default function AdminProviderGovernance() {
 
   const p = detail?.provider;
   return (
+    <div className="space-y-6">
     <Card className="p-5 space-y-4" data-testid="admin-provider-governance">
       <div>
         <h3 className="font-bold text-[#176B87]">Provider network governance</h3>
@@ -198,5 +200,7 @@ export default function AdminProviderGovernance() {
         </div>
       </div>
     </Card>
+    <Card className="p-5"><AdminProfessionalVerification /></Card>
+    </div>
   );
 }

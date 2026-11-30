@@ -5,6 +5,7 @@ import type { YourRole, AccessRole, TechTitle, TransitionAction } from '../servi
 export const ROLE_LABEL: Record<YourRole, string> = {
   owner: 'Owner', org_admin: 'Organization admin', operations_manager: 'Operations manager', branch_manager: 'Branch manager',
   inspector: 'Inspector', technician: 'Technician', finance: 'Finance', report_reviewer: 'Report reviewer',
+  garage_admin: 'Garage administrator', service_adviser: 'Service adviser', mechanic: 'Mechanic', recovery_operator: 'Recovery operator',
 };
 export const ROLE_HELP: Record<AccessRole, string> = {
   org_admin: 'Runs the whole organization: branches, team, bookings. Cannot manage other admins.',
@@ -14,6 +15,10 @@ export const ROLE_HELP: Record<AccessRole, string> = {
   technician: 'Supports inspections assigned to them.',
   finance: 'Sees earnings, commissions and settlements. No operational access.',
   report_reviewer: 'Reviews inspection reports. Read-only on bookings.',
+  garage_admin: 'Runs the garage day to day: requests, estimates, job cards and team. Cannot manage other administrators.',
+  service_adviser: 'Reviews customer requests, prepares and sends estimates, opens and assigns job cards.',
+  mechanic: 'Works on job cards assigned to them. Sees no other jobs and no prices.',
+  recovery_operator: 'Handles roadside recovery jobs assigned to them.',
 };
 export const TITLE_LABEL: Record<TechTitle, string> = {
   lead_engineer: 'Lead engineer', senior_inspector: 'Senior inspector', junior_inspector: 'Junior inspector',
@@ -24,10 +29,11 @@ export const TITLES_FOR: Partial<Record<AccessRole, TechTitle[]>> = {
   technician: ['field_technician', 'workshop_technician'],
 };
 const CAP: Record<string, YourRole[]> = {
-  branches: ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician'],
-  branchManage: ['owner', 'org_admin'],
-  team: ['owner', 'org_admin', 'operations_manager', 'branch_manager'],
-  teamManage: ['owner', 'org_admin', 'branch_manager'],
+  branches: ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'finance', 'report_reviewer', 'inspector', 'technician', 'garage_admin', 'service_adviser', 'mechanic', 'recovery_operator'],
+  branchManage: ['owner', 'org_admin', 'garage_admin'],
+  team: ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'garage_admin'],
+  teamManage: ['owner', 'org_admin', 'branch_manager', 'garage_admin'],
+  garage: ['owner', 'garage_admin', 'service_adviser', 'mechanic', 'technician', 'recovery_operator'],
   bookings: ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'report_reviewer', 'inspector', 'technician'],
   bookingManage: ['owner', 'org_admin', 'operations_manager', 'branch_manager'],
   bookingExecute: ['owner', 'org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician'],
@@ -37,7 +43,15 @@ export const can = (role: YourRole | null | undefined, cap: keyof typeof CAP) =>
 export const orgWide = (role: YourRole | null | undefined) => role === 'owner' || role === 'org_admin' || role === 'operations_manager';
 
 /** Roles the signed-in person may offer when inviting (the database re-checks every invitation). */
-export const invitableRoles = (role: YourRole): AccessRole[] => {
+export const GARAGE_ROLES: AccessRole[] = ['garage_admin', 'service_adviser', 'mechanic', 'recovery_operator'];
+/** Roles the signed-in person may offer when inviting (the database re-checks every invitation). Garage-only roles are offered only
+ *  inside a garage business; inspection roles only inside an inspection business, so the lists never mix. */
+export const invitableRoles = (role: YourRole, businessType?: 'inspection_company' | 'garage_business' | null): AccessRole[] => {
+  if (businessType === 'garage_business') {
+    if (role === 'owner') return ['garage_admin', 'service_adviser', 'mechanic', 'recovery_operator', 'finance'];
+    if (role === 'garage_admin' || role === 'org_admin') return ['service_adviser', 'mechanic', 'recovery_operator', 'finance'];
+    return [];
+  }
   if (role === 'owner') return ['org_admin', 'operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer'];
   if (role === 'org_admin') return ['operations_manager', 'branch_manager', 'inspector', 'technician', 'finance', 'report_reviewer'];
   if (role === 'branch_manager') return ['inspector', 'technician'];

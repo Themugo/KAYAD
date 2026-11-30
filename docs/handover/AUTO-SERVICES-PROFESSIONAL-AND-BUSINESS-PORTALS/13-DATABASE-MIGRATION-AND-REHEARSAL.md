@@ -1,0 +1,39 @@
+# 13 — Database Migration and Rehearsal
+
+**Evidence tier: disposable local database only.** Hosted-copy rehearsal: **BLOCKED** (no snapshot of the hosted database was supplied). Production migration: **NOT APPROVED, NOT APPLIED.**
+
+## Migrations added (forward-only, additive, idempotent)
+| File | Purpose |
+|---|---|
+| `20261201100000_garage_roles_and_professional_profiles.sql` | garage access roles + CHECKs, garage-only role trigger, org rank/scope/validity helpers, `professional_profiles`, `professional_qualifications`, `professional_events` (append-only), RPCs `kayad_professional_submit`, `kayad_professional_decide`, `kayad_professional_qualification_decide` |
+| `20261201110000_garage_service_operations.sql` | widened `service_jobs` (new columns + status CHECK), `garage_estimates`, `garage_estimate_items`, `garage_job_cards`, `kayad__garage_fail`, `kayad__garage_event`, `kayad__garage_assignable`, `kayad_garage_request_create`, `kayad_garage_estimate_save`, `kayad_garage_job_act` |
+
+No existing table is dropped, no existing column is removed or re-typed, and no existing row is rewritten.
+
+## Rehearsal method (`ci/db-journeys/r16_migration_rehearsal.sh`)
+1. Create a fresh `kayad_ci_rehearsal16` database (script refuses non-loopback hosts and non-`kayad_ci*` names).
+2. Apply the bootstrap and every migration older than R16 (223 migrations).
+3. Seed synthetic legacy rows only (2 providers — one inspection business, one garage; 2 staff; 5 service jobs across legacy statuses; 5 users). No real data.
+4. Record row counts and an md5 over staff roles/affiliation, job statuses/idempotency keys and provider type/lifecycle.
+5. Apply both R16 migrations, then apply both a second time.
+6. Re-record and compare; run further assertions on the new objects.
+
+## Result (`evidence/r16-migration-rehearsal.json`)
+* Pre-R16 migrations applied: **223**.
+* Before: `providers=2 staff=2 jobs=5 users=5 h=1255302a21391f44baf5325e1531c42d`
+* After (both migrations applied twice): identical string, identical hash.
+* Failures: **0** (13 of 13 assertions PASS).
+* The scratch database `kayad_ci_dev` (all migrations + R16) also had both migrations applied twice with no error, and the journeys ran against it three times in a row.
+
+## What this does NOT prove
+* Behaviour on the real hosted data volume, extensions, RLS policies, grants or roles — **NOT VERIFIED** (needs a restored copy).
+* Lock duration / timing on hosted Postgres — **NOT VERIFIED**. The `ALTER TABLE service_jobs` adds nullable columns and swaps a CHECK constraint; on a small table this is quick, but this has not been measured on hosted.
+* Hosted read-only inspection of the migration ledger was not repeated in this segment; do not treat any statement here as a statement about hosted state.
+
+## Required before production
+1. Owner provides a restored copy / branch of hosted data.
+2. Re-run `r16_migration_rehearsal.sh`-style checks against that copy (the script's seed step is replaced by a before/after hash of real tables).
+3. Written owner approval, then follow doc 18.
+
+## Rollback
+See doc 18 and the notes at the foot of each migration file. Prefer forward recovery; do not drop tables after customers have used them.

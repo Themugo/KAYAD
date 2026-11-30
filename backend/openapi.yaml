@@ -21607,6 +21607,622 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /api/garage/requests:
+    post:
+      tags:
+      - Garage Operations
+      summary: Create a service request
+      description: Customer asks a verified garage for a service. Idempotent per (garage, Idempotency-Key). The server rejects owners and staff of the garage, categories the garage is not verified for, and any client-supplied status, total or requester. No payment is taken.
+      operationId: createGarageServiceRequest
+      security: &id002
+      - accessCookie: []
+        csrfToken: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 120
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarageRequestCreate'
+      responses:
+        '201':
+          description: Created
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/garage/requests/mine:
+    get:
+      tags:
+      - Garage Operations
+      summary: List my service requests
+      description: Only the signed-in customer's own requests.
+      operationId: listMyGarageRequests
+      security: &id001
+      - accessCookie: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+  /api/garage/requests/{jobId}:
+    get:
+      tags:
+      - Garage Operations
+      summary: Read my service request
+      description: 'Customer view: sent/decided estimates and the customer-visible timeline only. Never internal notes, draft estimates or staff identities. Another customer receives 404.'
+      operationId: getMyGarageRequest
+      security: *id001
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/garage/requests/{jobId}/actions/{action}:
+    post:
+      tags:
+      - Garage Operations
+      summary: Customer action on a request
+      description: cancel | clarify_reply | estimate_accept | estimate_reject. Estimate decisions require the estimateId of the currently sent estimate; an expired estimate returns 410.
+      operationId: customerGarageAction
+      security: *id002
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cancel
+          - clarify_reply
+          - estimate_accept
+          - estimate_reject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarageCustomerAction'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+        '410':
+          description: Estimate expired
+  /api/garage/provider/{providerId}/dashboard:
+    get:
+      tags:
+      - Garage Operations
+      summary: Garage dashboard
+      description: Counts for owners, administrators and advisers; assigned-work summary for mechanics and recovery operators.
+      operationId: getGarageDashboard
+      security: *id001
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/garage/provider/{providerId}/jobs:
+    get:
+      tags:
+      - Garage Operations
+      summary: List service requests of the garage
+      description: Owners, garage administrators and service advisers see all jobs; mechanics and recovery operators see only jobs whose job card is assigned to them. Membership is recomputed on every call.
+      operationId: listGarageJobs
+      security: *id001
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/garage/provider/{providerId}/jobs/{jobId}:
+    get:
+      tags:
+      - Garage Operations
+      summary: Read a job (garage view)
+      description: Includes internal notes and the full timeline. A job of another garage returns 404 even when addressed through your own organization id.
+      operationId: getGarageJob
+      security: *id001
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/garage/provider/{providerId}/staff/assignable:
+    get:
+      tags:
+      - Garage Operations
+      summary: Staff who can take a job card
+      description: Confirmed active members with a fitting role (mechanic/technician for repairs, recovery operator for recovery).
+      operationId: listAssignableGarageStaff
+      security: *id001
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - repair
+          - recovery
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/garage/provider/{providerId}/jobs/{jobId}/estimate:
+    put:
+      tags:
+      - Garage Operations
+      summary: Save the draft estimate
+      description: Creates or replaces the open draft; saving over a sent estimate withdraws it (superseded) and starts the next version. Totals are computed by the database with decimal arithmetic. Quantity and prices accept at most 2 decimals; tax rate is basis points 0-3000 set by the garage.
+      operationId: saveGarageEstimate
+      security: *id002
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarageEstimateSave'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/garage/provider/{providerId}/jobs/{jobId}/actions/{action}:
+    post:
+      tags:
+      - Garage Operations
+      summary: Garage action on a job
+      description: review_accept | review_decline | review_clarify | estimate_send | jobcard_create | jobcard_assign | jobcard_start | jobcard_update | jobcard_complete | post_update | cancel_by_garage. Each action is authorised per role and per row inside PostgreSQL; a member without authority over the job gets 404.
+      operationId: garageJobAction
+      security: *id002
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - review_accept
+          - review_decline
+          - review_clarify
+          - estimate_send
+          - jobcard_create
+          - jobcard_assign
+          - jobcard_start
+          - jobcard_update
+          - jobcard_complete
+          - post_update
+          - cancel_by_garage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarageProviderAction'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/v1/professionals/me:
+    get:
+      tags:
+      - Professional Verification
+      summary: My professional profiles
+      description: Inspector and mechanic profiles of the signed-in person. Document references are never returned, only whether one exists.
+      operationId: listMyProfessionalProfiles
+      security: *id001
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+  /api/v1/professionals/me/{profession}:
+    put:
+      tags:
+      - Professional Verification
+      summary: Create or edit my draft profile
+      description: Editable only in draft, more_information_required or rejected. Status, reviewer, expiry and user id are rejected.
+      operationId: saveMyProfessionalProfile
+      security: *id002
+      parameters:
+      - name: profession
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: &id003
+          - inspector
+          - mechanic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionalProfileSave'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/v1/professionals/me/{profession}/qualifications:
+    post:
+      tags:
+      - Professional Verification
+      summary: Declare a qualification
+      description: Created as declared (self-declared, not verified).
+      operationId: addMyQualification
+      security: *id002
+      parameters:
+      - name: profession
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionalQualificationCreate'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/v1/professionals/me/{profession}/qualifications/{qid}:
+    delete:
+      tags:
+      - Professional Verification
+      summary: Remove a not-yet-verified qualification
+      description: Only declared qualifications of an editable profile.
+      operationId: removeMyQualification
+      security: *id002
+      parameters:
+      - name: profession
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: *id003
+      - name: qid
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/v1/professionals/me/{profession}/submit:
+    post:
+      tags:
+      - Professional Verification
+      summary: Submit for verification
+      description: Requires a headline and at least one qualification (PROF_INCOMPLETE otherwise).
+      operationId: submitMyProfessionalProfile
+      security: *id002
+      parameters:
+      - name: profession
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: *id003
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/admin/professional-verification:
+    get:
+      tags:
+      - Professional Verification
+      summary: Verification queue (administrator only)
+      description: admin or superadmin only; other staff roles receive 403.
+      operationId: adminProfessionalQueue
+      security: *id001
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: profession
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: *id003
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+  /api/admin/professional-verification/{id}:
+    get:
+      tags:
+      - Professional Verification
+      summary: Read a profile for review (administrator only)
+      description: Includes evidence references and the append-only history.
+      operationId: adminProfessionalGet
+      security: *id001
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+  /api/admin/professional-verification/{id}/decision:
+    post:
+      tags:
+      - Professional Verification
+      summary: Decide a profile (administrator only)
+      description: start_review | request_info | approve | reject | suspend | restore | revoke | expire. Approval requires at least one verified qualification and sets expiry to the earliest verified expiry. request_info, reject, suspend and revoke require a reason. Re-checked in PostgreSQL.
+      operationId: adminProfessionalDecide
+      security: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionalDecision'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
+  /api/admin/professional-verification/qualifications/{id}/decision:
+    post:
+      tags:
+      - Professional Verification
+      summary: Verify or reject a qualification (administrator only)
+      description: verify | reject, recorded in the append-only history.
+      operationId: adminProfessionalQualificationDecide
+      security: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionalQualificationDecision'
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Validation failed or invalid input
+        '401':
+          description: Not signed in
+        '403':
+          description: Role does not allow this action
+        '404':
+          description: Not found (also returned when you have no standing in the organization)
+        '409':
+          description: State conflict (invalid transition, not eligible, already exists)
 components:
   securitySchemes:
     accessCookie:
@@ -22196,3 +22812,230 @@ components:
                   averagePrice:
                     type: number
               description: Price trend over time
+    GarageRequestCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - providerId
+      - category
+      - title
+      - description
+      properties:
+        providerId:
+          type: string
+          format: uuid
+        category:
+          type: string
+          example: mechanical_repair
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          minLength: 5
+          maxLength: 4000
+        symptoms:
+          type: string
+          maxLength: 2000
+        carId:
+          type: string
+          format: uuid
+        vehicleDescription:
+          type: string
+          maxLength: 300
+        location:
+          type: string
+          maxLength: 500
+          description: Required for roadside_recovery
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 120
+    GarageCustomerAction:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+        estimateId:
+          type: string
+          format: uuid
+    GarageEstimateSave:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - kind
+            - description
+            - quantity
+            - unitPrice
+            properties:
+              kind:
+                type: string
+                enum:
+                - labour
+                - part
+                - material
+                - other
+              description:
+                type: string
+                minLength: 2
+                maxLength: 300
+              quantity:
+                type: number
+                exclusiveMinimum: 0
+                maximum: 100000
+                multipleOf: 0.01
+              unitPrice:
+                type: number
+                multipleOf: 0.01
+                minimum: 0
+                maximum: 100000000
+        taxBps:
+          type: integer
+          minimum: 0
+          maximum: 3000
+          default: 0
+        notes:
+          type: string
+          maxLength: 2000
+        validUntil:
+          type: string
+          format: date-time
+      description: Totals are never accepted from the client; the database computes subtotal, tax and total.
+    GarageProviderAction:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+        message:
+          type: string
+          maxLength: 2000
+        assignedStaffId:
+          type: string
+          format: uuid
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - in_progress
+          - awaiting_parts
+          - quality_check
+        workItems:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+        partsUsed:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+        checklist:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+        internalNotes:
+          type: string
+          maxLength: 4000
+          nullable: true
+    ProfessionalProfileSave:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        headline:
+          type: string
+          minLength: 3
+          maxLength: 160
+        bio:
+          type: string
+          maxLength: 4000
+        yearsExperience:
+          type: integer
+          minimum: 0
+          maximum: 70
+        specialisations:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 2
+            maxLength: 60
+    ProfessionalQualificationCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - issuer
+      properties:
+        title:
+          type: string
+          minLength: 2
+          maxLength: 200
+        issuer:
+          type: string
+          minLength: 2
+          maxLength: 200
+        certificateNumber:
+          type: string
+          maxLength: 100
+        issuedOn:
+          type: string
+          format: date
+        expiresOn:
+          type: string
+          format: date
+        documentRef:
+          type: string
+          maxLength: 500
+    ProfessionalDecision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      properties:
+        decision:
+          type: string
+          enum:
+          - start_review
+          - request_info
+          - approve
+          - reject
+          - suspend
+          - restore
+          - revoke
+          - expire
+        reason:
+          type: string
+          maxLength: 1000
+    ProfessionalQualificationDecision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      properties:
+        decision:
+          type: string
+          enum:
+          - verify
+          - reject
+        note:
+          type: string
+          maxLength: 1000

@@ -4,6 +4,8 @@ import { Modal } from '../../components/ui/Modal';
 import { automotiveApi } from '../InspectionMarketplace/services/api';
 import type { ServiceTaxonomy } from '../InspectionMarketplace/types/inspection';
 import { MyMembershipsPanel } from '../InspectionMarketplace/organization/MyMembershipsPanel';
+import MyServiceRequests from '../InspectionMarketplace/garage/MyServiceRequests';
+import ProfessionalPortal from '../InspectionMarketplace/professional/ProfessionalPortal';
 
 interface Props { isOpen: boolean; onClose: () => void; /** Opens the organization workspace (branches, team, bookings, report) for a business the person owns or works for. */ onOpenWorkspace?: (organizationId: string) => void }
 
@@ -69,6 +71,8 @@ export const ProviderServicesModal: React.FC<Props> = ({ isOpen, onClose, onOpen
         {!loading && !loadError && (
           <>
             <MyMembershipsPanel onOpenWorkspace={onOpenWorkspace ? (id) => { onClose(); onOpenWorkspace(id); } : undefined} />
+            <ProfessionalPortal />
+            <MyServiceRequests />
 
             {!provider && <p className="text-sm text-[#64748B]">You have not applied to list a business. Use “Apply to list your business” first.</p>}
 
