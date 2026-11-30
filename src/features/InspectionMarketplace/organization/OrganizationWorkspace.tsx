@@ -6,8 +6,9 @@ import BranchesPanel from './BranchesPanel';
 import TeamPanel from './TeamPanel';
 import OperationsPanel from './OperationsPanel';
 import OrgReportPanel from './OrgReportPanel';
+import GarageJobsPanel from '../garage/GarageJobsPanel';
 
-type TabId = 'operations' | 'branches' | 'team' | 'report';
+type TabId = 'garage' | 'operations' | 'branches' | 'team' | 'report';
 
 /** One workspace for the whole organization -> branches -> team model. Tabs shown depend on the role the SERVER reports for the
  *  signed-in person right now; the server rechecks every request, so a stale tab can never act beyond the person's real standing. */
@@ -17,8 +18,10 @@ export const OrganizationWorkspace: React.FC<{ organizationId: string; onClose?:
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabs = useMemo(() => {
     const role = org.data?.you.role;
+    const isGarage = org.data?.businessType === 'garage_business';
     return ([
-      { id: 'operations' as const, label: role === 'inspector' || role === 'technician' ? 'My inspections' : 'Bookings', show: can(role, 'bookings') },
+      { id: 'garage' as const, label: role === 'mechanic' || role === 'recovery_operator' ? 'My jobs' : 'Service requests', show: isGarage && can(role, 'garage') },
+      { id: 'operations' as const, label: role === 'inspector' || role === 'technician' ? 'My inspections' : 'Bookings', show: !isGarage && can(role, 'bookings') },
       { id: 'branches' as const, label: 'Branches', show: can(role, 'branches') },
       { id: 'team' as const, label: 'Team', show: can(role, 'team') },
       { id: 'report' as const, label: 'Report', show: can(role, 'report') },
@@ -54,6 +57,7 @@ export const OrganizationWorkspace: React.FC<{ organizationId: string; onClose?:
             ))}
           </div>
           <div role="tabpanel" id={`org-panel-${active}`} aria-labelledby={`org-tab-${active}`} tabIndex={0}>
+            {active === 'garage' && <GarageJobsPanel org={o} />}
             {active === 'operations' && <OperationsPanel org={o} />}
             {active === 'branches' && <BranchesPanel org={o} />}
             {active === 'team' && <TeamPanel org={o} />}

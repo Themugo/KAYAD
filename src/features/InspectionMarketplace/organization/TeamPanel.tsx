@@ -4,16 +4,16 @@ import { ROLE_LABEL, ROLE_HELP, TITLE_LABEL, TITLES_FOR, invitableRoles, mayHave
 import { Loading, ErrorBox, Empty, Notice, Pill, field, btnPrimary, btnGhost, btnDanger, useLoader, useAction } from './orgUi';
 
 const tone = (s: Member['status']) => (s === 'confirmed' ? 'ok' : s === 'pending' ? 'warn' : 'bad');
-const RANK: Record<string, number> = { owner: 100, org_admin: 80, operations_manager: 60, branch_manager: 50, finance: 30, report_reviewer: 30, inspector: 20, technician: 20 };
+const RANK: Record<string, number> = { owner: 100, org_admin: 80, garage_admin: 80, operations_manager: 60, branch_manager: 50, service_adviser: 40, finance: 30, report_reviewer: 30, inspector: 20, technician: 20, mechanic: 20, recovery_operator: 20 };
 
 export const TeamPanel: React.FC<{ org: OrgSummary }> = ({ org }) => {
   const me = org.you;
-  const roles = invitableRoles(me.role);
+  const roles = invitableRoles(me.role, org.businessType);
   const members = useLoader(() => organizationApi.listMembers(org.id), [org.id]);
   const branches = useLoader(() => organizationApi.listBranches(org.id), [org.id]);
   const reloadAll = async () => { await Promise.all([members.reload(), branches.reload()]); };
   const { busy, msg, run } = useAction(reloadAll);
-  const [inv, setInv] = useState<{ email: string; accessRole: AccessRole; title: TechTitle | ''; branchId: string }>({ email: '', accessRole: roles[roles.length > 3 ? 3 : 0] || 'inspector', title: '', branchId: me.role === 'branch_manager' ? me.branchId || '' : '' });
+  const [inv, setInv] = useState<{ email: string; accessRole: AccessRole; title: TechTitle | ''; branchId: string }>({ email: '', accessRole: roles.includes('mechanic') ? 'mechanic' : roles[roles.length > 3 ? 3 : 0] || 'inspector', title: '', branchId: me.role === 'branch_manager' ? me.branchId || '' : '' });
   const [act, setAct] = useState<{ id: string; kind: 'suspend' | 'revoke' | 'change' } | null>(null);
   const [why, setWhy] = useState('');
   const [chg, setChg] = useState<{ accessRole: AccessRole; branchId: string; title: TechTitle | '' }>({ accessRole: 'inspector', branchId: '', title: '' });
@@ -23,7 +23,7 @@ export const TeamPanel: React.FC<{ org: OrgSummary }> = ({ org }) => {
   if (members.error) return <ErrorBox error={members.error} what="the team" onRetry={members.reload} />;
   const list = members.data?.members ?? [];
   const activeBranches = (branches.data?.branches ?? []).filter((b) => b.status === 'active');
-  const mayManage = (m: Member) => m.id !== me.staffId && (me.role === 'owner' || (me.role === 'org_admin' && RANK[m.accessRole] < 80) || (me.role === 'branch_manager' && ['inspector', 'technician'].includes(m.accessRole) && m.branchId === me.branchId));
+  const mayManage = (m: Member) => m.id !== me.staffId && (me.role === 'owner' || ((me.role === 'org_admin' || me.role === 'garage_admin') && RANK[m.accessRole] < 80) || (me.role === 'branch_manager' && ['inspector', 'technician'].includes(m.accessRole) && m.branchId === me.branchId));
 
   return (
     <section aria-labelledby="org-team" className="space-y-4">

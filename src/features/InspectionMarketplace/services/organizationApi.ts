@@ -8,14 +8,14 @@ import { api as http } from '../../../api/api';
 const unwrap = <T,>(r: { data?: any }): T => (r?.data?.data ?? r?.data) as T;
 const base = '/inspection/org';
 
-export type AccessRole = 'org_admin' | 'operations_manager' | 'branch_manager' | 'inspector' | 'technician' | 'finance' | 'report_reviewer';
+export type AccessRole = 'org_admin' | 'operations_manager' | 'branch_manager' | 'inspector' | 'technician' | 'finance' | 'report_reviewer' | 'garage_admin' | 'service_adviser' | 'mechanic' | 'recovery_operator';
 export type YourRole = AccessRole | 'owner';
 export type TechTitle = 'lead_engineer' | 'senior_inspector' | 'junior_inspector' | 'field_technician' | 'workshop_technician' | 'quality_reviewer';
 export type BranchStatus = 'active' | 'suspended' | 'closed';
 export type MemberStatus = 'pending' | 'confirmed' | 'suspended' | 'ended';
 export type TransitionAction = 'confirm' | 'cancel' | 'travel' | 'start' | 'complete' | 'no_show';
 
-export interface OrgSummary { id: string; name: string; status: string; verificationStatus: string; lifecycleStage: string; you: { role: YourRole; branchId: string | null; staffId: string | null; isOwner: boolean } }
+export interface OrgSummary { id: string; name: string; status: string; verificationStatus: string; lifecycleStage: string; businessType?: 'inspection_company' | 'garage_business' | null; you: { role: YourRole; branchId: string | null; staffId: string | null; isOwner: boolean } }
 export interface Branch { id: string; name: string; county?: string | null; town?: string | null; address?: string | null; phone?: string | null; status: BranchStatus; is_head_office: boolean; status_reason?: string | null }
 export interface Member { id: string; name: string | null; title: TechTitle; accessRole: AccessRole; branchId: string | null; status: MemberStatus; isActive: boolean; isAvailable: boolean; invitationExpiresAt?: string | null; reason?: string | null; awaiting?: 'member' | 'business' | null }
 export interface OrgBooking { id: string; booking_reference: string; provider_id: string; branch_id: string | null; status: string; scheduled_date: string; scheduled_time?: string | null; assigned_staff_id: string | null; vehicle_make?: string | null; vehicle_model?: string | null; vehicle_year?: number | null; inspection_town?: string | null; payment_status?: string; total_price?: number; currency?: string }

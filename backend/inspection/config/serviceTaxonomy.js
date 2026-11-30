@@ -7,8 +7,9 @@
 //
 // `highRisk` categories can only be PRESENTED/MATCHED as capable when a KAYAD
 // administrator has verified the capability against evidence.
-// `requestable` is false for everything: KAYAD currently takes no repair or
-// roadside service requests (the supporting RPCs do not exist). Discovery only.
+// `requestable` (R16): true for every garage category. A customer can send a service request to a verified garage
+// (/api/garage/requests): garage review -> versioned estimate -> customer decision -> job card -> completion. No payment is taken.
+// Pre-purchase inspection is `bookable`, not `requestable`.
 // `bookable` marks the one service with a working booking + payment + report path.
 // ============================================================
 
@@ -35,7 +36,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'diagnostics', label: 'Diagnostics and fault assessment', line: 'owning',
     description: 'Find out what is wrong when you do not know the cause.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'general_fault_assessment', label: 'General fault assessment' },
       { code: 'warning_lights', label: 'Warning lights / scan' },
@@ -45,7 +46,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'engine_mechanical', label: 'Engine and mechanical systems', line: 'owning',
     description: 'Engine, fuel, exhaust and general mechanical repair.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'engine_repair', label: 'Engine repair' },
       { code: 'servicing', label: 'Servicing and maintenance' },
@@ -55,7 +56,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'transmission_drivetrain', label: 'Transmission and drivetrain', line: 'owning',
     description: 'Gearbox, clutch, differentials and driveshafts.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'automatic_transmission', label: 'Automatic transmission' },
       { code: 'manual_clutch', label: 'Manual gearbox and clutch' },
@@ -65,7 +66,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'electrical_electronics', label: 'Electrical systems and electronics', line: 'owning',
     description: 'Battery, starter, alternator, wiring and electronic modules.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'battery_charging', label: 'Battery and charging' },
       { code: 'starting', label: 'Starting system' },
@@ -75,7 +76,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'hybrid_ev', label: 'Hybrid and electric vehicles', line: 'owning',
     description: 'High-voltage systems. Only shown as capable once KAYARD KE has verified the qualification.',
-    highRisk: true, bookable: false, requestable: false, usesLocation: true,
+    highRisk: true, bookable: false, requestable: true, usesLocation: true,
     appliesToPowertrains: ['hybrid', 'plug_in_hybrid', 'electric'],
     subcategories: [
       { code: 'hv_battery', label: 'High-voltage battery' },
@@ -86,7 +87,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'body_collision_paint', label: 'Bodywork, collision repair and painting', line: 'owning',
     description: 'Dents, collision damage, panel and paint work.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'panel_beating', label: 'Panel beating' },
       { code: 'painting', label: 'Painting and finishing' },
@@ -96,7 +97,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'brakes_steering_suspension', label: 'Brakes, steering and suspension', line: 'owning',
     description: 'Stopping, steering and ride.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'brakes', label: 'Brakes' },
       { code: 'steering', label: 'Steering' },
@@ -106,7 +107,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'cooling_hvac', label: 'Cooling, heating and air conditioning', line: 'owning',
     description: 'Radiator, overheating and cabin climate control.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'engine_cooling', label: 'Engine cooling' },
       { code: 'air_conditioning', label: 'Air conditioning' },
@@ -115,7 +116,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'tyres_wheels_alignment', label: 'Tyres, wheels and alignment', line: 'owning',
     description: 'Tyre fitting, balancing and wheel alignment.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [
       { code: 'tyre_fitting', label: 'Tyre fitting and balancing' },
       { code: 'alignment', label: 'Wheel alignment' },
@@ -124,7 +125,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'roadside_recovery', label: 'Roadside assistance and recovery', line: 'roadside',
     description: 'Providers who say they travel to a broken-down vehicle. KAYARD KE does not dispatch them.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true, travelsToCustomer: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true, travelsToCustomer: true,
     subcategories: [
       { code: 'towing_recovery', label: 'Towing and recovery' },
       { code: 'roadside_mechanical', label: 'Roadside mechanical help' },
@@ -134,7 +135,7 @@ export const SERVICE_CATEGORIES = Object.freeze([
   {
     code: 'other_specialty', label: 'Other automotive specialty', line: 'owning',
     description: 'A specialty not covered above.',
-    highRisk: false, bookable: false, requestable: false, usesLocation: true,
+    highRisk: false, bookable: false, requestable: true, usesLocation: true,
     subcategories: [],
   },
 ]);

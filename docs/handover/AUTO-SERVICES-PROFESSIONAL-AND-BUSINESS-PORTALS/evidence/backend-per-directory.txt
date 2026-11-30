@@ -1,0 +1,25 @@
+tests/admin/ rc=0 | Test Suites: 3 passed, 3 total | Tests:       56 passed, 56 total
+tests/auction/ rc=0 | Test Suites: 14 passed, 14 total | Tests:       73 passed, 73 total
+tests/auth/ rc=0 | Test Suites: 3 passed, 3 total | Tests:       17 passed, 17 total
+tests/communications/ rc=0 | Test Suites: 3 passed, 3 total | Tests:       10 passed, 10 total
+tests/escrow/ rc=0 | Test Suites: 12 passed, 12 total | Tests:       370 passed, 370 total
+tests/helpers/ rc=1 |  | 
+tests/inspection/ rc=0 | Test Suites: 12 passed, 12 total | Tests:       147 passed, 147 total
+tests/integration/ rc=1 |  | 
+tests/node/ rc=1 |  | 
+tests/onboarding/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       36 passed, 36 total
+tests/payments/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       2 passed, 2 total
+tests/phase10/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       3 passed, 3 total
+tests/reconciliation/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       5 passed, 5 total
+tests/regression/ rc=0 | Test Suites: 176 passed, 176 total | Tests:       3144 passed, 3144 total
+tests/rehearsal/ rc=0 | Test Suites: 1 skipped, 0 of 1 total | Tests:       21 skipped, 21 total
+tests/resilience/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       25 passed, 25 total
+tests/security/ rc=0 | Test Suites: 13 passed, 13 total | Tests:       135 passed, 135 total
+tests/stage5c/ rc=0 | Test Suites: 6 passed, 6 total | Tests:       48 passed, 48 total
+tests/stage5c1/ rc=0 | Test Suites: 1 passed, 1 total | Tests:       4 passed, 4 total
+tests/support/ rc=0 | Test Suites: 2 passed, 2 total | Tests:       70 passed, 70 total
+tests/transactions/ rc=0 | Test Suites: 6 passed, 6 total | Tests:       22 passed, 22 total
+tests/utils/ rc=0 | Test Suites: 6 passed, 6 total | Tests:       100 passed, 100 total
+tests/validation/ rc=0 | Test Suites: 6 passed, 6 total | Tests:       108 passed, 108 total
+tests/__top__ rc=0 | Test Suites: 4 passed, 4 total | Tests:       62 passed, 62 total
+DONE
