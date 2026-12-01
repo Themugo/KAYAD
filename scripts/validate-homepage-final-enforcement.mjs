@@ -18,10 +18,13 @@ assert.match(marketplace, /data-effective-columns=/);
 assert.match(config, /showSidebar: parsed\.inventoryLayout\?\.showSidebar !== false/);
 assert.match(admin, /Show desktop inventory filter sidebar/);
 assert.match(admin, /searchTrustCard: 'Hero & Search Discovery'/);
-assert.match(helper, /containerWidth < 520/);
+// R16B: thresholds follow the approved phone design (two columns from 320px), pinned by inventoryPresentation.test.ts and index.css.
+assert.match(helper, /containerWidth < 320/);
 assert.match(helper, /containerWidth < 760/);
+assert.match(helper, /containerWidth < 940/);
 assert.match(helper, /containerWidth < 1280/);
-assert.match(css, /@container kayad-inventory-results \(min-width: 520px\)/);
+assert.match(css, /@container kayad-inventory-results \(min-width: 320px\)/);
 assert.match(css, /@container kayad-inventory-results \(min-width: 760px\)/);
+assert.match(css, /@container kayad-inventory-results \(min-width: 940px\)/);
 assert.match(css, /@container kayad-inventory-results \(min-width: 1280px\)/);
-console.log('Homepage final enforcement: 15/15 contract checks passed.');
+console.log('Homepage final enforcement: 17/17 contract checks passed.');

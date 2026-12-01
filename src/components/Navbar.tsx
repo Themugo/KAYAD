@@ -5,6 +5,7 @@ import { isStaffRole, staffRoleLabel } from '../utils/staffRoles';
 import { isSellerRole } from '../utils/authRoutes';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import {
   Car,
   PlusCircle,
@@ -32,12 +33,23 @@ import {
   Sliders,
   Landmark,
   Sparkles,
+  CarFront,
+  Headset,
+  Lock,
+  ChevronRight,
+  ArrowRight,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useBranding, onBrandLogoError, DEFAULT_LOGO_URL } from '../context/BrandingContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { applyNavigationConfig, visibleChildren, type NavPrimary } from './navigation/navConfig';
 import '../styles/kayad-navigation.css';
+import '../styles/kayad-mobile-menu.css';
+
+/** Drawer row icons: one consistent outline set (the desktop navigation keeps navConfig's own icons). */
+const DRAWER_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>> = {
+  marketplace: CarFront, auction: Gavel, inspection: ShieldCheck, escrow: Lock, support: Headset,
+};
 
 interface AccountAvatarProps { src?: string | null; name?: string | null; className: string }
 
@@ -105,15 +117,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     const { naturalWidth, naturalHeight } = e.currentTarget;
     setBrandWide(naturalHeight > 0 && naturalWidth / naturalHeight >= 1.8);
   }, []);
-  const [mobileExpandedGroups, setMobileExpandedGroups] = useState<Record<string, boolean>>({ marketplace: true });
+  const [mobileExpandedGroups, setMobileExpandedGroups] = useState<Record<string, boolean>>({});
   const [showCountyDropdown, setShowCountyDropdown] = useState(false);
   const countyRef = useRef<HTMLDivElement>(null);
   const userButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
-  const [mobileDrawerTop, setMobileDrawerTop] = useState(0);
-  const [mobileDrawerHeight, setMobileDrawerHeight] = useState(0);
 
   // Expand the current section when the drawer opens; keep other sections
   // collapsed until requested so the menu remains short and scannable.
@@ -128,19 +138,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     const currentSection = items.find((item) =>
       item.match.includes(current) || item.children?.some((child) => child.navId === current),
     );
-    setMobileExpandedGroups(currentSection ? { [currentSection.id]: true } : { marketplace: true });
+    // The plain home surface opens fully collapsed (the approved reference); any deeper page opens its own section.
+    setMobileExpandedGroups(currentSection && current !== 'marketplace' ? { [currentSection.id]: true } : {});
   }, [mobileMenuOpen]);
 
-  const openMobileMenu = useCallback(() => {
-    const headerAnchor = headerRef.current?.querySelector('.kayad-header__bar') as HTMLElement | null;
-    const headerBottom = headerAnchor?.getBoundingClientRect().bottom ?? headerRef.current?.getBoundingClientRect().bottom ?? 0;
-    const top = Math.max(0, Math.round(headerBottom));
-    const viewport = window.visualViewport;
-    const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-    setMobileDrawerTop(top);
-    setMobileDrawerHeight(Math.max(0, Math.round(viewportBottom - top)));
-    setMobileMenuOpen(true);
-  }, []);
+  const openMobileMenu = useCallback(() => setMobileMenuOpen(true), []);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   // A menu opened by an explicit click/keypress is "pinned": pointer-leave must not
@@ -161,31 +163,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('kayad:open-mobile-menu', openMenu);
   }, [openMobileMenu, prefersReducedMotion]);
 
+  // The mobile dock closes the menu when one of its destinations is chosen (the menu sits above the dock, so it is never covered).
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const syncDrawerViewport = () => {
-      const headerAnchor = headerRef.current?.querySelector('.kayad-header__bar') as HTMLElement | null;
-      const headerBottom = headerAnchor?.getBoundingClientRect().bottom ?? headerRef.current?.getBoundingClientRect().bottom ?? 0;
-      const top = Math.max(0, Math.round(headerBottom));
-      // Mobile browser chrome can shrink the visual viewport without a matching
-      // layout-viewport resize. Keep the drawer sized to the actually visible area.
-      const viewport = window.visualViewport;
-      const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-      setMobileDrawerTop(top);
-      setMobileDrawerHeight(Math.max(0, Math.round(viewportBottom - top)));
-    };
-    syncDrawerViewport();
-    window.addEventListener('resize', syncDrawerViewport);
-    window.addEventListener('orientationchange', syncDrawerViewport);
-    window.visualViewport?.addEventListener('resize', syncDrawerViewport);
-    window.visualViewport?.addEventListener('scroll', syncDrawerViewport);
-    return () => {
-      window.removeEventListener('resize', syncDrawerViewport);
-      window.removeEventListener('orientationchange', syncDrawerViewport);
-      window.visualViewport?.removeEventListener('resize', syncDrawerViewport);
-      window.visualViewport?.removeEventListener('scroll', syncDrawerViewport);
-    };
-  }, [mobileMenuOpen]);
+    const close = () => setMobileMenuOpen(false);
+    window.addEventListener('kayad:close-mobile-menu', close);
+    return () => window.removeEventListener('kayad:close-mobile-menu', close);
+  }, []);
 
   useEffect(() => {
     const body = document.body;
@@ -611,16 +594,20 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* MOBILE DRAWER NAVIGATION — one premium, scroll-safe surface. */}
-      {mobileMenuOpen && (
+      {/* Portalled to <body>: the header has a backdrop-filter, which would otherwise become the containing block of this fixed menu. */}
+      {mobileMenuOpen && createPortal(
         <>
-          <button type="button" aria-label="Dismiss navigation backdrop" onClick={() => setMobileMenuOpen(false)} className="fixed inset-0 z-[55] bg-[#031E27]/55 backdrop-blur-[2px] lg:hidden" />
-          <aside ref={drawerRef} id="kayad-mobile-drawer" tabIndex={-1} className="kayad-mobile-menu fixed inset-x-0 bottom-0 z-[60] lg:hidden focus:outline-none" style={{ top: `${mobileDrawerTop}px`, height: `${mobileDrawerHeight}px` }} role="dialog" aria-modal="true" aria-label="KAYARD KE mobile navigation">
-            <div className="kayad-mobile-menu__surface mx-auto flex h-full w-full max-w-[760px] flex-col overflow-hidden rounded-t-[28px] border-x border-t border-[#2C6671] bg-[#062E3A] text-white shadow-[0_30px_90px_rgba(3,30,39,.38)]">
-              <div className="kayad-mobile-menu__topbar flex min-h-[58px] shrink-0 items-center justify-between border-b border-white/10 bg-[#071B2E] px-5">
-                <div className="min-w-0"><p className="text-[13px] font-black tracking-[.08em] text-white">KAYARD MENU</p><p className="text-[10px] text-white/55">Explore, manage and get support</p></div>
-                <button type="button" onClick={() => { setMobileMenuOpen(false); hamburgerRef.current?.focus(); }} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.12]" aria-label="Close navigation menu"><X className="h-5 w-5" aria-hidden="true" /></button>
+
+          <aside ref={drawerRef} id="kayad-mobile-drawer" tabIndex={-1} className="kayad-mobile-menu kmm-drawer lg:hidden focus:outline-none" role="dialog" aria-modal="true" aria-label="KAYARD KE mobile navigation">
+            <div className="kayad-mobile-menu__surface kmm-surface">
+              <div className="kmm-header">
+                <span className="kmm-brand" role="img" aria-label={`${branding.logoText || 'KAYARD KE'} – Vehicle Marketplace`}>
+                  <img src="/branding/kayard-ke-logo-dark-wordmark.png" alt="" className="kmm-header__logo" width={168} height={49} decoding="async" aria-hidden="true" />
+                  <span className="kmm-brand__tagline" aria-hidden="true"><i /><b>VEHICLE MARKETPLACE</b><i /></span>
+                </span>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); hamburgerRef.current?.focus(); }} className="kmm-header__close" aria-label="Close navigation menu"><X className="h-6 w-6" aria-hidden="true" /></button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="kmm-scroll">
                 {authLoading && sessionHinted ? (
                   <section className="mb-4 rounded-[22px] border border-white/10 bg-white/[0.05] p-3.5" aria-label="Checking your account" role="status" aria-live="polite">
                     <div className="flex items-center gap-3">
@@ -642,59 +629,45 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button type="button" onClick={() => { if (onLogout) onLogout(); setMobileMenuOpen(false); }} className="shrink-0 rounded-xl border border-rose-300/20 bg-rose-400/10 px-3 py-2 text-[10px] font-black text-rose-200">Log out</button>
                     </div>
                   </section>
-                ) : (
-                  <section className="mb-4 rounded-[22px] border border-[#3B7E88] bg-gradient-to-br from-[#0B3E4B] to-[#07313D] p-4">
-                    <div className="flex items-start gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#DDF4F0] text-[#0A3340]"><User className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black">Welcome to KAYARD KE</p><p className="mt-0.5 text-[11px] leading-5 text-white/60">Sign in to access saved vehicles, escrow and your account.</p></div></div>
-                    <button type="button" onClick={() => handleAuthNavigation('/login')} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#13B8A6] px-4 text-sm font-black text-[#062E3A] shadow-[0_10px_25px_rgba(19,184,166,.18)]">Sign In / Sign Up <ChevronDown className="h-4 w-4 -rotate-90" /></button>
-                  </section>
-                )}
+                ) : null}
 
-                <section className="mb-4" aria-labelledby="kayad-drawer-explore">
-                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1"><span id="kayad-drawer-explore" className="text-[10px] font-black uppercase tracking-[.19em] text-[#A9DAD7]">Explore KAYARD</span><span className="text-[10px] font-semibold text-white/45">Your vehicle journey, all in one place</span></div>
-                  <nav className="kayad-mobile-drawer-primary" aria-label="Primary">
+                <section className="kmm-nav-section" aria-label="Explore KAYARD KE">
+                  <nav className="kmm-primary" aria-label="Primary">
                     {navItems.map((item) => {
-                      const Icon = item.icon;
-                      const active = isSectionActive(item);
-                      const children = visibleChildren(item, signedIn, isRestrictedWorkspace);
+                      const Icon = DRAWER_ICONS[item.id] || item.icon;
+                      const active = isSectionActive(item) && activeNav !== 'marketplace'; // the plain home surface carries no highlight (approved reference)
+                      const kids = visibleChildren(item, signedIn, isRestrictedWorkspace);
+                      const hasKids = kids.length > 0;
+                      // A row that expands never navigates. When the section's own landing page is not already one of its
+                      // destinations, it is listed first so nothing that was reachable before is lost.
+                      const overview = hasKids && !kids.some((c) => c.navId === item.navId) ? { id: 'overview', label: `All ${item.label}`, navId: item.navId, href: item.href } : null;
+                      const expanded = !!mobileExpandedGroups[item.id];
+                      const label = item.id === 'support' ? 'Support & Disputes' : item.label;
+                      const rowInner = (<>
+                        <Icon className="kmm-row__icon" aria-hidden="true" strokeWidth={1.75} />
+                        <span className="kmm-row__label">{label}</span>
+                        <ChevronRight className={`kmm-row__chev${expanded ? ' is-open' : ''}`} aria-hidden="true" strokeWidth={2} />
+                      </>);
                       return (
-                        <div key={item.id} className="kayad-drawer-group">
-                          <div className={`kayad-drawer-group__row ${active ? 'is-active' : ''}`}>
-                            <a
-                              href={item.href}
-                              onClick={(e) => handleLinkClick(e, item.navId)}
-                              className={`kayad-drawer-group__head ${active ? 'is-active' : ''}`}
-                              aria-current={active ? 'page' : undefined}
-                            >
-                              <span className={`kayad-drawer-group__icon kayad-drawer-group__icon--${item.id}`}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
-                              <span className="flex-1">{item.id === 'support' ? 'Support & Disputes' : item.label}</span>
-                            </a>
-                            {children.length > 0 && (
-                              <button
-                                type="button"
-                                className="kayad-drawer-group__expand"
-                                aria-label={`${mobileExpandedGroups[item.id] ? 'Collapse' : 'Expand'} ${item.label} links`}
-                                aria-expanded={!!mobileExpandedGroups[item.id]}
-                                aria-controls={`kayad-drawer-links-${item.id}`}
-                                onClick={() => setMobileExpandedGroups((current) => ({
-                                  ...current,
-                                  [item.id]: !current[item.id],
-                                }))}
-                              >
-                                <ChevronDown className={`h-4 w-4 transition-transform ${mobileExpandedGroups[item.id] ? 'rotate-180' : ''}`} aria-hidden="true" />
-                              </button>
-                            )}
-                          </div>
-                          {children.length > 0 && (
-                            <div id={`kayad-drawer-links-${item.id}`} className="kayad-drawer-group__links" hidden={!mobileExpandedGroups[item.id]}>
-                              {children.map((child) => {
-                                const ChildIcon = child.icon;
-                                return (
-                                  <a key={child.id} href={child.href} onClick={(e) => handleLinkClick(e, child.navId)} className="kayad-drawer-chip" aria-current={activeNav === child.navId ? 'page' : undefined}>
-                                    <ChildIcon className={`kayad-drawer-chip__icon kayad-drawer-chip__icon--${item.id}`} aria-hidden="true" />
-                                    <span>{child.label}</span>
-                                  </a>
-                                );
-                              })}
+                        <div key={item.id} className="kayad-drawer-group kmm-group">
+                          {hasKids ? (
+                            <button
+                              type="button"
+                              className={`kmm-row${active ? ' is-active' : ''}`}
+                              aria-expanded={expanded}
+                              aria-controls={`kayad-drawer-links-${item.id}`}
+                              onClick={() => setMobileExpandedGroups((current) => ({ ...current, [item.id]: !current[item.id] }))}
+                            >{rowInner}</button>
+                          ) : (
+                            <a href={item.href} onClick={(e) => handleLinkClick(e, item.navId)} className={`kmm-row${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined}>{rowInner}</a>
+                          )}
+                          {hasKids && (
+                            <div id={`kayad-drawer-links-${item.id}`} className="kayad-drawer-group__links kmm-sub" hidden={!expanded}>
+                              {[...(overview ? [overview] : []), ...kids].map((child) => (
+                                <a key={child.id} href={child.href} onClick={(e) => handleLinkClick(e, child.navId)} className="kayad-drawer-chip kmm-sub__link" aria-current={activeNav === child.navId ? 'page' : undefined}>
+                                  <span>{child.label}</span>
+                                </a>
+                              ))}
                             </div>
                           )}
                         </div>
@@ -702,6 +675,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     })}
                   </nav>
                 </section>
+
+                {!user && !(authLoading && sessionHinted) && (
+                  <div className="kmm-actions">
+                    <button type="button" onClick={() => handleAuthNavigation('/login')} className="kmm-cta" id="mobile-cta-sign-in">
+                      <span>Sign In / Create Account</span><ArrowRight className="kmm-cta__arrow" aria-hidden="true" strokeWidth={2.25} />
+                    </button>
+                  </div>
+                )}
 
                 {user && (
                   <section className="kayad-drawer-panel mb-4 rounded-[22px] border border-white/[0.07] bg-white/[0.035] p-2" aria-labelledby="kayad-drawer-workspace">
@@ -744,22 +725,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </section>
                 )}
 
-                <section className="kayad-drawer-panel mb-4 rounded-[22px] border border-white/[0.07] bg-white/[0.035] p-2" aria-labelledby="kayad-drawer-quick-access">
-                  <span id="kayad-drawer-quick-access" className="block px-2 pb-1 pt-1 text-[9px] font-black uppercase tracking-[.2em] text-[#79A9AE]">Quick access</span>
-                  <div className="kayad-drawer-list">
-                    <button type="button" onClick={() => { onOpenAlerts(); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Bell className="h-4 w-4" />Price Alerts</button>
-                    {onOpenCompare && <button type="button" onClick={() => { onOpenCompare(); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Sliders className="h-4 w-4" />Compare Vehicles</button>}
-                  </div>
-                </section>
-
-                {!isStaffAccount && (
+                                {!isStaffAccount && (
                   <button type="button" onClick={() => handleNavSelect(isDealerUser ? 'dealer:inventory:new' : 'dashboard:create-listing')} id="mobile-cta-sell-car" className="mb-4 flex min-h-14 w-full items-center justify-between rounded-[20px] border border-[#43D0C2]/40 bg-gradient-to-r from-[#0D7187] to-[#176B87] px-4 text-left text-white shadow-[0_16px_35px_rgba(7,57,68,.22)] active:scale-[.99]"><span className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><PlusCircle className="h-5 w-5" /></span><span><strong className="block text-sm font-black">{isDealerUser ? 'Add Vehicle' : 'Sell Vehicle'}</strong><small className="text-[10px] text-white/60">{isDealerUser ? 'Add stock to your inventory' : 'List your vehicle with KAYARD KE'}</small></span></span><ChevronDown className="h-5 w-5 -rotate-90 text-[#8DE4DB]" /></button>
                 )}
+                <nav className="kmm-secondary" aria-label="About KAYARD KE">
+                  <a href="/how-it-works" className="kmm-secondary__btn" onClick={(e) => { e.preventDefault(); navigate('/how-it-works'); setMobileMenuOpen(false); }}>How It Works</a>
+                  <a href="/about" className="kmm-secondary__btn" onClick={(e) => { e.preventDefault(); navigate('/about'); setMobileMenuOpen(false); }}>About KAYARD KE</a>
+                </nav>
                 <div className="flex items-center justify-between border-t border-white/[0.08] px-1 pt-4 text-[10px] text-white/50"><span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[#79D8CF]" />{selectedCounty}</span></div>
               </div>
             </div>
           </aside>
-        </>
+        </>,
+        document.body
       )}
     </header>
   );

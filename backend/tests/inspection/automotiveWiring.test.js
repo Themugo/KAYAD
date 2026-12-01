@@ -82,7 +82,7 @@ describe('admin mount is behind the global admin guard and the inspections permi
 });
 
 describe('public profile never overstates', () => {
-  const active = { id: 'p1', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', company_name: 'A', total_reviews: 0, average_rating: 0 };
+  const active = { id: 'p1', business_type: 'inspection_company', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', company_name: 'A', total_reviews: 0, average_rating: 0 };
   test('non-ACTIVE lifecycle is a 404 even if status columns drift', async () => {
     dbMock.findById.mockResolvedValue({ ...active, lifecycle_stage: 'SUSPENDED' });
     await expect(providerService.getProviderProfile('p1')).rejects.toThrow(/not available/);
@@ -111,6 +111,7 @@ describe('public profile never overstates', () => {
     expect(p.credentials[0]).toMatchObject({ name: 'Cert', issuingBody: 'Board', verified: true });
     expect(p.capabilities.map((c) => [c.category, c.status])).toEqual([['diagnostics', 'verified'], ['hybrid_ev', 'declared']]);
     expect(p.team.confirmedMembers).toBe(1);
+    expect(p.availability.acceptingAssignments).toBe(false);   // R17: no capacity answer => closed, never invented
     expect(p.stats.averageRating).toBeNull();
     expect(p.stats.acceptanceRate).toBeNull();
   });
@@ -129,8 +130,35 @@ describe('public profile never overstates', () => {
 describe('assertStaffAssignable', () => {
   const staff = { id: 's1', provider_id: 'p1', is_active: true, is_available: true, user_id: 'u1', affiliation_status: 'confirmed' };
   const eligible = { id: 'p1', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE' };
-  const setup = (s, p = eligible, u = { id: 'u1', role: 'ghost_checker' }) => dbMock.findById.mockImplementation(async (t) => (t === 'inspection_staff' ? s : t === 'inspection_providers' ? p : u));
-  test('confirmed, active staff of an eligible business is assignable', async () => { setup(staff); await expect(assertStaffAssignable('p1', 's1')).resolves.toBeTruthy(); });
+  const approved = { user_id: 'u1', profession: 'inspector', status: 'approved', expires_at: null };
+  // R16B: the verified professional profile is what qualifies a person; the legacy role is irrelevant.
+  const setup = (s, p = eligible, u = { id: 'u1', role: 'user' }, profile = approved) => {
+    fake = createFakeSupabase({ professional_profiles: profile ? [profile] : [] });
+    dbMock.findById.mockImplementation(async (t) => (t === 'inspection_staff' ? s : t === 'inspection_providers' ? p : u));
+  };
+  test('confirmed, active staff of an eligible business with an approved profile is assignable (plain user account)', async () => { setup(staff); await expect(assertStaffAssignable('p1', 's1')).resolves.toBeTruthy(); });
+  test.each([
+    ['no profile at all', null],
+    ['pending (submitted)', { ...approved, status: 'submitted' }],
+    ['under review', { ...approved, status: 'under_review' }],
+    ['more information required', { ...approved, status: 'more_information_required' }],
+    ['rejected', { ...approved, status: 'rejected' }],
+    ['suspended', { ...approved, status: 'suspended' }],
+    ['revoked', { ...approved, status: 'revoked' }],
+    ['expired status', { ...approved, status: 'expired' }],
+    ['approved but expires_at is in the past', { ...approved, expires_at: '2000-01-01T00:00:00Z' }],
+    ['approved profile of the OTHER profession', { ...approved, profession: 'mechanic' }],
+  ])('refused: %s', async (_n, profile) => {
+    setup(staff, eligible, { id: 'u1', role: 'user' }, profile);
+    await expect(assertStaffAssignable('p1', 's1')).rejects.toMatchObject({ statusCode: 409, details: expect.objectContaining({ code: 'PROF_NOT_VERIFIED' }) });
+  });
+  test('the legacy ghost_checker role alone no longer qualifies (owner decision 1)', async () => {
+    setup(staff, eligible, { id: 'u1', role: 'ghost_checker' }, null);
+    await expect(assertStaffAssignable('p1', 's1')).rejects.toThrow(/approved, current inspector profile/);
+  });
+  test('an approved profile that has not yet expired still qualifies', async () => {
+    setup(staff, eligible, { id: 'u1', role: 'user' }, { ...approved, expires_at: '2999-01-01T00:00:00Z' }); await expect(assertStaffAssignable('p1', 's1')).resolves.toBeTruthy();
+  });
   test('pending / ended affiliation is refused', async () => {
     setup({ ...staff, affiliation_status: 'pending' }); await expect(assertStaffAssignable('p1', 's1')).rejects.toThrow(/not confirmed/);
     setup({ ...staff, affiliation_status: 'ended' }); await expect(assertStaffAssignable('p1', 's1')).rejects.toThrow(/not confirmed/);

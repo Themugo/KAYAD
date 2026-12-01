@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 const { org, garage, pro } = vi.hoisted(() => { const f = () => vi.fn(); return {
   org: { get: f(), listBranches: f(), listMembers: f(), listBookings: f(), myMemberships: f(), myWorklist: f() },
   garage: { dashboard: f(), jobs: f(), job: f(), assignable: f(), saveEstimate: f(), act: f(), createRequest: f(), myRequests: f(), myRequest: f(), customerAct: f() },
-  pro: { mine: f(), save: f(), addQualification: f(), removeQualification: f(), submit: f(), adminQueue: f(), adminGet: f(), adminDecide: f(), adminDecideQualification: f() },
+  pro: { mine: f(), save: f(), addQualification: f(), removeQualification: f(), submit: f(), adminQueue: f(), adminAttention: f(), adminGet: f(), adminDecide: f(), adminDecideQualification: f() },
 }; });
 vi.mock('../../../features/InspectionMarketplace/services/organizationApi', () => ({ organizationApi: org, default: org }));
 vi.mock('../../../features/InspectionMarketplace/garage/garageApi', async (orig) => { const real = await orig<any>(); return { ...real, garageApi: garage, default: garage }; });
@@ -195,5 +195,39 @@ describe('admin professional verification', () => {
     await waitFor(() => expect(pro.adminDecideQualification).toHaveBeenCalledWith('q1', 'verify', undefined));
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(pro.adminDecide).toHaveBeenCalledWith('p1', 'approve', undefined));
+  });
+});
+
+describe('R17: assignments needing attention (admin)', () => {
+  it('lists active work whose assignee lost eligibility, with the reason, and says nothing is deleted', async () => {
+    pro.adminQueue.mockResolvedValue({ items: [] });
+    pro.adminAttention.mockResolvedValue({ total: 2, items: [
+      { kind: 'inspection_booking', workId: 'b1', providerId: 'x', profession: 'inspector', workStatus: 'inspector_assigned', profileStatus: 'revoked', reason: 'revoked' },
+      { kind: 'garage_job', workId: 'g1', providerId: 'y', profession: 'mechanic', workStatus: 'in_progress', profileStatus: 'approved', reason: 'expired' }] });
+    render(<AdminProfessionalVerification />);
+    const box = await screen.findByTestId('pv-attention');
+    await waitFor(() => expect(within(box).getByText(/Assignments needing attention \(2\)/)).toBeTruthy());
+    expect(within(box).getByText('revoked')).toBeTruthy();
+    expect(within(box).getByText('expired')).toBeTruthy();
+    expect(box.textContent).toMatch(/Nothing is deleted/);
+  });
+  it('shows a calm empty state', async () => {
+    pro.adminQueue.mockResolvedValue({ items: [] }); pro.adminAttention.mockResolvedValue({ total: 0, items: [] });
+    render(<AdminProfessionalVerification />);
+    expect(await screen.findByText(/No active work is assigned to an ineligible person/)).toBeTruthy();
+  });
+});
+
+describe('R17: a listed business without an eligible professional is told it is not accepting work', () => {
+  it('owner sees the banner when capacity is zero, and not when it is positive', async () => {
+    org.get.mockResolvedValue({ ...summary('owner'), capacity: { eligibleProfessionals: 0, acceptingAssignments: false } });
+    const { unmount } = render(<OrganizationWorkspace organizationId={ORG} />);
+    expect((await screen.findByTestId('org-no-capacity')).textContent).toMatch(/not accepting new work/);
+    expect(screen.getByTestId('org-no-capacity').textContent).toMatch(/mechanic/);
+    unmount(); cleanup();
+    org.get.mockResolvedValue({ ...summary('owner'), capacity: { eligibleProfessionals: 2, acceptingAssignments: true } });
+    render(<OrganizationWorkspace organizationId={ORG} />);
+    await screen.findByRole('tablist');
+    expect(screen.queryByTestId('org-no-capacity')).toBeNull();
   });
 });

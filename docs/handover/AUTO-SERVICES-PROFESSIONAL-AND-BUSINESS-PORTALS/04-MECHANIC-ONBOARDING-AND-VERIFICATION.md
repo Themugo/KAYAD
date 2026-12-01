@@ -12,3 +12,6 @@ Flow (all verified by journey 49 V1–V16 against a real database):
 Evidence handling: `document_ref` is a reference into the existing upload system (never a raw file). It is returned to **administrators only**; the person sees `hasDocument: true` (V6, V8). A document URL is never exposed to other tenants or customers.
 
 Limits: one profile per person per profession (`UNIQUE(user_id, profession)`); ≤ 25 qualifications per profile; expiry is evaluated when read (`inspectorStanding`) — there is **no scheduled job** that flips `approved → expired` automatically (NOT IMPLEMENTED; governance can mark `expire`).
+
+## R16B update (approved decision 1)
+Mechanics are now gated like inspectors: only an approved, unexpired `mechanic` profile makes a member assignable to a garage job (`GARAGE_INVALID_ASSIGNEE`); an unassigned or blocked mechanic receives a uniform not-found. Suspended, revoked or expired standing blocks assignment at once because expiry is evaluated on every call. See doc 20.

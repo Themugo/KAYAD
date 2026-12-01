@@ -69,7 +69,11 @@ describe("legacy inspection assign() — status transition", () => {
     // assign() now requires the inspector to own an ACTIVE, verified provider.
     const providerBuilder = makeQueryBuilder({ data: { id: "prov-1", status: "active", verification_status: "verified", lifecycle_stage: "ACTIVE" }, error: null });
 
+    // R16B: assign() also requires an approved, current professional inspector profile.
+    const profileBuilder = makeQueryBuilder({ data: { status: "approved", expires_at: null }, error: null });
+
     fromMock.mockImplementation((table) => {
+      if (table === "professional_profiles") return profileBuilder;
       if (table === "cars") return carBuilder;
       if (table === "inspection_providers") return providerBuilder;
       // First call to vehicle_inspections is the read (getInspection), the

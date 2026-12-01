@@ -1,0 +1,43 @@
+PASS new-dealer@320 
+PASS new-dealer@360 
+PASS new-dealer@390 
+PASS new-dealer@768 
+PASS new-dealer@1024 
+PASS new-dealer@1440 
+PASS one-vehicle-no-leads@320 
+PASS one-vehicle-no-leads@360 
+PASS one-vehicle-no-leads@390 
+PASS one-vehicle-no-leads@768 
+PASS one-vehicle-no-leads@1024 
+PASS one-vehicle-no-leads@1440 
+PASS many@320 
+PASS many@360 
+PASS many@390 
+PASS many@768 
+PASS many@1024 
+PASS many@1440 
+PASS long-text@320 
+PASS long-text@360 
+PASS long-text@390 
+PASS long-text@768 
+PASS long-text@1024 
+PASS long-text@1440 
+PASS partial@320 
+PASS partial@360 
+PASS partial@390 
+PASS partial@768 
+PASS partial@1024 
+PASS partial@1440 
+PASS failure@320 
+PASS failure@360 
+PASS failure@390 
+PASS failure@768 
+PASS failure@1024 
+PASS failure@1440 
+FAIL loading@320 {"has":true,"sw":320,"iw":320,"clipped":2,"small":0,"nan":false,"errs":[]}
+FAIL loading@360 {"has":true,"sw":360,"iw":360,"clipped":2,"small":0,"nan":false,"errs":[]}
+FAIL loading@390 {"has":true,"sw":390,"iw":390,"clipped":2,"small":0,"nan":false,"errs":[]}
+PASS loading@768 
+PASS loading@1024 
+PASS loading@1440 
+3 FAILED

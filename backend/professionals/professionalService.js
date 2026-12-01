@@ -9,6 +9,7 @@ import { getSupabase } from '../utils/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { makeDomainRpc } from '../utils/domainRpc.js';
 import { logInfo } from '../utils/logger.js';
+import { professionFor } from './standing.js';
 
 export const PROF_STATUS = Object.freeze({ PROF_NOT_FOUND: 404, PROF_FORBIDDEN: 403, PROF_INVALID: 400, PROF_INVALID_TRANSITION: 409, PROF_INCOMPLETE: 409, PROF_REASON_REQUIRED: 400, PROF_NO_VERIFIED_QUALIFICATION: 409 });
 const rpc = makeDomainRpc({ prefix: 'PROF', statusByCode: PROF_STATUS, unavailable: 'The verification service is temporarily unavailable' });
@@ -16,13 +17,40 @@ const sb = () => getSupabase();
 const must = ({ data, error }, what) => { if (error) throw new AppError(`Could not load ${what}`, 500, { pgCode: error.code || 'UNKNOWN' }); return data; };
 const EDITABLE = ['draft', 'more_information_required', 'rejected'];   // an approved / under-review / suspended profile is frozen: changes need governance to re-open it
 
-function notify(userId, title, message) {
+function notify(userId, title, message, link = '/?nav=professional') {
   if (!userId) return;
   void (async () => {
     try {
       const { sendNotification } = await import('../services/notification.service.js');
-      await sendNotification({ userId, title, message, type: 'system', link: '/?nav=professional', channels: [] });
+      await sendNotification({ userId, title, message, type: 'system', link, channels: [] });
     } catch (e) { logInfo('Professional notification skipped', { reason: String(e?.message || e).slice(0, 120) }); }
+  })();
+}
+
+/** Best-effort, never blocking: tell reviewers there is work in the queue (recipients are looked up server-side; message carries no applicant data). */
+function notifyAdmins(title, message) {
+  void (async () => {
+    try {
+      const { data } = await sb().from('users').select('id').in('role', ['admin', 'superadmin']).eq('status', 'approved').limit(50);
+      for (const u of data || []) notify(u.id, title, message);
+    } catch (e) { logInfo('Professional admin notification skipped', { reason: String(e?.message || e).slice(0, 120) }); }
+  })();
+}
+
+/** R16B: when verification changes whether a person may be assigned work, tell the owners of the businesses they belong to.
+ *  The message names the change in standing only; the reason given to the person is never forwarded to a business. */
+function notifyBusinesses(userId, profession, message) {
+  void (async () => {
+    try {
+      const { data: memberships } = await sb().from('inspection_staff').select('provider_id,access_role').eq('user_id', userId).eq('affiliation_status', 'confirmed').eq('is_active', true);
+      const ids = [...new Set((memberships || []).map((m) => m.provider_id))];
+      if (!ids.length) return;
+      const { data: provs } = await sb().from('inspection_providers').select('id,user_id,business_type,company_name').in('id', ids);
+      for (const pr of provs || []) {
+        const m = (memberships || []).find((x) => x.provider_id === pr.id);
+        if (professionFor(pr.business_type, m?.access_role) === profession) notify(pr.user_id, 'Team member verification changed', message, '/?nav=inspections');
+      }
+    } catch (e) { logInfo('Professional business notification skipped', { reason: String(e?.message || e).slice(0, 120) }); }
   })();
 }
 
@@ -92,6 +120,7 @@ export async function submitMine(userId, profession) {
   const p = await ownProfile(userId, profession);
   if (!p) throw new AppError('Create your profile first', 404, { code: 'PROF_NOT_FOUND' });
   const r = await rpc('kayad_professional_submit', { p_user: userId, p_profile: p.id });
+  notifyAdmins(`New ${p.profession} verification submitted`, `A ${p.profession} profile is waiting in the professional verification queue.`);
   return { profileId: p.id, ...(r && typeof r === 'object' ? r : {}) };
 }
 
@@ -121,9 +150,22 @@ export async function adminDecide(adminId, profileId, decision, reason) {
   const r = await rpc('kayad_professional_decide', { p_admin: adminId, p_profile: profileId, p_decision: decision, p_reason: reason ?? null });
   const p = must(await sb().from('professional_profiles').select('user_id,profession,status').eq('id', profileId).maybeSingle(), 'profile');
   if (p) notify(p.user_id, `Professional verification: ${p.status.replace(/_/g, ' ')}`, `Your ${p.profession} profile ${DECISION_COPY[decision] || 'was updated'}.${reason && ['request_info', 'reject', 'suspend', 'revoke'].includes(decision) ? ' ' + String(reason).slice(0, 300) : ''}`.trim());
+  if (p && ['suspend', 'revoke', 'expire'].includes(decision)) notifyBusinesses(p.user_id, p.profession, `A team member's ${p.profession} verification is no longer current. They cannot be assigned ${p.profession === 'mechanic' ? 'repair' : 'inspection'} work until it is restored.`);
+  if (p && ['suspend', 'revoke', 'expire'].includes(decision)) {
+    // R17: if the person is mid-assignment, admins are told there is active work to reassign. Best-effort; the gate already blocks execution.
+    void adminAssignmentsNeedingAttention().then((r) => { if (r.items.some((i) => i.userId === p.user_id)) notifyAdmins('Active work needs reassigning', 'A professional who is no longer verified still has active assignments. Review "assignments needing attention".'); }).catch(() => {});
+  }
+  if (p && ['approve', 'restore'].includes(decision)) notifyBusinesses(p.user_id, p.profession, `A team member's ${p.profession} verification is approved. They can now be assigned ${p.profession === 'mechanic' ? 'repair' : 'inspection'} work.`);
   return r;
 }
 
 export async function adminDecideQualification(adminId, qualificationId, decision, note) {
   return rpc('kayad_professional_qualification_decide', { p_admin: adminId, p_qualification: qualificationId, p_decision: decision, p_note: note ?? null });
+}
+
+/** R17: active work whose assignee has lost eligibility (suspended / revoked / expired / no profile). Read-only; history is never rewritten. */
+export async function adminAssignmentsNeedingAttention() {
+  const { data, error } = await getSupabase().rpc('kayad_assignments_needing_attention');
+  if (error) throw new AppError('Could not load assignments needing attention', 503, { code: 'PROF_UNAVAILABLE' });
+  return { items: (data || []).map((r) => ({ kind: r.kind, workId: r.work_id, providerId: r.provider_id, staffId: r.staff_id, userId: r.user_id, profession: r.profession, workStatus: r.work_status, profileStatus: r.profile_status, profileExpiresAt: r.profile_expires_at, reason: r.reason })), total: (data || []).length };
 }

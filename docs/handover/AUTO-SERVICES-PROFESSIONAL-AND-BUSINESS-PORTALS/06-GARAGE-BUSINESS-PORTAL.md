@@ -16,3 +16,6 @@ Dashboard, job list, job detail, assignable staff, estimate save, actions. `requ
 * **No payment collection** is added; accepting an estimate agrees price with the garage only.
 
 NOT IMPLEMENTED: customer-facing scheduling UI beyond optional `scheduledAt` at job-card creation; photo attachments on job cards; customer ratings of completed garage jobs; payment/escrow for garage work.
+
+## R16B update
+Assignee lists return `{staff, unverified}` so the portal can show who is blocked and why (standing label only, never a rejection reason). Assignment notifies the assignee. See doc 20.

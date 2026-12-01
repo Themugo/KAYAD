@@ -23,3 +23,17 @@ describe('ProviderCard canonical business model', () => {
     expect(document.body.textContent).not.toMatch(/individual_inspector|individual_mechanic|Inspector or mechanic/);
   });
 });
+
+describe('R17: visibility is not capacity', () => {
+  it('a listed business with no eligible professional says it is not accepting new work', () => {
+    render(<ProviderCard provider={{ ...base, availability: { acceptingAssignments: false, message: 'none' } }} />);
+    expect(screen.getByTestId('provider-not-accepting').textContent).toMatch(/Not accepting new work/);
+  });
+  it('shows no such label when it can take work, or when the server said nothing', () => {
+    const { unmount } = render(<ProviderCard provider={{ ...base, availability: { acceptingAssignments: true, message: null } }} />);
+    expect(screen.queryByTestId('provider-not-accepting')).toBeNull();
+    unmount();
+    render(<ProviderCard provider={base} />);
+    expect(screen.queryByTestId('provider-not-accepting')).toBeNull();
+  });
+});

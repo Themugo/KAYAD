@@ -1,0 +1,36 @@
+NOTICE:  database "kayad_ci_rehearsal16b" does not exist, skipping
+pre-R16 migrations applied: 223
+before:   users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=f515e05ace129ae690818a1ef291a89a
+PASS apply 20261201100000_garage_roles_and_professional_profiles (pass 1)
+PASS apply 20261201110000_garage_service_operations (pass 1)
+PASS apply 20261202100000_professional_assignment_gate (pass 1)
+PASS apply 20261201100000_garage_roles_and_professional_profiles (pass 2)
+PASS apply 20261201110000_garage_service_operations (pass 2)
+PASS apply 20261202100000_professional_assignment_gate (pass 2)
+after:    users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=f515e05ace129ae690818a1ef291a89a
+PASS F1 every legacy row count and row hash is identical after the three migrations (users, owners, memberships, bookings, jobs, credentials, applications)
+PASS F2 ownership preserved: each provider is still owned by the same user
+PASS F3 memberships preserved: 3 confirmed members, roles unchanged
+PASS F4 credentials preserved: the provider credential row and the approved inspector application are intact
+PASS F5 new tables start empty
+PASS F6 tenant isolation: owner of business B cannot access business A's booking (and vice-versa)
+PASS F7 tenant isolation: a member of A cannot act on B's booking and a garage member sees no inspection booking
+PASS G1 IMPACT: a legacy ghost_checker inspector with no professional profile can no longer be assigned (ORG_PROFESSIONAL_NOT_VERIFIED)
+PASS G2 IMPACT: a plain-user inspector with no profile cannot be assigned either
+PASS G3 backfill (committed variant) records an approved profile + audit event for the legacy ghost_checker inspector only
+PASS G4 after the backfill the legacy inspector is assignable again; the plain-user inspector still is not
+PASS G5 the backfill is idempotent (no duplicate profile or event on a second run)
+PASS RB2 migration-2 rollback REFUSES to drop garage tables holding a job card without explicit data-loss consent
+PASS RB rollback 20261202100000_professional_assignment_gate (restores the four original functions, drops the two helpers)
+PASS RB rollback 20261201110000_garage_service_operations with explicit consent
+PASS RB1 after the gate rollback the two gate helper functions are gone
+PASS RB3 migration-1 rollback REFUSES while professional data exists and no consent was given
+PASS RB4 migration-1 rollback succeeds with explicit consent (no garage-role members existed)
+PASS RB5 the full reverse-order rollback leaves every legacy row byte-identical to its state immediately before rollback
+PASS RB6 old definitions are back: staff access_role CHECK is the original 7 roles; garage roles refused again
+PASS RC re-apply 20261201100000_garage_roles_and_professional_profiles after rollback
+PASS RC re-apply 20261201110000_garage_service_operations after rollback
+PASS RC re-apply 20261202100000_professional_assignment_gate after rollback
+PASS RC1 after re-applying, legacy rows are still identical to their pre-rollback state
+PASS RC2 the gate is back in force after recovery
+r16_full_rehearsal (synthetic): failures=0

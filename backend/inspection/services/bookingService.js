@@ -8,6 +8,8 @@ import { logInfo, logError } from '../../utils/logger.js';
 import { incrementCounter } from '../../config/metrics.js';
 import { assertStaffAssignable } from './workforceService.js';
 import { assignBooking as assignBookingAuthoritative } from './organizationService.js';
+import { isEligibleProviderRow } from './providerDiscoveryService.js';
+import { capacityFor, assertHasCapacity, noCapacityMessage, NO_CAPACITY_CODE } from '../../professionals/capacity.js';
 
 /**
  * Generate booking reference
@@ -38,6 +40,10 @@ class BookingService {
     if (!provider || provider.status !== 'active' || provider.verification_status !== 'verified') {
       throw new AppError('Provider not available', 400);
     }
+    // R17: the booking must be against a publicly eligible business (lifecycle + canonical model, same predicate as discovery) that can
+    // actually put an eligible professional on the work. Fails closed, before any slot or payment is created.
+    if (!isEligibleProviderRow(provider)) throw new AppError('Provider not available', 400);
+    await assertHasCapacity(provider);
 
     // Public bookings are only allowed against a currently active, verified
     // provider. The package/provider relationship above is authoritative; the
@@ -79,10 +85,9 @@ class BookingService {
     }
 
     if (bookingData.staffId) {
-      const staff = await db.findById('inspection_staff', bookingData.staffId);
-      if (!staff || staff.provider_id !== provider.id || staff.is_active === false) {
-        throw new AppError('Invalid or unavailable inspector', 400);
-      }
+      // R17: a customer-chosen inspector is an ASSIGNMENT. It passes the same eligibility contract as every other path
+      // (same business, confirmed + active + available, inspecting role, APPROVED + UNEXPIRED inspector profile).
+      await assertStaffAssignable(provider.id, bookingData.staffId);
     }
 
     // Calculate price
@@ -579,8 +584,12 @@ class BookingService {
    */
   async getAvailableSlots(providerId, date, staffId = null) {
     const provider = await db.findById('inspection_providers', providerId);
-    if (!provider) {
+    if (!isEligibleProviderRow(provider)) {   // R16B: slots are public; an unpublished/unverified/unclassified business has none
       throw new AppError('Provider not found', 404);
+    }
+    // R17: a listed business with no eligible professional must never advertise a bookable slot.
+    if ((await capacityFor(provider.id)) <= 0) {
+      return { slots: [], available: false, code: NO_CAPACITY_CODE, message: noCapacityMessage(provider.business_type) };
     }
 
     // Get business hours for the day

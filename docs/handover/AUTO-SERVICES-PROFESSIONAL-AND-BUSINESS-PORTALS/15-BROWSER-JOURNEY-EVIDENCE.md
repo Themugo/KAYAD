@@ -15,7 +15,10 @@
 Three consecutive full runs, each `overall=PASS`; journeys 43 (browser UI), 44 (two auto-services models), 46 (R15 legacy inspector + tenant isolation), 47 (R15 migration rehearsal) and 49 each `fails=0` in all three runs.
 
 ## Not run this segment
-* Journeys 45 and 48 (R15 standalone browser journeys): **NOT RUN** after R16 changes. They exercise public discovery; R16 did not change that surface, but this is not evidence.
+* Journeys 45 and 48: re-run after R16B, PASS (see R16B re-run below).
 * Real-device testing (physical phones/tablets): **NOT RUN**.
 * Safari/Firefox: **NOT RUN** (Chromium only).
 * Screen-reader testing: **NOT RUN** (keyboard Tab traversal only).
+
+## R16B re-run
+Journey 50: 194/194. Journeys 45 (registration) 38/38 and 48 (public discovery) 28/28 re-run after R16B — PASS. Journey 43 passed inside each `run.sh` run. Real devices, Safari/Firefox and screen readers: NOT RUN.

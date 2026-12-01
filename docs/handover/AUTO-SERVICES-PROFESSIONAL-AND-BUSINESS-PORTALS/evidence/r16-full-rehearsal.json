@@ -1,0 +1,1 @@
+{"tier":"disposable-local","mode":"synthetic","hostedCopyRehearsal":"BLOCKED (no snapshot)","preR16Migrations":"223","before":"users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=2c88eeb06b1a63d11b6c6d07cf663a46","after":"users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=2c88eeb06b1a63d11b6c6d07cf663a46","failures":0}

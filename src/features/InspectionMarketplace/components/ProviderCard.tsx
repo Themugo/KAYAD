@@ -105,6 +105,11 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
               {provider.businessModel.label}
             </span>
           )}
+          {provider.availability && !provider.availability.acceptingAssignments && (
+            <span data-testid="provider-not-accepting" className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-1 ml-1" style={{ backgroundColor: '#FFFAEB', color: '#7A2E0E' }}>
+              Not accepting new work right now
+            </span>
+          )}
           <div
             className="flex items-center gap-1 text-sm"
             style={{ color: KAYAD_COLORS.softBlue }}

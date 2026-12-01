@@ -1284,7 +1284,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                     </div>
                   )}
                   {bulkReport && (
-                    <div role="status" data-testid="bulk-report" className={`mb-3 rounded-lg border p-3 text-sm ${bulkReport.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : bulkReport.tone === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]'}`}>
+                    <div role="status" data-testid="bulk-report" className={`mb-3 rounded-lg border p-3 text-sm ${bulkReport.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : bulkReport.tone === 'warn' ? 'border-[#FEDF89] bg-[#FFFAEB] text-[#7A2E0E]' : 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]'}`}>
                       <p className="font-semibold">{bulkReport.text}</p>
                       {bulkReport.failed.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs">{bulkReport.failed.map((f) => <li key={f.id}>{f.message}</li>)}</ul>}
                       <button type="button" onClick={() => setBulkReport(null)} className="mt-2 text-xs font-bold underline">Dismiss</button>

@@ -19,6 +19,8 @@ const mkGarage = async (tag) => {
     const u = await makeUser({ tag: tag + k });
     q(`insert into inspection_staff (provider_id, user_id, role, access_role, affiliation_status, is_active, is_available) values ('${id}','${u.id}','workshop_technician','${role}','confirmed',true,true)`);
     g.staff[k] = { u, sid: q(`select id from inspection_staff where provider_id='${id}' and user_id='${u.id}'`) };
+    // R16B fixture: governance-approved mechanic profiles (assignment now requires an approved, current profile; see journey 51 for every state)
+    if (role === 'mechanic') { g.staff[k].pid = q(`insert into professional_profiles (user_id, profession, status, decided_at) values ('${u.id}','mechanic','approved',now()) returning id`); }
   }
   return g;
 };
@@ -105,6 +107,29 @@ check('J2 a mechanic from ANOTHER garage cannot be assigned', foreign.status ===
 const card = await gA.staff.adv.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_create`), { method: 'POST', body: { assignedStaffId: gA.staff.mech.sid } });
 check('J3 the adviser opens the job card and assigns mechanic 1', card.status === 200 && !!D(card)?.cardId, card.j);
 check('J4 mechanic 2 cannot see or start the job; a mechanic cannot see estimates or money; mechanic 1 sees only internal work detail', (await gA.staff.mech2.u.raw(P(gA, `jobs/${jobId}`))).status === 404 && (await gA.staff.mech2.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_start`), { method: 'POST', body: {} })).status === 404 && (D(await gA.staff.mech.u.raw(P(gA, `jobs/${jobId}`)))?.estimates || []).length === 0);
+// ---------- R16B: professional verification gates assignment and execution (owner decision 1) ----------
+const pendU = await makeUser({ tag: 'r16pend' });
+q(`insert into inspection_staff (provider_id, user_id, role, access_role, affiliation_status, is_active, is_available) values ('${gA.id}','${pendU.id}','workshop_technician','mechanic','confirmed',true,true)`);
+const pendSid = q(`select id from inspection_staff where provider_id='${gA.id}' and user_id='${pendU.id}'`);
+const pendAssign = await gA.staff.adv.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_assign`), { method: 'POST', body: { assignedStaffId: pendSid } });
+check('G1 a PENDING mechanic (member, no approved profile) cannot be assigned: 409 GARAGE_INVALID_ASSIGNEE and the card is unchanged', pendAssign.status === 409 && pendAssign.j?.details?.code === 'GARAGE_INVALID_ASSIGNEE' && q(`select assigned_staff_id from garage_job_cards where job_id='${jobId}'`) === gA.staff.mech.sid, pendAssign.j);
+const al = D(await gA.staff.adv.u.raw(P(gA, 'staff/assignable?kind=repair')));
+check('G2 the assignable list contains only verified mechanics; the pending member is listed separately with status only', al?.staff?.length === 2 && al.staff.every((x) => [gA.staff.mech.sid, gA.staff.mech2.sid].includes(x.staffId)) && al.unverified?.length === 1 && al.unverified[0].staffId === pendSid && al.unverified[0].verification === 'none' && !JSON.stringify(al).includes('reason'), al);
+const ov = D(await pendU.raw(`/api/inspection/org/${gA.id}`));
+check('G3 the pending member can join and sees their own standing (restricted: no jobs), but nothing they are not assigned', ov?.you?.professional?.eligible === false && ov.you.professional.status === 'none' && ov.you.professional.profession === 'mechanic' && (D(await pendU.raw(P(gA, 'jobs')))?.items || []).length === 0, ov);
+const team = D(await gA.o.raw(`/api/inspection/org/${gA.id}/members`));
+const tm = (sid) => (Array.isArray(team) ? team : team?.members || team?.items || []).find((m) => m.id === sid);
+check('G4 the owner sees each field member\'s verification standing (status + eligibility only)', tm(gA.staff.mech.sid)?.professional?.eligible === true && tm(pendSid)?.professional?.eligible === false && tm(gA.staff.rec.sid)?.professional === null, team);
+await admin.raw(`/api/admin/professional-verification/${gA.staff.mech.pid}/decision`, { method: 'POST', body: { decision: 'suspend', reason: 'complaint under review' } });
+const blockedSusp = await gA.staff.mech.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_start`), { method: 'POST', body: {} });
+check('G5 suspending the assigned mechanic blocks starting the job at once (server-side, uniform not-found)', denied(blockedSusp) && q(`select status from garage_job_cards where job_id='${jobId}'`) === 'open', blockedSusp.j);
+await new Promise((r) => setTimeout(r, 1500));
+check('G6 the garage owner is notified that the member\'s verification is no longer current, without the reason', Number(q(`select count(*) from notifications where user_id='${gA.o.id}' and title='Team member verification changed' and message not like '%complaint%'`)) >= 1);
+await admin.raw(`/api/admin/professional-verification/${gA.staff.mech.pid}/decision`, { method: 'POST', body: { decision: 'restore' } });
+q(`update professional_profiles set expires_at = now() - interval '1 hour' where id='${gA.staff.mech.pid}'`);
+const blockedExp = await gA.staff.mech.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_start`), { method: 'POST', body: {} });
+check('G7 an approved profile that has EXPIRED blocks execution without any status change', denied(blockedExp) && q(`select status from professional_profiles where id='${gA.staff.mech.pid}'`) === 'approved', blockedExp.j);
+q(`update professional_profiles set expires_at = null where id='${gA.staff.mech.pid}'`);
 const start = await gA.staff.mech.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_start`), { method: 'POST', body: {} });
 check('J5 the assigned mechanic starts work; the job is in_progress', start.status === 200 && D(start)?.job?.status === 'in_progress', start.j);
 await gA.staff.mech.u.raw(P(gA, `jobs/${jobId}/actions/jobcard_update`), { method: 'POST', body: { checklist: [{ item: 'Torque wheel nuts', done: false }], internalNotes: 'INTERNAL-ONLY-SECRET', message: 'Pads fitted, testing next', status: 'quality_check' } });

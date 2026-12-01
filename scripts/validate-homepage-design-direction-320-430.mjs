@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
 const css = fs.readFileSync('src/features/VehicleMarketplace/components/homepage-redesign.css', 'utf8');
 const navCss = fs.readFileSync('src/styles/kayad-navigation.css', 'utf8');
@@ -13,7 +16,7 @@ const checks = [
   ['inventory toolbar collapses on narrow phones', /@media\s*\(max-width:\s*379px\)[\s\S]*?kayad-market-toolbar-controls[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/s.test(css)],
   ['inventory has scroll margin above fixed dock', /kayad-inventory-results\s*\{[^}]*scroll-margin-bottom:\s*calc\(104px/s.test(css)],
   ['homepage reserves space for fixed dock and safe area', /kayad-homepage\s*\{[^}]*padding-bottom:\s*calc\(96px \+ env\(safe-area-inset-bottom\)\)/s.test(css)],
-  ['bottom dock uses safe-area positioning and five columns', /kayad-mobile-bottom-nav\s*\{[^}]*bottom:\s*max\(10px,\s*env\(safe-area-inset-bottom\)\)[^}]*grid-template-columns:\s*repeat\(5/s.test(navCss)],
+  ['bottom dock uses safe-area positioning and five columns', /kayad-mobile-bottom-nav\s*\{[^}]*grid-template-columns:\s*repeat\(5[^}]*env\(safe-area-inset-bottom\)/s.test(menuCss)],
   ['all hero actions remain wired to real navigation/scroll actions', /onNavigate\(activeHeroSlide\.ctaPrimaryLink\)/.test(component) && /onNavigate\('discovery'\)|onNavigate\('seller-platform'\)/.test(component)],
 ];
 let failures = 0;

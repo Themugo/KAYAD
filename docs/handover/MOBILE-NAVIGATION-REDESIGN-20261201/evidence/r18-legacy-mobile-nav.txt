@@ -1,0 +1,93 @@
+PASS  320px home: no horizontal overflow  scrollWidth=320 inner=320
+PASS  320px home: no off-screen elements
+PASS  320px home: no uncaught page errors
+PASS  320px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":576,"lastBottom":536,"last":"A Terms of Service"}
+PASS  360px home: no horizontal overflow  scrollWidth=360 inner=360
+PASS  360px home: no off-screen elements
+PASS  360px home: no uncaught page errors
+PASS  360px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":716,"lastBottom":676,"last":"A Terms of Service"}
+PASS  390px home: no horizontal overflow  scrollWidth=390 inner=390
+PASS  390px home: no off-screen elements
+PASS  390px home: no uncaught page errors
+PASS  390px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":780,"lastBottom":740,"last":"A Terms of Service"}
+PASS  414px home: no horizontal overflow  scrollWidth=414 inner=414
+PASS  414px home: no off-screen elements
+PASS  414px home: no uncaught page errors
+PASS  414px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":832,"lastBottom":792,"last":"A Terms of Service"}
+PASS  430px home: no horizontal overflow  scrollWidth=430 inner=430
+PASS  430px home: no off-screen elements
+PASS  430px home: no uncaught page errors
+PASS  430px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":868,"lastBottom":828,"last":"A Terms of Service"}
+PASS  768px home: no horizontal overflow  scrollWidth=768 inner=768
+PASS  768px home: no off-screen elements
+PASS  768px home: no uncaught page errors
+PASS  768px dock: last interactive element clears the fixed dock  {"dock":true,"dockTop":960,"lastBottom":920,"last":"A Terms of Service"}
+PASS  1024px home: no horizontal overflow  scrollWidth=1024 inner=1024
+PASS  1024px home: no off-screen elements
+PASS  1024px home: no uncaught page errors
+PASS  1024px no fixed mobile dock at desktop width  {"dock":false}
+PASS  1440px home: no horizontal overflow  scrollWidth=1440 inner=1440
+PASS  1440px home: no off-screen elements
+PASS  1440px home: no uncaught page errors
+PASS  1440px no fixed mobile dock at desktop width  {"dock":false}
+PASS  320px search: keyword field accepts typed text
+PASS  320px filters: Make, Price, Year and Body style controls are available
+PASS  320px filters open: no horizontal overflow  scrollWidth=320
+PASS  320px empty inventory: no horizontal overflow  scrollWidth=320
+PASS  320px timeout: Retry button visible above the dock  retryBottom=342 dockTop=576
+PASS  320px retry: triggers a real inventory request and recovers  requests 6->8
+PASS  390px search: keyword field accepts typed text
+PASS  390px filters: Make, Price, Year and Body style controls are available
+PASS  390px filters open: no horizontal overflow  scrollWidth=390
+PASS  390px empty inventory: no horizontal overflow  scrollWidth=390
+PASS  390px timeout: Retry button visible above the dock  retryBottom=444 dockTop=780
+PASS  390px retry: triggers a real inventory request and recovers  requests 6->8
+PASS  390px public: exactly one navigation dialog and no account dropdown
+PASS  390px public: drawer offers Sign In / Sign Up
+PASS  390px public drawer: no horizontal overflow  scrollWidth=390
+PASS  390px public: Escape closes the drawer
+PASS  390px buyer: exactly one navigation dialog and no account dropdown
+PASS  390px buyer: drawer shows identity + Sign out
+PASS  390px buyer: role links present (Messages, Notifications)
+PASS  390px buyer drawer: no horizontal overflow  scrollWidth=390
+PASS  390px buyer: Escape closes the drawer
+PASS  390px seller: exactly one navigation dialog and no account dropdown
+PASS  390px seller: drawer shows identity + Sign out
+PASS  390px seller: role links present (Messages, Notifications)
+PASS  390px seller drawer: no horizontal overflow  scrollWidth=390
+PASS  390px seller: Escape closes the drawer
+PASS  390px dealer: exactly one navigation dialog and no account dropdown
+PASS  390px dealer: drawer shows identity + Sign out
+PASS  390px dealer: role links present (Inventory, Leads, Analytics)
+PASS  390px dealer: no buyer/private-seller shortcuts
+PASS  390px dealer drawer: no horizontal overflow  scrollWidth=390
+PASS  390px dealer: Escape closes the drawer
+PASS  390px admin: exactly one navigation dialog and no account dropdown
+PASS  390px admin: drawer shows identity + Sign out
+PASS  390px admin: role links present (Admin Console)
+PASS  390px admin: no buyer/seller shortcuts
+PASS  390px admin drawer: no horizontal overflow  scrollWidth=390
+PASS  390px admin: Escape closes the drawer
+PASS  320px public: exactly one navigation dialog and no account dropdown
+PASS  320px public: drawer offers Sign In / Sign Up
+PASS  320px public drawer: no horizontal overflow  scrollWidth=320
+PASS  320px public: Escape closes the drawer
+PASS  320px admin: exactly one navigation dialog and no account dropdown
+PASS  320px admin: drawer shows identity + Sign out
+PASS  320px admin: role links present (Admin Console)
+PASS  390px admin: no buyer/seller shortcuts
+PASS  320px admin drawer: no horizontal overflow  scrollWidth=320
+PASS  320px admin: Escape closes the drawer
+PASS  1440px: account avatar present
+PASS  1440px: avatar navigates to a profile/account destination (no dropdown)  http://127.0.0.1:4173/ -> http://127.0.0.1:4173/?nav=dashboard&section=account
+PASS  Back returns to the previous page  http://127.0.0.1:4173/
+PASS  Forward returns to the profile page  http://127.0.0.1:4173/?nav=dashboard&section=account
+PASS  Refresh keeps the profile page  http://127.0.0.1:4173/?nav=dashboard&section=account
+PASS  Direct URL entry loads the page (no redirect loop)  http://127.0.0.1:4173/?nav=dashboard&section=account
+PASS  dock tap adds one distinct history entry  http://127.0.0.1:4173/ > http://127.0.0.1:4173/?nav=discovery > http://127.0.0.1:4173/login?next=%2F%3Fnav%3Ddiscovery
+PASS  Back x2 returns to the starting page  http://127.0.0.1:4173/
+PASS  Forward x2 returns to the last page  http://127.0.0.1:4173/login?next=%2F%3Fnav%3Ddiscovery
+PASS  signed-out /admin: not rendered (redirected or gated)  http://127.0.0.1:4173/login?next=%2Fadmin
+PASS  buyer /admin: admin console not shown  http://127.0.0.1:4173/admin
+
+91/91 checks passed

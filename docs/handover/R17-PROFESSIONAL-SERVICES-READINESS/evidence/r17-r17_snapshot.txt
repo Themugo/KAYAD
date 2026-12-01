@@ -1,0 +1,30 @@
+NOTICE:  database "kayad_ci_standin" does not exist, skipping
+NOTICE:  database "kayad_ci_rehearsal17" does not exist, skipping
+pg_restore reported warnings (see r17-restore.log)
+snapshot provenance: standin.dump sha256=dc304b33d0649e38110e167168b685972a196dfdddfd93e02de7221a6f71958b
+before: users=2:6ac3c96cb274344af9da640f1e800344 inspection_providers=0:d41d8cd98f00b204e9800998ecf8427e inspection_staff=0:d41d8cd98f00b204e9800998ecf8427e inspection_bookings=0:d41d8cd98f00b204e9800998ecf8427e service_jobs=0:d41d8cd98f00b204e9800998ecf8427e provider_credentials=0:d41d8cd98f00b204e9800998ecf8427e cars=0:d41d8cd98f00b204e9800998ecf8427e notifications=0:d41d8cd98f00b204e9800998ecf8427e 
+ledger last version assumed: 20260922060457
+PASS S1 replayed every repository migration newer than the copy's ledger (104 applied, 0 failed)
+PASS S2 idempotent second apply 20261201100000_garage_roles_and_professional_profiles
+PASS S2 idempotent second apply 20261201110000_garage_service_operations
+PASS S2 idempotent second apply 20261202100000_professional_assignment_gate
+PASS S2 idempotent second apply 20261203100000_provider_capacity_and_nearby_reconciliation
+after:  users=2:6ac3c96cb274344af9da640f1e800344 inspection_providers=0:d41d8cd98f00b204e9800998ecf8427e inspection_staff=0:d41d8cd98f00b204e9800998ecf8427e inspection_bookings=0:d41d8cd98f00b204e9800998ecf8427e service_jobs=0:d41d8cd98f00b204e9800998ecf8427e provider_credentials=0:d41d8cd98f00b204e9800998ecf8427e cars=0:d41d8cd98f00b204e9800998ecf8427e notifications=0:d41d8cd98f00b204e9800998ecf8427e 
+PASS S3 every fingerprinted legacy table (users, providers, staff, bookings, jobs, credentials, applications, cars) has identical counts and identical key/ownership hashes
+PASS S4 expected functions exist after the replay (9 of 9)
+PASS S5 grants: anon/authenticated can execute none of the gate/capacity/nearby functions
+PASS S6 triggers present: garage role model guard, business model lock, professional events append-only
+PASS S7 eligibility gate callable and fail-closed for a random user
+PASS S8 nearby function reproducible and returns only the business shape
+PASS S9 rollback 20261203100000_provider_capacity_and_nearby_reconciliation
+PASS S9 rollback 20261202100000_professional_assignment_gate
+PASS S9 rollback 20261201110000_garage_service_operations
+PASS S9 rollback 20261201100000_garage_roles_and_professional_profiles
+PASS S10 after rollback every fingerprinted legacy table is still identical
+PASS S11 re-apply after rollback 20261201100000_garage_roles_and_professional_profiles
+PASS S11 re-apply after rollback 20261201110000_garage_service_operations
+PASS S11 re-apply after rollback 20261202100000_professional_assignment_gate
+PASS S11 re-apply after rollback 20261203100000_provider_capacity_and_nearby_reconciliation
+PASS S12 final fingerprint equals the original snapshot (no ownership, membership, credential or booking loss)
+r17_snapshot_rehearsal: failures=0
+rc=0

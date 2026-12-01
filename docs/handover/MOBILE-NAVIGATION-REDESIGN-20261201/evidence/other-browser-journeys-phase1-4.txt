@@ -1,0 +1,69 @@
+PASS  [J1 unified account] personal dashboard opens for an authenticated personal user
+PASS  [J1 unified account] Buying, Selling(My vehicles), Activity, Overview, Messages, My Account all reachable in the one dashboard  — Buying:ok My vehicles:ok Activity:ok Overview:ok Messages:ok My Account:ok
+PASS  [J1 unified account] every section is served from the same authenticated identity (/auth/me, no separate buyer/seller identity endpoint)
+PASS  [J1 unified account] no separate buyer/seller shell is rendered
+PASS  [J1 unified account] My Account shows identity, personal information, notifications and security in one workspace
+PASS  [J1 unified account] My Account has no nested navigation panel
+PASS  [J1 unified account] no uncaught page errors during navigation
+PASS  [J1 unified account] no horizontal overflow
+PASS  [J2 listing lifecycle] My vehicles lists the owner's own listings from /cars/my-listings
+FAIL  [J2] journey completed without harness exception  — TimeoutError: locator.click: Timeout 30000ms exceeded.
+PASS  [J3 buying & negotiations] Buying section renders (saved vehicles / negotiations areas present)
+PASS  [J3 buying & negotiations] existing MarketplaceOfferPanel handles the interaction (canonical component rendered)
+PASS  [J3 buying & negotiations] buyer sees the seller's pending offer with real amount
+PASS  [J3 buying & negotiations] counter sends action=counter with amount and an idempotency key  — {"action":"counter","amount":1650000,"idempotencyKey":"fdfa4446-341f-4d83-b8d9-d8d904a73008"}
+PASS  [J3 buying & negotiations] withdraw is offered only for own pending offer and succeeds
+PASS  [J3 buying & negotiations] submit offer POSTs amount with idempotency key  — {"amount":1600000,"idempotencyKey":"2aacb266-845a-4096-ad95-9765cb99463b"}
+PASS  [J3 buying & negotiations] no uncaught page errors
+PASS  [J4 seller enquiries] seller enquiry for the owner's listing is listed
+PASS  [J4 seller enquiries] enquiry list carries no buyer contact data (email/phone)
+PASS  [J4 seller enquiries] offer interaction uses the same MarketplaceOfferPanel
+PASS  [J4 seller enquiries] seller sees buyer's pending offer (3,100,000) consistent with buyer-side data
+PASS  [J4 seller enquiries] seller (recipient) can accept; offer becomes accepted in the store
+PASS  [J4 seller enquiries] a dealer-role session does not load the personal seller-enquiry inbox  — calls=0
+PASS  [J5 personal activity] timeline shows listing, seller enquiry, buyer enquiry, offer, auction bid and escrow events  — {"listing":true,"enquiry":true,"buyerEnquiry":true,"offer":true,"bid":true,"escrow":true}
+PASS  [J5 personal activity] no duplicate events (identical rows)  — rows=10
+PASS  [J5 personal activity] every event row carries a recorded date (source timestamps; fixture dates differ per row)  — rows with a date=10
+PASS  [J5 personal activity] filters All / Selling / Buying / Transactions / Auctions narrow the list correctly  — {"selling":5,"buying":2,"transactions":2,"auctions":1,"all":10}
+PASS  [J5 personal activity] refresh re-queries the participant-scoped sources
+PASS  [J5 personal activity] unavailable bid source is reported honestly (Unavailable, not zero) and other events remain
+PASS  [J5 personal activity] retry recovers the bid events
+PASS  [J5 personal activity] genuinely empty account shows the empty state (not an error)
+PASS  [J5 personal activity] all sources down shows "could not be fully loaded" + Retry (never a false empty history)
+PASS  [J5 personal activity] another account's negotiation is denied by the (double) participant-scoped API (403)  — double-level; real rule verified in source + SQL (see report)
+PASS  [J5 personal activity] no uncaught page errors
+PASS  [J6 my account] personal information shows the signed-in identity and real email verification
+PASS  [J6 my account] full-name edit sends PUT /auth/profile (no identity in body)  — {"name":"Wanjiru M. Kamau"}
+PASS  [J6 my account] updated name persists after refresh
+PASS  [J6 my account] toggling a preference PATCHes /communications/preferences  — {"smsMarketing":true}
+PASS  [J6 my account] notification preference persists after refresh
+PASS  [J6 my account] a wrong phone code is rejected and phone stays unverified
+PASS  [J6 my account] correct phone code verifies the phone
+PASS  [J6 my account] phone verification persists after refresh
+PASS  [J6 my account] password change rejects a wrong current password
+PASS  [J6 my account] password change succeeds with the correct current password
+PASS  [J6 my account] account calls are identity-less (server derives identity from session)
+PASS  [J6 my account] sign out asks for confirmation and calls /auth/logout
+PASS  [J6 my account] no horizontal overflow
+PASS  [J6 my account] no uncaught page errors
+PASS  [J2 photos] status filters with counts render (All/Drafts/Under review/Active/Paused/Sold)  — All 2
+PASS  [J2 photos] a filter with no matches shows an honest empty state, not a blank page
+FAIL  [J2 photos] Active filter keeps live listings and shows lifecycle labels (not raw DB status)
+PASS  [J2 photos] each owned listing offers a Manage photos action (photo manager is closed by default)
+FAIL  [J2p] journey completed without harness exception  — TimeoutError: locator.click: Timeout 30000ms exceeded.
+
+VIEWPORT 1280x900: 50/53 checks passed
+node:fs:2430
+    return binding.writeFileUtf8(
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/p5/journeys-desktop.json'
+    at Object.writeFileSync (node:fs:2430:20)
+    at file:///home/claude/p13/scripts/browser-journeys-phase1-4.mjs:479:4 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/p5/journeys-desktop.json'
+}
+
+Node.js v22.23.5

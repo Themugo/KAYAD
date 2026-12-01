@@ -8,14 +8,17 @@
 //   3. serves scoped READS using the standing the database reports for the caller (`kayad_org_context`).
 // The actor is always `req.user.id` from the verified session; the role is recomputed from the database on each call.
 // ============================================================
+import { capacityFor } from '../../professionals/capacity.js';
 import { getSupabase } from '../../utils/supabase.js';
 import { AppError } from '../../utils/AppError.js';
+import { isEligibleProviderRow } from './providerDiscoveryService.js';
+import { professionFor, standingFor, standingsFor, standingView } from '../../professionals/standing.js';
 
 /** ORG_* domain code → HTTP status. Anything unlisted that starts with ORG_ is a 409 (state conflict). */
 export const ORG_STATUS = Object.freeze({
   ORG_FORBIDDEN: 403, ORG_SELF_CHANGE_FORBIDDEN: 403, ORG_HEAD_OFFICE_PROTECTED: 409,
   ORG_NOT_FOUND: 404, ORG_BRANCH_NOT_FOUND: 404,
-  ORG_INVALID: 400, ORG_INVALID_INSPECTOR: 409, ORG_USER_NOT_ELIGIBLE: 404,
+  ORG_INVALID: 400, ORG_INVALID_INSPECTOR: 409, ORG_PROFESSIONAL_NOT_VERIFIED: 409, ORG_USER_NOT_ELIGIBLE: 404,
   ORG_INVITATION_EXPIRED: 410,
 });
 
@@ -74,7 +77,7 @@ export async function getStanding(providerId, userId) {
   const rows = must(await sb().rpc('kayad_org_context', { p_provider: providerId, p_user: userId }), 'organization standing');
   const r = Array.isArray(rows) ? rows[0] : rows;
   if (!r) return null;
-  return { isOwner: !!r.is_owner, accessRole: r.access_role, branchId: r.branch_id || null, staffId: r.staff_id || null };
+  return { userId, isOwner: !!r.is_owner, accessRole: r.access_role, branchId: r.branch_id || null, staffId: r.staff_id || null };
 }
 
 /** Capability → roles allowed to reach the endpoint. The database re-checks the precise per-row authority. */
@@ -100,9 +103,20 @@ export const can = (standing, capability) => !!standing && (CAPABILITIES[capabil
 export async function getOrganization(providerId, standing) {
   const p = must(await sb().from('inspection_providers').select('id,company_name,trading_name,status,verification_status,lifecycle_stage,business_type').eq('id', providerId).maybeSingle(), 'organization');
   if (!p) throw new AppError('Organization not found', 404);
+  // R16B: members who perform inspections/repairs see their own verification standing, so a pending professional understands why no work
+  // can be assigned to them yet (status + eligibility only; reasons and documents stay with the person and governance).
+  const profession = standing.isOwner ? null : professionFor(p.business_type, standing.accessRole);
+  let professional = null;
+  if (profession) {
+    const me = standing.userId ? await standingFor(standing.userId, profession) : null;
+    professional = standingView(profession, me);
+  }
+  // R17: the business's OWN view of operational capacity (private to its members): listed is not the same as able to take work.
+  const eligible = await capacityFor(p.id);
   return {
     id: p.id, name: p.trading_name || p.company_name, status: p.status, verificationStatus: p.verification_status, lifecycleStage: p.lifecycle_stage, businessType: p.business_type || null,
-    you: { role: roleKey(standing), branchId: standing.branchId, staffId: standing.staffId, isOwner: standing.isOwner },
+    capacity: { eligibleProfessionals: eligible, acceptingAssignments: eligible > 0 },
+    you: { role: roleKey(standing), branchId: standing.branchId, staffId: standing.staffId, isOwner: standing.isOwner, professional },
   };
 }
 
@@ -115,8 +129,8 @@ export async function listBranches(providerId, standing) {
 }
 /** Public: the active branches a customer may choose when booking. Only non-sensitive location fields; only for a live, verified provider. */
 export async function listPublicBranches(providerId) {
-  const prov = must(await sb().from('inspection_providers').select('id,status,verification_status,lifecycle_stage').eq('id', providerId).maybeSingle(), 'provider');
-  if (!prov || prov.status !== 'active' || prov.verification_status !== 'verified') return [];
+  const prov = must(await sb().from('inspection_providers').select('id,status,verification_status,lifecycle_stage,business_type').eq('id', providerId).maybeSingle(), 'provider');
+  if (!isEligibleProviderRow(prov)) return [];   // R16B: same public-eligibility rule as search and profile (ACTIVE + verified + canonical model)
   return must(await sb().from('inspection_branches').select('id,name,county,town,is_head_office').eq('provider_id', providerId).eq('status', 'active').order('is_head_office', { ascending: false }).order('name'), 'branches') || [];
 }
 export const createBranch = (actor, providerId, b) => orgRpc('kayad_org_branch_create', {
@@ -146,8 +160,13 @@ export async function listMembers(providerId, standing) {
   let q = sb().from('inspection_staff').select(MEMBER_COLS).eq('provider_id', providerId).order('created_at');
   if (standing.branchId) q = q.eq('branch_id', standing.branchId);     // a branch manager sees their branch only
   const rows = must(await q, 'team') || [];
+  // R16B: show each field member's verification standing (status + eligibility only) so managers know who can be assigned.
+  const bt = must(await sb().from('inspection_providers').select('business_type').eq('id', providerId).maybeSingle(), 'organization')?.business_type;
+  const std = { inspector: new Map(), mechanic: new Map() };
+  for (const prof of ['inspector', 'mechanic']) std[prof] = await standingsFor(rows.filter((r) => professionFor(bt, r.access_role) === prof).map((r) => r.user_id), prof);
   // Branch managers must not see org-level people even if one is somehow branch-tagged; org roles are never branch-scoped (DB check).
   return rows.map((r) => ({
+    professional: (() => { const prof = professionFor(bt, r.access_role); return prof ? standingView(prof, std[prof].get(r.user_id)) : null; })(),
     id: r.id, name: [r.first_name, r.last_name].filter(Boolean).join(' ') || null, title: r.role, accessRole: r.access_role, branchId: r.branch_id,
     status: r.affiliation_status, isActive: r.is_active, isAvailable: r.is_available, invitationExpiresAt: r.invitation_expires_at,
     awaiting: r.affiliation_status === 'pending' ? (r.user_confirmed_at && !r.provider_confirmed_at ? 'business' : 'member') : null,

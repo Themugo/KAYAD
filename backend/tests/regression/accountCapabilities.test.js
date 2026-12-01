@@ -133,7 +133,7 @@ jest.unstable_mockModule("../../services/privateSellerCapability.service.js", ()
   DECISION_NAMES: [], SELLER_STATUSES: [],
 }));
 const providers = [];
-const providerSb = { from: () => { const q = { select: () => q, eq: () => q, is: () => q, maybeSingle: async () => ({ data: null, error: null }), single: async () => ({ data: { id: "prov-1" }, error: null }), insert: (row) => { providers.push(row); return q; }, update: () => q }; return q; } };
+const providerSb = { rpc: async () => ({ data: { granted: true }, error: null }), from: () => { const q = { select: () => q, eq: () => q, is: () => q, maybeSingle: async () => ({ data: null, error: null }), single: async () => ({ data: { id: "prov-1" }, error: null }), insert: (row) => { providers.push(row); return q; }, update: () => q }; return q; } };
 fakeDb = providerSb;
 
 const router = express.Router();

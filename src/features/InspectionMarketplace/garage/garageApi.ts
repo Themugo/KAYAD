@@ -29,7 +29,7 @@ export const garageApi = {
   dashboard: async (orgId: string) => unwrap<GarageDashboard>(await http.get(`/garage/provider/${orgId}/dashboard`)),
   jobs: async (orgId: string, status?: string) => unwrap<{ items: Job[] }>(await http.get(`/garage/provider/${orgId}/jobs`, { params: status ? { status } : undefined })),
   job: async (orgId: string, id: string) => unwrap<ProviderJobDetail>(await http.get(`/garage/provider/${orgId}/jobs/${id}`)),
-  assignable: async (orgId: string, kind: 'repair' | 'recovery') => unwrap<{ staff: Array<{ staffId: string; role: string; name: string | null }> }>(await http.get(`/garage/provider/${orgId}/staff/assignable`, { params: { kind } })),
+  assignable: async (orgId: string, kind: 'repair' | 'recovery') => unwrap<{ staff: Array<{ staffId: string; role: string; name: string | null }>; unverified: Array<{ staffId: string; role: string; name: string | null; verification: string }> }>(await http.get(`/garage/provider/${orgId}/staff/assignable`, { params: { kind } })),
   saveEstimate: async (orgId: string, id: string, body: { items: Array<Pick<EstimateItem, 'kind' | 'description' | 'quantity' | 'unitPrice'>>; taxBps: number; notes?: string }) => unwrap<Estimate>(await http.put(`/garage/provider/${orgId}/jobs/${id}/estimate`, body)),
   act: async (orgId: string, id: string, action: ProviderAction, body: Record<string, unknown> = {}) => unwrap<{ job: Job }>(await http.post(`/garage/provider/${orgId}/jobs/${id}/actions/${action}`, body)),
 };

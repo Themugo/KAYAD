@@ -120,16 +120,19 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
                   <div className="mt-5 space-y-3">
                     {packages.length ? packages.map((pkg) => <PackageRow key={pkg.id} pkg={pkg} />) : <p className="text-sm" style={{ color: COLORS.muted }}>No active packages are currently published.</p>}
                   </div>
-                  {packages.length > 0 && <button type="button" onClick={onBook} className="mt-5 w-full rounded-xl py-3.5 font-bold text-white shadow-sm min-h-[44px]" style={{ backgroundColor: '#0F766E' }}>Continue to booking</button>}
+                  {provider.availability && !provider.availability.acceptingAssignments && (
+                    <p data-testid="provider-not-accepting" role="status" className="mt-4 rounded-xl p-3 text-sm font-semibold" style={{ backgroundColor: '#FFFAEB', color: '#7A2E0E' }}>{provider.availability.message || 'This business is not accepting new work right now.'}</p>
+                  )}
+                  {packages.length > 0 && !(provider.availability && !provider.availability.acceptingAssignments) && <button type="button" onClick={onBook} className="mt-5 w-full rounded-xl py-3.5 font-bold text-white shadow-sm min-h-[44px]" style={{ backgroundColor: '#0F766E' }}>Continue to booking</button>}
                   {packages.length === 0 && <p className="mt-4 text-sm" style={{ color: COLORS.muted }}>KAYARD KE does not take bookings or payments for this business’s other services yet. Contact the business directly to arrange work and agree the price.</p>}
                   <div className="mt-5 pt-4 border-t text-center" style={{ borderColor: COLORS.line }}>
                     <button type="button" onClick={() => void requestAffiliation()} disabled={aff.state === 'busy'} className="min-h-[44px] px-3 text-sm font-semibold underline" style={{ color: COLORS.navy }}>I work at this business</button>
                     <p className="text-xs" style={{ color: COLORS.muted }}>Asks the business to confirm you as part of its team.</p>
                     {aff.text && <p role={aff.state === 'error' ? 'alert' : 'status'} className="text-xs mt-1" style={{ color: aff.state === 'error' ? '#b91c1c' : COLORS.navy }}>{aff.text}</p>}
                   </div>
-                  {provider.businessModel?.code === 'garage_business' && provider.verification.status === 'verified' && (
+                  {provider.businessModel?.code === 'garage_business' && provider.verification.status === 'verified' && (provider.availability?.acceptingAssignments !== false || caps.some((c) => c.status === 'verified' && c.category === 'roadside_recovery')) && (
                     <RequestServiceForm providerId={provider.id} garageName={provider.tradingName || provider.companyName}
-                      categories={caps.filter((c) => c.status === 'verified' && c.category !== 'pre_purchase_inspection').filter((c, i, a) => a.findIndex((x) => x.category === c.category) === i).map((c) => ({ code: c.category, label: categoryLabel(taxonomy, c.category) }))} />
+                      categories={caps.filter((c) => c.status === 'verified' && c.category !== 'pre_purchase_inspection').filter((c) => provider.availability?.acceptingAssignments !== false || c.category === 'roadside_recovery').filter((c, i, a) => a.findIndex((x) => x.category === c.category) === i).map((c) => ({ code: c.category, label: categoryLabel(taxonomy, c.category) }))} />
                   )}
                   <p className="text-xs mt-3 text-center" style={{ color: COLORS.muted }}>Availability is checked again when you choose a time. Roadside help is not dispatched or tracked by KAYARD KE.</p>
                 </aside>

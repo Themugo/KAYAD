@@ -1,0 +1,7 @@
+PASS validate-brand-palette-convergence
+PASS validate-release
+PASS validate-system-handover-core
+PASS validate-wave3-convergence
+PASS validate-inspection-marketplace
+PASS validate-public-auto-services-boundary-20261012
+PASS validate-supabase-migrations

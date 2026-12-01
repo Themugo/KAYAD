@@ -8,12 +8,13 @@
 // ============================================================
 import { getSupabase } from '../utils/supabase.js';
 import { AppError } from '../utils/AppError.js';
+import { standingsFor, isCurrent } from '../professionals/standing.js';
 import { makeDomainRpc } from '../utils/domainRpc.js';
 import { getStanding } from '../inspection/services/organizationService.js';
 import { logInfo } from '../utils/logger.js';
 
 export const GARAGE_STATUS = Object.freeze({
-  GARAGE_NOT_FOUND: 404, GARAGE_FORBIDDEN: 403, GARAGE_INVALID: 400, GARAGE_INVALID_ASSIGNEE: 409, GARAGE_CATEGORY_UNAVAILABLE: 409,
+  GARAGE_NOT_FOUND: 404, GARAGE_FORBIDDEN: 403, GARAGE_INVALID: 400, GARAGE_INVALID_ASSIGNEE: 409, GARAGE_CATEGORY_UNAVAILABLE: 409, GARAGE_NO_CAPACITY: 409,
   GARAGE_INVALID_STATE: 409, GARAGE_CONFLICT: 409, GARAGE_REASON_REQUIRED: 400, GARAGE_CHECKLIST_INCOMPLETE: 409, GARAGE_ESTIMATE_EXPIRED: 410,
 });
 const rpc = makeDomainRpc({ prefix: 'GARAGE', statusByCode: GARAGE_STATUS, unavailable: 'The garage service is temporarily unavailable' });
@@ -162,14 +163,26 @@ export async function providerAct(actor, providerId, jobId, action, payload) {
   const r = await rpc('kayad_garage_job_act', { p_actor: actor, p_job: jobId, p_action: action, p_payload: payload || {} });
   const ev = ACTION_EVENT[action];
   if (ev && NOTIFY_CUSTOMER[ev] && !(action === 'jobcard_update' && !payload?.message)) notify(own.requester_id, ...NOTIFY_CUSTOMER[ev], '/?nav=inspections');
+  // R16B: tell the assigned person (resolved server-side from the staff row the database just validated; never from a user-supplied address).
+  if ((action === 'jobcard_create' || action === 'jobcard_assign') && payload?.assignedStaffId) {
+    const st = must(await sb().from('inspection_staff').select('user_id').eq('id', payload.assignedStaffId).eq('provider_id', providerId).maybeSingle(), 'assignee');
+    notify(st?.user_id, 'New job assigned to you', 'A service job has been assigned to you. Open your garage workspace to view it.', '/?nav=inspections');
+  }
   return { job: customerJobView(r.job), previousStatus: r.previousStatus, cardId: r.cardId || null };
 }
 
-/** Staff the garage may assign to a job card of this kind (confirmed, active members with a fitting role). Names are the members' own. */
+/** Staff the garage may assign to a job card of this kind: confirmed, active members with a fitting role AND (for repair work) an approved,
+ *  current mechanic profile (R16B). Members who fit the role but are not verified are listed separately as `unverified` (status only,
+ *  never reasons), so an adviser sees why someone is missing. The database re-checks eligibility when the assignment is made. */
 export async function assignableStaff(providerId, kind) {
   const roles = kind === 'recovery' ? ['recovery_operator'] : ['mechanic', 'technician'];
-  const rows = must(await sb().from('inspection_staff').select('id,access_role,first_name,last_name').eq('provider_id', providerId).eq('affiliation_status', 'confirmed').eq('is_active', true).in('access_role', roles), 'staff') || [];
-  return rows.map((r) => ({ staffId: r.id, role: r.access_role, name: [r.first_name, r.last_name].filter(Boolean).join(' ') || null }));
+  const rows = must(await sb().from('inspection_staff').select('id,user_id,access_role,first_name,last_name').eq('provider_id', providerId).eq('affiliation_status', 'confirmed').eq('is_active', true).in('access_role', roles), 'staff') || [];
+  const view = (r) => ({ staffId: r.id, role: r.access_role, name: [r.first_name, r.last_name].filter(Boolean).join(' ') || null });
+  if (kind === 'recovery') return { staff: rows.map(view), unverified: [] };   // recovery operators are not a verified profession
+  const std = await standingsFor(rows.map((r) => r.user_id), 'mechanic');
+  const staff = []; const unverified = [];
+  for (const r of rows) (isCurrent(std.get(r.user_id)) ? staff : unverified).push(isCurrent(std.get(r.user_id)) ? view(r) : { ...view(r), verification: std.get(r.user_id)?.status || 'none' });
+  return { staff, unverified };
 }
 
 export async function garageDashboard(providerId, standing) {

@@ -27,3 +27,16 @@ Journey 49 initially failed 5 assertions (error code location in the assertion; 
 
 ## Not run
 Hosted-copy rehearsal (BLOCKED), Daraja/Brevo provider tests (BLOCKED), journeys 45/48 post-R16, real-device and cross-browser tests, load/performance tests.
+
+## R16B re-run (2026-11-30, disposable local)
+| Suite | Result |
+|---|---|
+| `tsc --noEmit` | PASS (exit 0) |
+| Vitest (frontend) | PASS — 248 files, 2,152 passed, 1 skipped |
+| Backend Jest, per directory (`--maxWorkers=1`) | PASS — 4,491 passed, 0 failed (inspection 199 incl. `r16bPublicDiscovery`; rehearsal dir 21 skipped by design). A single full Jest run is OOM-killed, hence per directory. |
+| Backend Vitest / `node --test` | PASS — 61 / 34 |
+| `vite build` | PASS |
+| Validators | 352 pass / 6 fail (was 349/9). Fixed: the 3 homepage/palette/SEO validators (doc 20, `evidence/validator-triage.md`); `validate-inspection-marketplace`, `validate-public-auto-services-boundary` repointed at the shared eligibility predicate (they pinned the old inline string). Remaining 6: `communications-provider-certification` and `live-runtime` BLOCKED (credentials), `local-supabase` BLOCKED (Docker), `wave3-convergence` documentation debt (1147/1175 routes in OpenAPI), `release` and `system-handover-core` fail only through wave3. `validate-supabase-migrations` PASS with `supabase/rollback/` present. |
+| DB journeys `run.sh` ×3 (browser journey 43 on) | PASS ×3 — 57 journeys each, `overall=PASS` |
+| Journey 51 (professional gate) | 37/37 in each run |
+| `r16_full_rehearsal.sh` | failures=0 ×2 (doc 13) |
