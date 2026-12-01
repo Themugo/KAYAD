@@ -42,3 +42,17 @@ Screenshots: `screenshots/home-{390,768,1440}-{full,hero,catalogue}.png`; pre-ch
 - NOT TESTED: physical phones/tablets; only emulated Chromium viewports.
 - **Scale targets missed (reported, not hidden):** measured mobile hero height is 662px @320, 741 @360, 747 @390, 782 @430 against the 480–570 target, and the details panel is 120–127px against 100–115. The reference stacks heading, trust row, photo, carousel controls (pause + indicators), panel and tiles; reaching 570 would require dropping the trust row or the pause/indicator controls, which the brief says to keep. Tiles (80–92px), frame (168–224px), chips (≥42px), h1 (28.8–40px) are in range. Needs an owner decision on which element to compress.
 - The reference's illustrative Land Cruiser is not hardcoded; the screenshots show fixture vehicles.
+
+
+## Revision 2 (owner feedback, 2026-12-01 14:30–14:33)
+The first hero was too large and pushed the catalogue off the first screen. Changes:
+- Desktop frame 330 → 236–256px, tiles 116 → 84–92px, heading ~3.9rem → ≤3.3rem, tighter padding. At 1920×1000 the hero, tiles and the start of the catalogue fit in the first screen.
+- Trust indicators are now small outlined cards (16px icons); on tablets the icon stacks over the label so words never break.
+- The featured-vehicle details card now sits directly beneath the photograph in the same column (previously a full-width bar under both columns), exactly as wide as the photo. On phones the order is photo → details → carousel controls.
+- Photo and details form one sectioned card: shared outline, shared corner radius, no gap, a thin divider between the sections.
+- Tablet/phone details card puts the price on its own row so it never collides with "View Listing".
+- Tests: new assertions for the unified card, trust-card sizing and compact limits; compact-layout validator updated to the new frame/tile ceilings (frame ≤260px, tile ≤92px).
+- Re-verified on the final design: tsc clean; vitest 249 files / 2186 passed / 1 skipped; legacy hero harness 1629/1629; axe 0 violations; dock 64 pages pass; homepage harness 279/279 on three consecutive runs; validators 355+ pass with only the three environmental failures.
+- Found by the legacy landscape checks and fixed: the details section left a gap under the photo in short landscape windows (photo section now stretches to the copy beside it), and six-plus carousel dots ran into the details card on narrow split layouts (dots collapse below 900px; the n / N counter carries the position).
+- Screenshots in `screenshots/` were regenerated from the final build.
+- **Phone hero height is unchanged by revision 2** (measured 680px @320, 757 @360, 750 @390, 784 @430; target 480–570 still missed). The reduction in revision 2 applies to tablet and desktop. Reaching the phone target needs an owner decision on which element to drop (trust row or carousel controls).

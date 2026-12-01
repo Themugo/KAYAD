@@ -30,7 +30,7 @@
   display: grid;
   width: 100%; max-width: 1360px; height: auto; min-height: 0; margin: 0 auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'copy' 'trust' 'frame' 'ctl' 'panel' 'actions';
+  grid-template-areas: 'copy' 'trust' 'frame' 'panel' 'ctl' 'actions';
   gap: 10px;
   padding: 16px 18px var(--kk-pad-b);
   align-items: start;
@@ -55,9 +55,10 @@
 .kk-hero--showcase .kk-hero__lead { margin: 4px 0 0; max-width: 30em; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .9); }
 
 /* Trust indicators (existing supported messages) */
-.kk-hero--showcase .kk-hero__trust { display: flex; flex-wrap: nowrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; line-height: 1.15; color: rgba(255, 255, 255, .92); }
-.kk-hero--showcase .kk-hero__trust li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.kk-hero--showcase .kk-hero__trust svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--kk-accent); }
+.kk-hero--showcase .kk-hero__trust { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 11.5px; font-weight: 700; line-height: 1.15; color: rgba(255, 255, 255, .92); }
+/* Small trust cards: a quiet outlined chip each, never a large block. */
+.kk-hero--showcase .kk-hero__trust li { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.kk-hero--showcase .kk-hero__trust svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--kk-accent); }
 
 /* ───────── photograph frame: fixed proportion, photo fully visible, never cropped / stretched / scaled ───────── */
 .kk-hero--showcase .kk-hero__frame {
@@ -109,7 +110,7 @@
 .kk-hero--showcase .kk-hero__panel-eyebrow { grid-column: 1; grid-row: 1; }
 .kk-hero--showcase .kk-hero__panel-price { grid-column: 2; grid-row: 1; white-space: nowrap; }
 /* Phones: the text column is narrow, so the price takes its own last row instead of crowding the badge or truncating the description. */
-@media (max-width: 599.98px) {
+@media (max-width: 899.98px) {
   .kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-eyebrow { grid-column: 1 / -1; }
   .kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-price { grid-column: 1 / -1; grid-row: 4; }
 }
@@ -156,7 +157,7 @@
 .kk-hero--showcase .kk-hero__dot span { width: 8px; height: 8px; }
 .kk-hero--showcase .kk-hero__dot[aria-current='true'] span { width: 22px; }
 /* Many vehicles: the overlaid "n / N" counter already tells the position, so the row never grows past a phone's width. */
-@media (max-width: 599.98px) { .kk-hero--showcase .kk-hero__dots[data-many='true'] { display: none; } }
+@media (max-width: 899.98px) { .kk-hero--showcase .kk-hero__dots[data-many='true'] { display: none; } }   /* the n / N counter over the photo carries the position; six 44px dots would not fit the narrow left column */
 .kk-hero--showcase .kk-hero__dots[data-huge='true'] { display: none; }
 
 @keyframes kk-showcase-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -165,6 +166,7 @@
 /* ───────── small phones ───────── */
 @media (max-width: 359.98px) {
   .kk-hero--showcase { --kk-frame-h: 168px; --kk-tile-h: 80px; }
+  .kk-hero--showcase { --kk-gap: 8px; }
   .kk-hero--showcase .kk-hero__inner { padding: 12px 12px var(--kk-pad-b); gap: 8px; }
   .kk-hero--showcase .kk-hero__eyebrow { font-size: 10px; letter-spacing: .06em; }
   .kk-hero--showcase .kk-hero__title { font-size: 1.8rem; }
@@ -184,40 +186,64 @@
 
 /* ───────── >= 600px: split composition (tablet and up) ───────── */
 @media (min-width: 600px) {
-  .kk-hero--showcase { --kk-frame-h: clamp(236px, 34vw, 290px); --kk-tile-h: 104px; --kk-pad-b: 18px; }
+  .kk-hero--showcase { --kk-frame-h: clamp(210px, 30vw, 250px); --kk-tile-h: 88px; --kk-pad-b: 14px; }
   .kk-hero--showcase .kk-hero__inner {
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-    grid-template-areas: 'copy frame' 'trust frame' 'ctl frame' 'panel panel' 'actions actions';
-    grid-template-rows: auto auto 1fr auto auto;
-    column-gap: 24px; row-gap: 12px; padding: 20px 28px var(--kk-pad-b);
+    grid-template-areas: 'copy frame' 'trust frame' 'ctl panel' 'actions actions';
+    grid-template-rows: auto auto auto auto;
+    column-gap: 24px; row-gap: 10px; padding: 16px 28px var(--kk-pad-b);
   }
   .kk-hero--showcase .kk-hero__title { font-size: clamp(2.1rem, 5.4vw, 2.9rem); }
   .kk-hero--showcase .kk-hero__lead { font-size: 15.5px; }
-  .kk-hero--showcase .kk-hero__trust { align-self: start; font-size: 12.5px; }
-  .kk-hero--showcase .kk-hero__controls { justify-self: start; align-self: end; }
-  .kk-hero--showcase .kk-hero__panel { min-height: 92px; padding: 12px 16px 12px 20px; }
-  .kk-hero--showcase .kk-hero__panel-title { font-size: 20px; -webkit-line-clamp: 1; }
-  .kk-hero--showcase .kk-hero__panel-detail { font-size: 14px; }
-  .kk-hero--showcase .kk-hero__panel-cta { padding: 0 20px; font-size: 14.5px; }
-  .kk-hero--showcase .kk-hero__shortcuts { gap: 14px; }
-  .kk-hero--showcase .kk-hero__shortcut { font-size: 15px; gap: 8px; }
-  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 32px; height: 32px; }
+  .kk-hero--showcase .kk-hero__trust { align-self: start; justify-content: flex-start; font-size: 12px; }
+  .kk-hero--showcase .kk-hero__trust li { flex: 0 1 auto; }
+  .kk-hero--showcase .kk-hero__controls { justify-self: start; align-self: center; }
+  .kk-hero--showcase .kk-hero__panel { min-height: 0; padding: 10px 12px 10px 16px; border-radius: 16px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 17px; -webkit-line-clamp: 1; }
+  .kk-hero--showcase .kk-hero__panel-detail { font-size: 13px; }
+  .kk-hero--showcase .kk-hero__panel-cta { padding: 0 16px; font-size: 13.5px; }
+  .kk-hero--showcase .kk-hero__shortcuts { gap: 12px; }
+  .kk-hero--showcase .kk-hero__shortcut { font-size: 14px; gap: 6px; border-radius: 16px; }
+  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 26px; height: 26px; }
 }
 @media (min-width: 900px) {
-  .kk-hero--showcase { --kk-frame-h: 300px; --kk-tile-h: 112px; }
-  .kk-hero--showcase .kk-hero__inner { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); column-gap: 36px; padding: 24px 40px var(--kk-pad-b); }
+  .kk-hero--showcase { --kk-frame-h: 236px; --kk-tile-h: 84px; }
+  .kk-hero--showcase .kk-hero__inner { grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); column-gap: 36px; padding: 20px 40px var(--kk-pad-b); }
   /* Frame hugs a typical 3:2 photograph (width capped from its controlled height) so wide empty plates do not appear; centred in its column. */
-  .kk-hero--showcase .kk-hero__frame { width: min(100%, calc(var(--kk-frame-h) * 1.5)); justify-self: center; }
-  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.6rem, 4vw, 3.4rem); max-width: 10em; }
-  .kk-hero--showcase .kk-hero__lead { font-size: 17px; }
-  .kk-hero--showcase .kk-hero__trust { font-size: 13.5px; gap: 8px 22px; }
+  .kk-hero--showcase .kk-hero__frame, .kk-hero--showcase .kk-hero__panel { width: min(100%, calc(var(--kk-frame-h) * 1.75)); justify-self: center; }   /* the details card is exactly as wide as the photo above it */
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.3rem, 3.3vw, 3rem); max-width: 12em; }
+  .kk-hero--showcase .kk-hero__lead { font-size: 16px; }
+  .kk-hero--showcase .kk-hero__trust { font-size: 12.5px; gap: 8px; }
 }
 @media (min-width: 1280px) {
-  .kk-hero--showcase { --kk-frame-h: 316px; --kk-tile-h: 112px; }
-  .kk-hero--showcase .kk-hero__inner { padding: 28px 52px var(--kk-pad-b); }
-  .kk-hero--showcase .kk-hero__title { font-size: clamp(3.2rem, 4.2vw, 3.9rem); }
+  .kk-hero--showcase { --kk-frame-h: 248px; --kk-tile-h: 88px; }
+  .kk-hero--showcase .kk-hero__inner { padding: 22px 52px var(--kk-pad-b); }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.7rem, 3.4vw, 3.3rem); }
 }
 @media (min-width: 1600px) {
-  .kk-hero--showcase { --kk-frame-h: 330px; --kk-tile-h: 116px; }
+  .kk-hero--showcase { --kk-frame-h: 256px; --kk-tile-h: 92px; }
   .kk-hero--showcase .kk-hero__inner { max-width: 1360px; }
+}
+
+/* Tablet: the left column is narrow, so each small trust card stacks its icon over the label (no mid-word breaks). */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .kk-hero--showcase .kk-hero__trust li { flex-direction: column; gap: 3px; padding: 6px 6px; font-size: 11px; text-align: center; }
+  .kk-hero--showcase .kk-hero__trust { width: 100%; }
+  .kk-hero--showcase .kk-hero__trust li { flex: 1 1 0; }
+}
+
+/* ───────── one unified card in two sections: the photograph on top, the vehicle details directly beneath ─────────
+   The two elements stay separate (the photo keeps its own contain-fit plate), but they share one outline, one corner radius
+   and no gap, so they read as a single card with a divider. */
+.kk-hero--showcase .kk-hero__frame { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+.kk-hero--showcase .kk-hero__panel {
+  margin-top: calc(-1 * var(--kk-gap, 10px));          /* cancels the grid's row gap so the sections touch */
+  border-color: rgba(255, 255, 255, .55); border-top: 1px solid rgba(18, 214, 203, .45);
+  border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+}
+.kk-hero:not(.kk-hero--showcase) .kk-hero__panel { margin-top: 0; }
+
+/* Split layouts: the photo section stretches to the full height of the copy beside it, so the details section always touches it (no gap in short landscape windows). */
+@media (min-width: 600px) {
+  .kk-hero--showcase .kk-hero__frame { height: auto; min-height: var(--kk-frame-h); align-self: stretch; }
 }

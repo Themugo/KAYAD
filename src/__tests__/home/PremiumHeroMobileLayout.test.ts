@@ -43,7 +43,7 @@ describe('PremiumHero single-column mobile layout', () => {
     const rule = rules('.kk-hero--showcase .kk-hero__inner');
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)|grid-template-columns:\s*1fr/);
     expect(rule).toMatch(/height:\s*auto/);
-    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'ctl'\s*'panel'\s*'actions'/);
+    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'panel'\s*'ctl'\s*'actions'/);
   });
   it('keeps the photograph frame and information panel in the mobile layout', () => {
     expect(css).toMatch(/--kk-frame-h:\s*196px/);
@@ -75,5 +75,35 @@ describe('PremiumHero photograph preservation (contain-fit, never altered)', () 
     expect(css).toMatch(/\.kk-hero__ctl \{ width: 44px; height: 44px; \}/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__dot \{ width: 44px; height: 44px; \}/);
     expect(rules('.kk-hero--showcase .kk-hero__arrow')).toMatch(/(width|min-width):\s*44px/);
+  });
+});
+
+describe('PremiumHero compact composition (details card under the photo)', () => {
+  it('places the details card directly below the photograph in the same column on tablet and desktop', () => {
+    expect(css).toMatch(/grid-template-areas:\s*'copy frame' 'trust frame' 'ctl panel' 'actions actions'/);
+  });
+  it('keeps the details card as wide as the photograph above it on desktop', () => {
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame, \.kk-hero--showcase \.kk-hero__panel \{ width: min\(100%, calc\(var\(--kk-frame-h\) \* 1\.75\)\)/);
+  });
+  it('renders the trust indicators as small outlined cards, not a large block', () => {
+    const li = rules('.kk-hero--showcase .kk-hero__trust li');
+    expect(li).toMatch(/border:\s*1px solid/);
+    expect(li).toMatch(/border-radius:\s*10px/);
+    expect(rules('.kk-hero--showcase .kk-hero__trust svg')).toMatch(/width:\s*16px/);
+  });
+  it('keeps the desktop hero compact (frame <= 260px, tiles <= 92px)', () => {
+    for (const m of css.matchAll(/--kk-frame-h:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(260);
+    for (const m of css.matchAll(/--kk-tile-h:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(92);
+  });
+  it('joins the photograph and details card into one sectioned card (shared edge, no gap)', () => {
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame \{ border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; \}/);
+    const panel = css.slice(css.indexOf('one unified card in two sections'));
+    expect(panel).toMatch(/margin-top:\s*calc\(-1 \* var\(--kk-gap, 10px\)\)/);
+    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-gap:\s*8px/);
+    expect(panel).toMatch(/border-top-left-radius:\s*0/);
+  });
+  it('stretches the photo section to the copy beside it so the sections always touch, and hides crowded dots on narrow split layouts', () => {
+    expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.kk-hero--showcase \.kk-hero__frame \{ height: auto; min-height: var\(--kk-frame-h\); align-self: stretch; \}/);
+    expect(css).toMatch(/@media \(max-width: 899\.98px\) \{ \.kk-hero--showcase \.kk-hero__dots\[data-many='true'\] \{ display: none; \} \}/);
   });
 });
