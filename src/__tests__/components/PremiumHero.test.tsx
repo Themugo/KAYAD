@@ -53,7 +53,7 @@ describe('PremiumHero (presentation only)', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, illustrative: true, eyebrow: 'ILLUSTRATIVE · NOT A LISTING', ariaLabel: 'Browse vehicles. Prado is illustrative artwork, not a listing' } })} />);
     expect(screen.getByTestId('hero-vehicle').getAttribute('data-illustrative')).toBe('true'); expect(screen.getByText('ILLUSTRATIVE · NOT A LISTING')).toBeTruthy();
   });
-  it('renders integrated marketplace shortcuts and suppresses duplicate hero CTAs and trust row', () => {
+  it('renders integrated marketplace shortcuts and suppresses duplicate hero CTAs (compact trust list kept)', () => {
     const handlers = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
     const shortcuts = [
       { label: 'Find a Car', ariaLabel: 'Find a Car', icon: 'search', onClick: handlers[0] },
@@ -69,9 +69,10 @@ describe('PremiumHero (presentation only)', () => {
     handlers.forEach((handler) => expect(handler).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole('button', { name: 'Explore Vehicles' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sell Your Vehicle' })).toBeNull();
-    expect(screen.queryByText('Verified Listings')).toBeNull();
-    expect(screen.queryByText('Trusted Sellers')).toBeNull();
-    expect(screen.queryByText('Secure Transactions')).toBeNull();
+    // The reference keeps a compact, icon-led trust list (existing supported claims only) beside the heading.
+    const trust = screen.getByRole('list', { name: 'Why buyers choose KAYARD KE' });
+    expect(within(trust).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
+    expect(within(trust).getByText('Verified Listings')).toBeTruthy();
   });
 
 
@@ -88,19 +89,27 @@ describe('PremiumHero (presentation only)', () => {
       render(<PremiumHero {...showcase()} />);
       expect(screen.getByTestId('hero-caption').querySelector('.kk-hero__panel-price')).toBeNull();
     });
-    it('keeps the panel a mouse-only duplicate; the photo button is the single focusable control', () => {
-      render(<PremiumHero {...showcase()} />);
+    it('gives the panel a real View Listing action to the same destination as the photo button', () => {
+      const onVehicleSelect = vi.fn();
+      render(<PremiumHero {...showcase({ onVehicleSelect })} />);
       const panel = screen.getByTestId('hero-caption');
-      expect(panel.getAttribute('tabindex')).toBe('-1'); expect(panel.getAttribute('aria-hidden')).toBe('true');
+      expect(panel.getAttribute('aria-hidden')).toBeNull();
+      const cta = within(panel).getByTestId('hero-listing-link');
+      expect(cta.textContent).toContain('View Listing');
+      expect(cta.getAttribute('aria-label')).toBe('View 2021 Toyota Prado');
+      fireEvent.click(cta); expect(onVehicleSelect).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('hero-vehicle').getAttribute('aria-label')).toBe('View 2021 Toyota Prado');
     });
-    it('uses a compact counter instead of 44px dots when many vehicles would overflow a phone', () => {
+    it('shows an accurate n / N counter over the photo and collapses 44px dots when many vehicles would overflow a phone', () => {
       const { container, rerender } = render(<PremiumHero {...showcase({ slideCount: 3 })} />);
-      expect(container.querySelector('.kk-hero__counter')).toBeNull();
+      expect(container.querySelector('.kk-hero__count')!.textContent).toBe('1 / 3');
+      expect(container.querySelector('.kk-hero__dots')!.getAttribute('data-many')).toBeNull();
       rerender(<PremiumHero {...showcase({ slideCount: 12, slideIndex: 4 })} />);
-      expect(container.querySelector('.kk-hero__counter')!.textContent).toBe('5 / 12');
+      expect(container.querySelector('.kk-hero__count')!.textContent).toBe('5 / 12');
+      expect(container.querySelector('.kk-hero__dots')!.getAttribute('data-many')).toBe('true');
+      rerender(<PremiumHero {...showcase({ slideCount: 14, slideIndex: 0 })} />);
       expect(container.querySelector('.kk-hero__dots')!.getAttribute('data-huge')).toBe('true');
-      expect(screen.getAllByRole('button', { name: /Show featured vehicle \d+ of 12/ })).toHaveLength(12);
+      expect(screen.getAllByRole('button', { name: /Show featured vehicle \d+ of 14/ })).toHaveLength(14);
     });
   });
 });

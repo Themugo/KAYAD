@@ -676,6 +676,8 @@
 @media (min-width: 1024px) { .kayad-search-mobile { display: none; } }
 /* Mobile/tablet order: brand (left) · utilities · search · menu (always the extreme right). */
 .kayad-header__bar > .kayad-search-mobile { order: 4; }
+.kayad-header__bar > .kayad-bell-mobile { order: 4; position: relative; }
+.kayad-bell-mobile__dot { position: absolute; top: 9px; right: 11px; width: 9px; height: 9px; border-radius: 999px; background: #f43f5e; border: 1.5px solid #fff; }
 .kayad-header__bar > .kayad-hamburger { order: 5; }
 
 .kayad-header .kayad-brand.kayad-brand--lockup { gap: 0; flex: 1 1 auto; width: auto; max-width: none; min-width: 0; justify-content: flex-start; }

@@ -537,8 +537,10 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     const row = screen.getByTestId('mobile-search-row');
     const toolbar = screen.getByRole('heading', { name: /Vehicle Inventory/i }).closest('.kayad-market-toolbar');
     expect(toolbar).toBeTruthy();
+    // Reference layout: search + Filters sit directly above the white inventory panel that holds the toolbar.
     expect(row.compareDocumentPosition(toolbar!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(row.parentElement).toHaveClass('kayad-inventory-controls-stack');
+    expect(row.parentElement).toHaveClass('kayad-inventory-column');
+    expect(row.nextElementSibling).toHaveClass('kayad-inventory-panel');
     expect(row.contains(search)).toBe(true);
     fireEvent.change(search, { target: { value: 'Mazda' } });
     expect(onSearchChange).toHaveBeenCalledWith('Mazda');

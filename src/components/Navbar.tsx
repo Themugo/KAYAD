@@ -580,6 +580,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Search className="w-5 h-5 text-[#0A3340]" aria-hidden="true" />
         </button>
+        {user && (
+          <button
+            type="button"
+            onClick={() => navigate('/notifications')}
+            className="kayad-util kayad-search-mobile kayad-bell-mobile"
+            aria-label={hasNotifications ? 'Notifications, unread' : 'Notifications'}
+            id="btn-mobile-notifications"
+          >
+            <Bell className="w-5 h-5 text-[#0A3340]" aria-hidden="true" />
+            {/* Only a real unread state (same signal as the account avatar dot) is ever indicated. */}
+            {hasNotifications && <span className="kayad-bell-mobile__dot" aria-hidden="true" />}
+          </button>
+        )}
         <button
           type="button"
           ref={hamburgerRef}
