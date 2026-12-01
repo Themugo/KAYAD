@@ -59,7 +59,7 @@ const JobDetailView: React.FC<{ orgId: string; jobId: string; role: string; onCh
   const [assignee, setAssignee] = useState('');
   const j = job.data;
   const kind = j?.category === 'roadside_recovery' ? 'recovery' : 'repair';
-  const staff = useLoader(async () => (adviser && j && ['accepted', 'scheduled', 'in_progress'].includes(j.status) ? garageApi.assignable(orgId, kind) : { staff: [] }), [orgId, jobId, j?.status, kind, adviser]);
+  const staff = useLoader(async () => (adviser && j && ['accepted', 'scheduled', 'in_progress'].includes(j.status) ? garageApi.assignable(orgId, kind) : { staff: [], unverified: [] }), [orgId, jobId, j?.status, kind, adviser]);
   if (job.loading && !j) return <Loading label="Opening request…" />;
   if (job.error || !j) return <ErrorBox error={job.error} what="this request" onRetry={job.reload} />;
   const act = (a: ProviderAction, ok: string, extra: Record<string, unknown> = {}) => run(() => garageApi.act(orgId, jobId, a, { ...(note ? { note } : {}), ...extra }), ok).then((good) => { if (good) setNote(''); });
@@ -85,6 +85,7 @@ const JobDetailView: React.FC<{ orgId: string; jobId: string; role: string; onCh
         <div className="space-y-2"><h3 className="font-bold text-[#0A3340]">Open the job card</h3>
           <label htmlFor={`as-${jobId}`} className="text-xs font-bold block">Assign to</label>
           <select id={`as-${jobId}`} className={`${field} sm:w-72`} value={assignee} onChange={(e) => setAssignee(e.target.value)}><option value="">Assign later</option>{(staff.data?.staff ?? []).map((s) => <option key={s.staffId} value={s.staffId}>{s.name || 'Team member'} ({s.role.replace(/_/g, ' ')})</option>)}</select>
+          {(staff.data?.unverified?.length ?? 0) > 0 && <p role="note" className="text-xs text-[#64748B]">{staff.data!.unverified.length} team member{staff.data!.unverified.length === 1 ? ' is' : 's are'} not shown because their mechanic verification is not approved or no longer current. They cannot be assigned repair work until it is.</p>}
           <button type="button" disabled={busy} className={btnPrimary} onClick={() => act('jobcard_create', 'Job card opened.', assignee ? { assignedStaffId: assignee } : {})}>Open job card</button></div>)}
       {card && <JobCardView orgId={orgId} job={j} role={role} busy={busy} run={run} staff={staff.data?.staff ?? []} />}
       {(adviser || FIELD_ROLES.includes(role)) && !['completed', 'cancelled', 'declined'].includes(j.status) && j.status !== 'requested' && (

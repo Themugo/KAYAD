@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
 const read = (file) => fs.readFileSync(path.resolve(file), 'utf8');
 const navbar = read('src/components/Navbar.tsx');
@@ -9,34 +12,34 @@ const bottom = read('src/components/MobileBottomNav.tsx');
 const checks = [
   ['mobile menu remains the canonical Navbar drawer', navbar.includes('id="kayad-mobile-drawer"') && navbar.includes("kayad:open-mobile-menu")],
   ['drawer is an accessible modal dialog', navbar.includes('role="dialog" aria-modal="true"')],
-  ['drawer measures the visual viewport', navbar.includes('window.visualViewport') && navbar.includes('setMobileDrawerHeight')],
-  ['drawer retains safe-area bottom padding', navbar.includes('env(safe-area-inset-bottom)')],
-  ['drawer primary destinations use one continuous vertical list', navbar.includes('kayad-mobile-drawer-primary') && navCss.includes('flex-direction: column !important;')],
-  ['drawer category icons remain sourced from canonical nav config', navbar.includes('<Icon className="h-[18px] w-[18px]"')],
-  ['drawer child destinations show canonical icons', navbar.includes('const ChildIcon = child.icon') && navbar.includes('kayad-drawer-chip__icon')],
+  ['drawer is a full-viewport fixed surface (follows the visible area)', navbar.includes('kmm-drawer') && menuCss.includes('inset: 0')],
+  ['drawer retains safe-area bottom padding', menuCss.includes('calc(24px + env(safe-area-inset-bottom))')],
+  ['drawer primary destinations use one continuous vertical list', navbar.includes('kmm-primary') && /\.kmm-primary\s*\{\s*display:\s*block/.test(menuCss)],
+  ['drawer row icons are one consistent outline set, falling back to the canonical nav config icon', navbar.includes('DRAWER_ICONS[item.id] || item.icon') && navbar.includes('strokeWidth={1.75}')],
+  ['drawer child destinations are plain, minimal text rows (no icon tiles)', navbar.includes('kmm-sub__link') && !/kmm-sub__link[^\n]*<ChildIcon/.test(navbar)],
   ['drawer child active state is exposed', navbar.includes('aria-current={activeNav === child.navId')],
   ['support remains a direct item in the same primary list', navbar.includes('Support & Disputes')],
-  ['narrow phone uses single-column destination groups', navCss.includes('@media(max-width:340px)') && navCss.includes('grid-template-columns:minmax(0,1fr)')],
-  ['small tablet drawer keeps the same single-page list hierarchy', navCss.includes('KAYAD unified mobile menu') && navCss.includes('flex-direction: column !important;')],
-  ['menu overlay hides canonical mobile dock', navCss.includes('body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav')],
-  ['menu overlay hides legacy mobile dock', navCss.includes('body.kayad-mobile-menu-is-open .mobile-bottom-nav')],
-  ['menu overlay prevents dock hit-testing', navCss.includes('pointer-events:none!important')],
-  ['drawer links have high-visibility keyboard focus', navCss.includes('.kayad-mobile-menu__surface button:focus-visible')],
+  ['narrow phone keeps single-column rows and tighter spacing', menuCss.includes('@media (max-width: 359px)') && menuCss.includes('.kmm-row { gap: 14px')],
+  ['small tablet drawer keeps the same single-page list hierarchy (max-width 760px, centred)', menuCss.includes('max-width: 760px') && menuCss.includes('.kmm-primary { display: block; }')],
+  ['menu sits above the canonical dock and the dock follows the menu\'s dark surface (approved reference)', menuCss.includes('body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav {') && menuCss.includes('body:has(.kayad-mobile-bottom-nav) .kmm-drawer')],
+  ['no legacy dock selectors remain in the navigation stylesheet', !navCss.includes('.kayad-mobile-bottom-nav') && !navCss.includes('kayad-mobile-menu-is-open')],
+  ['dock stays interactive under the menu and closes it when a destination is chosen', dockSrc.includes('CLOSE_MOBILE_MENU_EVENT') && navbar.includes("'kayad:close-mobile-menu'")],
+  ['drawer links have high-visibility keyboard focus', menuCss.includes('.kmm-row:focus-visible') && menuCss.includes('outline: 2px solid var(--kmm-accent)')],
   ['drawer respects reduced motion', navCss.includes('@media(prefers-reduced-motion:reduce)')],
-  ['drawer has an in-panel close control and unified title bar', navbar.includes('kayad-mobile-menu__topbar') && navbar.includes('aria-label="Close navigation menu"')],
-  ['drawer child and workspace actions are full-width single-column rows', navCss.includes('flex-direction: column !important;') && navCss.includes('.kayad-drawer-list')],
-  ['bottom dock retains five canonical actions', ['home','search','sell','messages','account'].every((key) => bottom.includes(`key: '${key}'`))],
+  ['drawer has an in-panel close control and a logo header', navbar.includes('kmm-header__close') && navbar.includes('kmm-header__logo') && navbar.includes('aria-label="Close navigation menu"')],
+  ['drawer child and workspace actions are full-width single-column rows', menuCss.includes('.kmm-surface .kayad-drawer-list { display: block; }') && menuCss.includes('.kmm-surface .kayad-drawer-tile')],
+  ['bottom dock retains five canonical actions', ['home','buysell','auctions','services','account'].every((key) => bottom.includes(`key: '${key}'`))],
   ['bottom dock labels retain explicit text', bottom.includes('<span>{label}</span>')],
-  ['bottom dock no longer duplicates the header menu', !bottom.includes("key: 'menu'") && bottom.includes("onNavigate('chat')")],
+  ['bottom dock no longer duplicates the header menu', !bottom.includes("key: 'menu'") && bottom.includes("onNavigate('dashboard:account')")],
   ['Account dock item uses a real account icon and route', bottom.includes('icon: UserRound') && bottom.includes("onNavigate('dashboard:account')")],
-  ['mobile menu destination cards remain compact instead of stretching', navCss.includes('.kayad-mobile-drawer-primary .kayad-drawer-group {') && navCss.includes('height: auto;') && navCss.includes('align-self: start;')],
-  ['bottom dock uses touch-sized targets', indexCss.includes('.kayad-mobile-bottom-nav__item { min-height:48px')],
-  ['bottom dock icon sizing is normalized', bottom.includes('<Icon size={23}') && indexCss.includes('.kayad-mobile-bottom-nav__icon svg')],
-  ['bottom dock uses KAYAD palette', indexCss.includes('#E6F7F3') && indexCss.includes('#0B716F')],
-  ['bottom dock uses semantic real icons for the five personal destinations', ['House','Search','PlusCircle','MessageCircle','UserRound'].every((i) => bottom.includes(`icon: ${i}`))],
+  ['mobile menu rows are compact, borderless rows rather than cards', /\.kmm-group\s*\{\s*border-bottom/.test(menuCss) && !/\.kmm-row\s*\{[^}]*box-shadow/.test(menuCss)],
+  ['bottom dock uses touch-sized targets', menuCss.includes('.kayad-mobile-bottom-nav__item {') && /min-height:\s*48px/.test(menuCss)],
+  ['bottom dock icon sizing is normalized', bottom.includes('<Icon size={24}') && menuCss.includes('.kayad-mobile-bottom-nav__icon { display: grid')],
+  ['bottom dock uses the KAYARD KE palette', menuCss.includes('#0B8077') && menuCss.includes('#13B8A6')],
+  ['bottom dock uses semantic outline icons for the five destinations (home, car, gavel, shield, user)', ['House','CarFront','Gavel','ShieldCheck','UserRound'].every((i) => bottom.includes(`icon: ${i}`))],
   ['phone header reserves readable brand descriptor beside logo', indexCss.includes('.kayad-brand__tag--reserved { display:block!important;') && indexCss.includes('.kayad-brand > img { width:clamp(64px,19vw,92px);')],
   ['narrow header actions are compacted', navCss.includes('@media(max-width:380px)') && navCss.includes('.kayad-cta { min-height:44px')],
-  ['focus ring uses theme mint', navCss.includes('outline:2px solid #8DE4DB')],
+  ['focus ring uses the brand accent', menuCss.includes('outline: 2px solid var(--kmm-accent)') && menuCss.includes('--kmm-accent: #13B8A6')],
   ['navigation still derives child destinations from role-aware visibleChildren', navbar.includes('visibleChildren(item, signedIn, isRestrictedWorkspace)')],
   ['navigation configuration remains admin-controlled', navbar.includes('applyNavigationConfig(navigation)')],
   ['seller CTA remains existing authenticated navigation action', navbar.includes("'dashboard:create-listing')") && navbar.includes('id="cta-sell-car"')],
@@ -44,7 +47,7 @@ const checks = [
   ['notifications remain reachable in the drawer', navbar.includes("navigate('/notifications')")],
   ['role-specific dealer workspace remains role-gated and unified', navbar.includes("user?.role === 'dealer'") && navbar.includes('Dealer workspace')],
   ['role-specific staff workspace remains role-gated and unified', navbar.includes('isStaffAccount &&') && navbar.includes('Admin Console')],
-  ['source still contains escape and viewport cleanup hooks', navbar.includes('window.removeEventListener(\'resize\', syncDrawerViewport)')],
+  ['source still contains escape and event-listener cleanup hooks', navbar.includes("e.key !== 'Escape'") && navbar.includes("window.removeEventListener('kayad:close-mobile-menu', close)") && navbar.includes("window.removeEventListener('kayad:open-mobile-menu', openMenu)")],
 ];
 let failed = 0;
 for (const [name, ok] of checks) {

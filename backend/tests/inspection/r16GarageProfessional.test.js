@@ -88,20 +88,20 @@ describe('domain RPC error mapping', () => {
   });
 });
 
-describe('single inspector-standing policy (legacy ghost_checker vs professional profile)', () => {
+describe('single inspector-standing policy (R16B: approved, current professional profile only; no legacy fallback)', () => {
   const set = (rows) => { fake = createFakeSupabase({ professional_profiles: rows }); rpcImpl = async () => ({ data: null, error: null }); };
   const future = new Date(Date.now() + 86400000 * 30).toISOString(), past = new Date(Date.now() - 86400000).toISOString();
-  test('legacy role alone is allowed (compatibility)', async () => { set([]); expect(await workforce.inspectorStanding(U, 'ghost_checker')).toBe(true); });
+  test('the legacy ghost_checker role alone is NOT enough', async () => { set([]); expect(await workforce.inspectorStanding(U, 'ghost_checker')).toBe(false); });
   test('a plain user with no profile is denied', async () => { set([]); expect(await workforce.inspectorStanding(U, 'user')).toBe(false); });
   test('an approved, unexpired profile allows a plain user account', async () => { set([{ user_id: U, profession: 'inspector', status: 'approved', expires_at: future }]); expect(await workforce.inspectorStanding(U, 'user')).toBe(true); });
-  test('an approved but EXPIRED profile does not allow a plain user', async () => { set([{ user_id: U, profession: 'inspector', status: 'approved', expires_at: past }]); expect(await workforce.inspectorStanding(U, 'user')).toBe(false); });
-  test.each(['suspended', 'revoked', 'expired'])('a %s profile DENIES even with the legacy ghost_checker role', async (status) => {
+  test('an approved profile with no expiry allows', async () => { set([{ user_id: U, profession: 'inspector', status: 'approved', expires_at: null }]); expect(await workforce.inspectorStanding(U)).toBe(true); });
+  test('an approved but EXPIRED profile does not allow', async () => { set([{ user_id: U, profession: 'inspector', status: 'approved', expires_at: past }]); expect(await workforce.inspectorStanding(U, 'user')).toBe(false); });
+  test.each(['draft', 'submitted', 'under_review', 'more_information_required', 'rejected', 'suspended', 'revoked', 'expired'])('a %s profile DENIES, even with the legacy ghost_checker role', async (status) => {
     set([{ user_id: U, profession: 'inspector', status, expires_at: null }]);
     expect(await workforce.inspectorStanding(U, 'ghost_checker')).toBe(false);
   });
-  test('a merely submitted profile neither grants nor blocks the legacy role', async () => {
-    set([{ user_id: U, profession: 'inspector', status: 'submitted', expires_at: null }]);
-    expect(await workforce.inspectorStanding(U, 'ghost_checker')).toBe(true);
-    expect(await workforce.inspectorStanding(U, 'user')).toBe(false);
+  test('an approved MECHANIC profile does not qualify a person as an inspector', async () => {
+    set([{ user_id: U, profession: 'mechanic', status: 'approved', expires_at: null }]);
+    expect(await workforce.inspectorStanding(U)).toBe(false);
   });
 });

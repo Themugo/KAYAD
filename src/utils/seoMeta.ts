@@ -35,7 +35,7 @@ export function seoForRoute(pathname: string, search: string): SeoState {
     return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}/`, noindex: false };
   }
   if (path.startsWith('/showroom/') || path.startsWith('/cars/') || path.startsWith('/auction/')) return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}${path}`, noindex: false };
-  return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}${path}`, noindex: path === '/terms' || path === '/privacy' ? false : true };
+  return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}${path}`, noindex: ['/terms', '/privacy', '/how-it-works', '/about'].includes(path) ? false : true };
 }
 
 function upsert(selector: string, create: () => HTMLElement, set: (el: HTMLElement) => void) {

@@ -9,6 +9,7 @@ import { providerService, bookingService, reportService, settlementService } fro
 import phase22Service from '../services/phase22Service.js';
 import db from '../services/dbAdapter.js';
 import { initiatePayment } from '../../services/paymentService.js';
+import { isEligibleProviderRow } from '../services/providerDiscoveryService.js';
 
 /**
  * ============================================================
@@ -326,13 +327,17 @@ export const submitReview = asyncHandler(async (req, res) => {
 
 // Get provider reviews
 export const getProviderReviews = asyncHandler(async (req, res) => {
-  const reviews = await db.find('inspection_reviews', {
+  // R16B: public reviews belong to an ELIGIBLE business only, and expose the review itself, never the reviewer, booking or staff identity.
+  const provider = await db.findById('inspection_providers', req.params.providerId);
+  if (!isEligibleProviderRow(provider)) return response.success(res, { reviews: [] });
+  const rows = await db.find('inspection_reviews', {
     provider_id: req.params.providerId,
     is_published: true
   }, {
     sort: { created_at: -1 },
-    limit: parseInt(req.query.limit) || 20
+    limit: Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 50)
   });
+  const reviews = (rows || []).map((r) => ({ id: r.id, rating: r.rating ?? r.overall_rating ?? null, comment: r.comment ?? r.review_text ?? null, createdAt: r.created_at }));
   response.success(res, { reviews });
 });
 

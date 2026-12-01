@@ -73,14 +73,15 @@ describe('public discovery classifies by canonical model and never widens eligib
     expect(disc.normaliseFilters({ businessType: 'garage_business' }).businessType).toBe('garage_business');
     for (const bad of ['individual_mechanic', 'roadside_recovery', "x' or 1=1", undefined]) expect(disc.normaliseFilters({ businessType: bad }).businessType).toBeNull();
   });
-  test('only verified, active businesses appear, each tagged with its public model', async () => {
+  // R16B (owner decision 2): only the two canonical business models are ever published; an unclassified legacy row is not.
+  test('only verified, active businesses of the two canonical models appear, each tagged with its public model', async () => {
     const res = await disc.searchEligibleProviders({});
     const items = res.providers || res.items || res;
     const byId = Object.fromEntries(items.map((p) => [p.id, p]));
-    expect(Object.keys(byId).sort()).toEqual(['g1', 'i1', 'legacy']);
+    expect(Object.keys(byId).sort()).toEqual(['g1', 'i1']);
     expect(byId.i1.businessModel).toEqual({ code: 'inspection_company', label: 'Vehicle Inspection Business' });
     expect(byId.g1.businessModel).toEqual({ code: 'garage_business', label: 'Garage & Automotive Services Business' });
-    expect(byId.legacy.businessModel).toBeNull();
+    expect(byId.legacy).toBeUndefined();
   });
   test('public items carry no private fields', async () => {
     const res = await disc.searchEligibleProviders({});

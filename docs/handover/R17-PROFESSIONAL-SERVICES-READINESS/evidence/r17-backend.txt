@@ -1,0 +1,78 @@
+=== admin
+Test Suites: 3 passed, 3 total
+Tests:       56 passed, 56 total
+=== auction
+Test Suites: 14 passed, 14 total
+Tests:       73 passed, 73 total
+=== auth
+Test Suites: 3 passed, 3 total
+Tests:       17 passed, 17 total
+=== communications
+Test Suites: 3 passed, 3 total
+Tests:       10 passed, 10 total
+=== escrow
+Test Suites: 12 passed, 12 total
+Tests:       370 passed, 370 total
+=== helpers
+=== inspection
+Test Suites: 15 passed, 15 total
+Tests:       228 passed, 228 total
+=== integration
+=== node
+=== onboarding
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+=== payments
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+=== phase10
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+=== reconciliation
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+=== regression
+FAIL tests/regression/stage5f16BookingServiceBranch.test.js
+FAIL tests/regression/stage5f16BookingServiceBranch.test.js
+Test Suites: 1 failed, 175 passed, 176 total
+Tests:       2 failed, 3142 passed, 3144 total
+=== rehearsal
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       21 skipped, 21 total
+=== resilience
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+=== security
+Test Suites: 13 passed, 13 total
+Tests:       135 passed, 135 total
+=== stage5c
+Test Suites: 6 passed, 6 total
+Tests:       50 passed, 50 total
+=== stage5c1
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+=== support
+Test Suites: 2 passed, 2 total
+Tests:       70 passed, 70 total
+=== transactions
+Test Suites: 6 passed, 6 total
+Tests:       22 passed, 22 total
+=== utils
+Test Suites: 6 passed, 6 total
+Tests:       100 passed, 100 total
+=== validation
+Test Suites: 6 passed, 6 total
+Tests:       108 passed, 108 total
+=== top-level
+FAIL tests/socketRuntimeSafety.test.js
+FAIL tests/sessionStoreAvailability.test.js
+FAIL tests/responseHooks.test.js
+FAIL tests/response-lifecycle.test.js
+FAIL tests/productionRuntimeCorrections.test.js
+FAIL tests/heroPresentationValidation.test.js
+FAIL tests/dealerInventoryQuery.test.js
+FAIL tests/dealerDashboardSummary.test.js
+FAIL tests/csrfAvailability.test.js
+Test Suites: 9 failed, 4 passed, 13 total
+Tests:       62 passed, 62 total
+DONE

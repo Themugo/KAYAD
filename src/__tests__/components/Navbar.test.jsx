@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 
@@ -139,7 +139,7 @@ describe('Navbar', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const entries = Array.from(drawer.querySelectorAll('button')).filter((b) => /sign in \/ sign up/i.test(b.textContent || ''));
+    const entries = Array.from(drawer.querySelectorAll('button')).filter((b) => /sign in \/ create account/i.test(b.textContent || ''));
     expect(entries).toHaveLength(1);
     expect(Array.from(drawer.querySelectorAll('button')).some((b) => /^create account$/i.test((b.textContent || '').trim()))).toBe(false);
     fireEvent.click(entries[0]);
@@ -174,42 +174,37 @@ describe('Navbar', () => {
     expect(screen.getByText(/sign in \/ sign up/i)).toBeTruthy();
   });
 
-  it('mobile drawer: Price Alerts appears once, shortcut tiles use the readable tile style and the current child link is flagged', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Navbar {...guestProps} />
-      </MemoryRouter>
-    );
+  it('mobile drawer: shows the approved tagline, no Quick Access section and the two informational buttons', () => {
+    render(<MemoryRouter initialEntries={['/']}><Navbar {...guestProps} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const alerts = Array.from(drawer.querySelectorAll('button')).filter((b) => /^price alerts$/i.test((b.textContent || '').trim()));
-    expect(alerts).toHaveLength(1);
-    expect(alerts[0].className).toContain('kayad-drawer-tile');
+    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
+    expect(drawer.textContent).not.toMatch(/quick access/i);
+    expect(drawer.querySelector('.kmm-brand__tagline')?.textContent).toBe('VEHICLE MARKETPLACE');
+    expect(drawer.querySelector('.kmm-brand')?.getAttribute('aria-label')).toMatch(/Vehicle Marketplace$/);
+    const how = within(drawer).getByRole('link', { name: 'How It Works' });
+    const about = within(drawer).getByRole('link', { name: 'About KAYARD KE' });
+    expect(how.getAttribute('href')).toBe('/how-it-works');
+    expect(about.getAttribute('href')).toBe('/about');
   });
 
-  it('keeps Price Alerts in its own Quick access section instead of mixing it into account workspace links', () => {
-    render(<MemoryRouter initialEntries={['/']}>
-      <Navbar {...guestProps} />
-    </MemoryRouter>);
+  it('guest drawer has no account workspace section and no Quick Access', () => {
+    render(<MemoryRouter initialEntries={['/']}><Navbar {...guestProps} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const quickAccess = drawer.querySelector('#kayad-drawer-quick-access')?.parentElement;
-    expect(quickAccess).toBeTruthy();
-    expect(quickAccess.textContent).toContain('Price Alerts');
+    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
     expect(drawer.querySelector('#kayad-drawer-workspace')).toBeNull();
   });
 
-  it('keeps signed-in role workspace separate from Quick access', () => {
+  it('signed-in buyer keeps Messages in the drawer and has no Quick Access', () => {
     const buyer = { ...guestProps, user: { id: 'buyer-1', name: 'Buyer', email: 'buyer@example.test', role: 'buyer' } };
     render(<MemoryRouter><Navbar {...buyer} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
     const workspace = drawer.querySelector('#kayad-drawer-workspace')?.parentElement;
-    const quickAccess = drawer.querySelector('#kayad-drawer-quick-access')?.parentElement;
     expect(workspace).toBeTruthy();
-    expect(quickAccess).toBeTruthy();
-    expect(workspace.textContent).not.toContain('Price Alerts');
-    expect(quickAccess.textContent).toContain('Price Alerts');
+    expect(workspace.textContent).toContain('Messages');
+    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
   });
 
   it('mobile menu is a single readable list with an always-visible close control', () => {
@@ -217,8 +212,11 @@ describe('Navbar', () => {
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
     expect(screen.getByRole('button', { name: /close navigation menu/i })).toBeTruthy();
-    expect(drawer.querySelector('.kayad-mobile-menu__topbar')).toBeTruthy();
-    expect(drawer.querySelector('.kayad-mobile-drawer-primary')).toBeTruthy();
+    expect(drawer.querySelector('.kmm-header img')?.getAttribute('src')).toMatch(/kayard-ke-logo/);
+    expect(drawer.querySelector('.kmm-primary')).toBeTruthy();
+    // five primary rows, each a labelled row with a right-facing chevron
+    expect(drawer.querySelectorAll('.kmm-primary .kmm-row')).toHaveLength(5);
+    expect(drawer.querySelectorAll('.kmm-primary .kmm-row__chev')).toHaveLength(5);
   });
 
 
@@ -247,37 +245,43 @@ describe('Navbar', () => {
     document.documentElement.style.overflow = '';
   });
 
+  it('the home surface opens the menu fully collapsed', () => {
+    render(<MemoryRouter><Navbar {...guestProps} activeNav="marketplace" /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+    expect(screen.getByRole('dialog').querySelectorAll('.kmm-row[aria-expanded="true"]')).toHaveLength(0);
+  });
+
   it('mobile menu keeps categories compact with accessible expandable child lists', () => {
     render(<MemoryRouter initialEntries={['/']}>
-      <Navbar {...guestProps} activeNav="marketplace" />
+      <Navbar {...guestProps} activeNav="financing" />
     </MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const marketplaceToggle = screen.getByRole('button', { name: /collapse marketplace links/i });
+    // The row itself is the expander (it never navigates); the current section opens with the menu, the others stay collapsed.
+    const marketplaceToggle = within(drawer).getByRole('button', { name: /^marketplace$/i });
     expect(marketplaceToggle.getAttribute('aria-expanded')).toBe('true');
     expect(drawer.querySelector('#kayad-drawer-links-marketplace')).toBeTruthy();
 
-    const auctionToggle = screen.getByRole('button', { name: /expand auctions links/i });
+    const auctionToggle = within(drawer).getByRole('button', { name: /^auctions$/i });
     expect(auctionToggle.getAttribute('aria-expanded')).toBe('false');
     expect(drawer.querySelector('#kayad-drawer-links-auction')?.hasAttribute('hidden')).toBe(true);
     fireEvent.click(auctionToggle);
-    expect(screen.getByRole('button', { name: /collapse auctions links/i }).getAttribute('aria-expanded')).toBe('true');
+    expect(within(drawer).getByRole('button', { name: /^auctions$/i }).getAttribute('aria-expanded')).toBe('true');
     expect(drawer.querySelector('#kayad-drawer-links-auction')?.hasAttribute('hidden')).toBe(false);
+    // nothing that was reachable is lost: the auctions landing page is listed first alongside the existing destinations
+    const labels = Array.from(drawer.querySelectorAll('#kayad-drawer-links-auction a')).map((a) => a.textContent);
+    expect(labels).toEqual(['All Auctions', 'Live now', 'Starting soon', 'Completed']);
+    expect(auctionToggle.tagName).toBe('BUTTON');
   });
 
-  it('keeps Price Alerts and Compare Vehicles together in Quick Access without role-specific duplicates', () => {
-    const onOpenCompare = vi.fn();
-    const buyer = { ...guestProps, user: { id: 'buyer-1', name: 'Buyer', email: 'buyer@example.test', role: 'buyer' }, onOpenCompare };
+  it('does not render Price Alerts or Compare Vehicles shortcuts in the drawer (they stay on vehicle pages, dashboard, dock and marketplace)', () => {
+    const buyer = { ...guestProps, user: { id: 'buyer-1', name: 'Buyer', email: 'buyer@example.test', role: 'buyer' }, onOpenCompare: vi.fn() };
     render(<MemoryRouter><Navbar {...buyer} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const quickAccess = drawer.querySelector('#kayad-drawer-quick-access')?.parentElement;
-    expect(quickAccess).toBeTruthy();
-    const compareButtons = Array.from(drawer.querySelectorAll('button')).filter((b) => (b.textContent || '').trim() === 'Compare Vehicles');
-    expect(compareButtons).toHaveLength(1);
-    expect(quickAccess?.contains(compareButtons[0])).toBe(true);
-    fireEvent.click(compareButtons[0]);
-    expect(onOpenCompare).toHaveBeenCalledTimes(1);
+    const labels = Array.from(drawer.querySelectorAll('button')).map((b) => (b.textContent || '').trim());
+    expect(labels).not.toContain('Price Alerts');
+    expect(labels).not.toContain('Compare Vehicles');
   });
 
   it('signed-in buyer sees Saved Vehicles only once in the unified menu list', () => {

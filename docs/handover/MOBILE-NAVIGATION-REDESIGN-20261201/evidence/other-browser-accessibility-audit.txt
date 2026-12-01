@@ -1,0 +1,38 @@
+CLEAN  390px public home
+CLEAN  390px public drawer open
+CLEAN  390px buyer home
+CLEAN  390px buyer drawer open
+CLEAN  390px dealer home
+CLEAN  390px dealer drawer open
+CLEAN  390px admin home
+CLEAN  390px admin drawer open
+CLEAN  1280px public home
+CLEAN  1280px buyer home
+CLEAN  1280px dealer home
+CLEAN  1280px admin home
+CLEAN  390px login
+CLEAN  390px vehicle filters (phone)
+CLEAN  390px public ?nav=auctions
+CLEAN  390px public ?nav=discovery
+CLEAN  390px public ?nav=support
+CLEAN  390px public ?nav=dealers
+CLEAN  390px public ?nav=sell
+CLEAN  390px buyer ?nav=dashboard
+CLEAN  390px buyer ?nav=saved
+CLEAN  390px buyer ?nav=payments
+CLEAN  390px buyer ?nav=profile
+CLEAN  390px buyer ?nav=chat
+CLEAN  390px dealer ?nav=dealer-dashboard
+CLEAN  390px admin ?nav=admin
+PASS  keyboard: Enter on hamburger opens the drawer
+PASS  drawer exposes aria-modal / label
+PASS  focus moves into the drawer on open
+PASS  Tab x40 never leaves the open drawer (focus trap)
+PASS  Shift+Tab x40 never leaves the open drawer
+PASS  Escape closes the drawer
+PASS  focus returns to the hamburger after closing
+PASS  first 25 Tab stops all land on real, visible controls  25 stops
+PASS  every focused control shows a visible focus indicator
+PASS  a skip-to-content link exists
+
+axe: 26 screens, 0 violation groups. keyboard: 10 checks, 0 failing.

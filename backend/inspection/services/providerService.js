@@ -5,7 +5,8 @@
 import db from './dbAdapter.js';
 import { AppError } from '../../utils/AppError.js';
 import { logInfo, logError } from '../../utils/logger.js';
-import { searchEligibleProviders, publicCapability } from './providerDiscoveryService.js';
+import { capacityFor, publicAvailability } from '../../professionals/capacity.js';
+import { searchEligibleProviders, publicCapability, isEligibleProviderRow } from './providerDiscoveryService.js';
 import { normalizeBusinessType } from '../config/businessModels.js';
 
 const providersCollection = 'inspection_providers';
@@ -108,7 +109,7 @@ class ProviderService {
    */
   async getProviderProfile(providerId) {
     const provider = await db.findById(providersCollection, providerId);
-    if (!provider || provider.status !== 'active' || provider.verification_status !== 'verified' || provider.lifecycle_stage !== 'ACTIVE') {
+    if (!isEligibleProviderRow(provider)) {   // R16B: eligible, verified, ACTIVE and one of the two canonical business models
       throw new AppError('Provider not available', 404);
     }
 
@@ -230,6 +231,8 @@ class ProviderService {
       })),
       capabilities,
       team: { confirmedMembers: liveStaff.length },
+      // R17: visibility is not capacity. A verified business stays listed with zero eligible professionals but says so plainly.
+      availability: publicAvailability(await capacityFor(provider.id), provider.business_type),
       recentReviews: recentReviews.map(r => ({
         id: r.id,
         rating: r.overall_rating,

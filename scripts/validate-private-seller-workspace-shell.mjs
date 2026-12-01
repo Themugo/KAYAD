@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const app = read('src/App.tsx');
 const hub = read('src/components/DashboardHub.tsx');
@@ -11,11 +14,11 @@ const checks = [
   ['Personal selling functions are rendered as a dashboard content module', /data-kayad-personal-selling-module/.test(seller) && /PersonalSellingTools/.test(hub)],
   ['Personal buying functions are rendered as a dashboard content module', /data-kayad-personal-buying-module/.test(buyer) && /PersonalBuyingTools/.test(hub)],
   ['Account profile is supplied by the canonical Profile component', /profileContent=\{<Profile/.test(app) && /personalSection==='account'/.test(hub)],
-  ['Single personal mobile dock has the five approved destinations', /label: 'Home'/.test(read('src/components/MobileBottomNav.tsx')) && /label: 'Search'/.test(read('src/components/MobileBottomNav.tsx')) && /label: 'Sell'/.test(read('src/components/MobileBottomNav.tsx')) && /label: 'Messages'/.test(read('src/components/MobileBottomNav.tsx')) && /label: 'Account'/.test(read('src/components/MobileBottomNav.tsx'))],
-  ['Sell opens Create Listing inside the unified dashboard', /dashboard:create-listing/.test(read('src/components/MobileBottomNav.tsx')) && app.includes("if (path === '/sell' || path === '/sell-car' || path === '/sell-vehicle') return <Navigate to=\"/?nav=dashboard&section=create-listing\"")],
+  ['Single personal mobile dock has the five approved destinations', ['Home','Buy/Sell','Auctions','Services','Account'].every((l) => dockSrc.includes(`label: '${l}'`))],
+  ['Sell (menu Sell Vehicle action) opens Create Listing inside the unified dashboard', /dashboard:create-listing/.test(navbarSrc) && app.includes("if (path === '/sell' || path === '/sell-car' || path === '/sell-vehicle') return <Navigate to=\"/?nav=dashboard&section=create-listing\"")],
   ['Listing wizard keeps canonical vehicle create API and draft state', /createCar\(/.test(seller) && /kayad\.privateSeller\.listingDraft\.v1/.test(seller)],
   ['Participant escrow is the single personal deals surface', /ParticipantEscrowDesk/.test(buyer) && !/EscrowCenterSection|getMyEscrows/.test(seller)],
-  ['Responsive dock safe-area spacing remains enabled', /safe-area-inset-bottom/.test(read('src/components/MobileBottomNav.tsx')) && css.includes('kayad-mobile-bottom-nav')],
+  ['Responsive dock safe-area spacing remains enabled', /safe-area-inset-bottom/.test(dockSrc) && menuCss.includes('kayad-mobile-bottom-nav') && menuCss.includes('env(safe-area-inset-bottom)')],
   ['Dealer business navigation remains independent', /DealerDashboard/.test(app) && /dealership-workspace/.test(hub)],
 ];
 let failed = 0;

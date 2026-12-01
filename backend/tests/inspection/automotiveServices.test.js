@@ -12,7 +12,7 @@ const tax = await import('../../inspection/config/serviceTaxonomy.js');
 const ADMIN = 'aaaaaaaa-0000-4000-8000-000000000001';
 const OWNER = 'bbbbbbbb-0000-4000-8000-000000000002';
 const prov = (o = {}) => ({
-  company_name: 'Acme Garage', email: 'a@x.co', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE',
+  company_name: 'Acme Garage', email: 'a@x.co', business_type: 'garage_business', status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE',
   county: 'Nairobi', town: 'Nairobi', latitude: -1.286, longitude: 36.817, offers_mobile: true, service_radius_km: 30,
   has_workshop: true, address: '1 Road', total_reviews: 0, average_rating: 0, ...o,
 });

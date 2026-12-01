@@ -1,0 +1,31 @@
+Files R16B/backend/garage/garageService.js and p13/backend/garage/garageService.js differ
+Files R16B/backend/inspection/services/bookingService.js and p13/backend/inspection/services/bookingService.js differ
+Files R16B/backend/inspection/services/organizationService.js and p13/backend/inspection/services/organizationService.js differ
+Files R16B/backend/inspection/services/providerDiscoveryService.js and p13/backend/inspection/services/providerDiscoveryService.js differ
+Files R16B/backend/inspection/services/providerService.js and p13/backend/inspection/services/providerService.js differ
+Files R16B/backend/inspection/services/workforceService.js and p13/backend/inspection/services/workforceService.js differ
+Files R16B/backend/openapi.yaml and p13/backend/openapi.yaml differ
+Only in p13/backend/professionals: capacity.js
+Files R16B/backend/professionals/professionalService.js and p13/backend/professionals/professionalService.js differ
+Files R16B/backend/routes/adminProfessionalRoutes.js and p13/backend/routes/adminProfessionalRoutes.js differ
+Files R16B/backend/tests/inspection/automotiveWiring.test.js and p13/backend/tests/inspection/automotiveWiring.test.js differ
+Only in p13/backend/tests/inspection: r17CapacityAndPrivacy.test.js
+Only in p13/backend/tests/inspection: r17Notifications.test.js
+Only in p13/ci/db-journeys: 52_r17_capacity_nearby_and_isolation.mjs
+Files R16B/ci/db-journeys/r16_full_rehearsal.sh and p13/ci/db-journeys/r16_full_rehearsal.sh differ
+Only in p13/ci/db-journeys: r17_snapshot_mechanism_test.sh
+Only in p13/ci/db-journeys: r17_snapshot_rehearsal.sh
+Files R16B/ci/db-journeys/run.sh and p13/ci/db-journeys/run.sh differ
+Only in p13: logs
+Files R16B/scripts/sql/r16b-optional-backfill-legacy-inspectors.sql and p13/scripts/sql/r16b-optional-backfill-legacy-inspectors.sql differ
+Files R16B/src/__tests__/features/garage/garagePortals.test.tsx and p13/src/__tests__/features/garage/garagePortals.test.tsx differ
+Files R16B/src/__tests__/features/inspection/ProviderCardBusinessModel.test.tsx and p13/src/__tests__/features/inspection/ProviderCardBusinessModel.test.tsx differ
+Files R16B/src/features/AdminProfessionalVerification.tsx and p13/src/features/AdminProfessionalVerification.tsx differ
+Files R16B/src/features/InspectionMarketplace/components/ProviderCard.tsx and p13/src/features/InspectionMarketplace/components/ProviderCard.tsx differ
+Files R16B/src/features/InspectionMarketplace/organization/OrganizationWorkspace.tsx and p13/src/features/InspectionMarketplace/organization/OrganizationWorkspace.tsx differ
+Files R16B/src/features/InspectionMarketplace/pages/ProviderProfilePage.tsx and p13/src/features/InspectionMarketplace/pages/ProviderProfilePage.tsx differ
+Files R16B/src/features/InspectionMarketplace/professional/professionalApi.ts and p13/src/features/InspectionMarketplace/professional/professionalApi.ts differ
+Files R16B/src/features/InspectionMarketplace/services/organizationApi.ts and p13/src/features/InspectionMarketplace/services/organizationApi.ts differ
+Files R16B/src/features/InspectionMarketplace/types/inspection.ts and p13/src/features/InspectionMarketplace/types/inspection.ts differ
+Only in p13/supabase/migrations: 20261203100000_provider_capacity_and_nearby_reconciliation.sql
+Only in p13/supabase/rollback: 20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql

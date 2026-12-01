@@ -21,9 +21,17 @@ export default function AdminProfessionalVerification() {
   const [status, setStatus] = useState('submitted'); const [profession, setProfession] = useState('');
   const queue = useLoader(() => professionalApi.adminQueue({ status, profession: (profession || undefined) as any }), [status, profession]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const attention = useLoader(() => professionalApi.adminAttention(), []);
   return (
     <section aria-labelledby="pv-h" className="space-y-4" data-testid="admin-professional-verification">
       <h2 id="pv-h" className="text-lg font-bold text-[#0A3340]">Professional verification</h2>
+      <div data-testid="pv-attention" className="rounded-xl border border-[#D7E7E4] bg-white p-4">
+        <h3 className="font-bold text-[#0A3340]">Assignments needing attention{attention.data ? ` (${attention.data.total ?? 0})` : ''}</h3>
+        <p className="text-xs text-[#5B7B84]">Active work still assigned to someone who is no longer verified. Their access is already blocked; the business or an administrator must reassign. Nothing is deleted.</p>
+        {attention.loading && !attention.data ? <Loading label="Checking active assignments…" /> : attention.error ? <ErrorBox error={attention.error} what="assignments needing attention" onRetry={attention.reload} /> : (attention.data?.items?.length ? (
+          <ul className="mt-2 space-y-1 text-sm">{attention.data.items!.map((i) => <li key={`${i.kind}-${i.workId}`}>{i.kind === 'garage_job' ? 'Garage job' : 'Inspection booking'} · {PROF_LABEL[i.profession]} · {i.workStatus.replace(/_/g, ' ')} · <strong>{i.reason.replace(/_/g, ' ')}</strong></li>)}</ul>
+        ) : <p className="mt-2 text-sm text-[#5B7B84]">No active work is assigned to an ineligible person.</p>)}
+      </div>
       <div className="flex flex-wrap gap-3">
         <div><label htmlFor="pv-s" className="text-xs font-bold block">Status</label><select id="pv-s" className={`${field} sm:w-64`} value={status} onChange={(e) => setStatus(e.target.value)}>{STATUSES.map((s) => <option key={s} value={s}>{PROF_STATUS_LABEL[s as keyof typeof PROF_STATUS_LABEL]}</option>)}</select></div>
         <div><label htmlFor="pv-p" className="text-xs font-bold block">Profession</label><select id="pv-p" className={`${field} sm:w-48`} value={profession} onChange={(e) => setProfession(e.target.value)}><option value="">All</option><option value="inspector">Inspector</option><option value="mechanic">Mechanic</option></select></div></div>

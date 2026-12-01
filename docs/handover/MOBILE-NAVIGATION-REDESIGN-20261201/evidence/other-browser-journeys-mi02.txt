@@ -1,0 +1,29 @@
+PASS [J1 guest] headline "Drive Your Dream Today"
+FAIL [J1 guest] eyebrow, support copy, both CTAs and trust indicators render :: 
+PASS [J1 guest] no visible legacy "KAYAD" brand text on the homepage
+PASS [J1 guest] no page errors
+PASS [J2 signed-in] hero unchanged and the Sign In button is replaced by the account menu
+PASS [J3 navbar] nav shows "Marketplace"
+PASS [J3 navbar] nav shows "Auctions"
+PASS [J3 navbar] nav shows "Auto Services"
+PASS [J3 navbar] nav shows "Escrow"
+PASS [J3 navbar] nav shows "Support"
+PASS [J3 navbar] nav shows "Sell Vehicle"
+PASS [J3 navbar] Sell Vehicle opens the sell/sign-in flow (no crash)
+PASS [J4 search] a keyword search reaches the real /api/cars endpoint with the term
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'SUV', exact: true }).first()[22m
+
+    at /home/claude/p13/scripts/browser-journeys-mi02.mjs:75:72 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'SUV', exact: true }).first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

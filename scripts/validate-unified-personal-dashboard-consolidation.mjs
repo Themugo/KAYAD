@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const app = read('src/App.tsx');
 const hub = read('src/components/DashboardHub.tsx');
@@ -26,7 +29,7 @@ const checks = [
   ['Saved vehicles use one canonical session-masked collection', /useVehicleCollections\(vehicles/.test(read('src/App.tsx')) && /savedVehicles=\{savedVehiclesList\}/.test(hub) && /savedVehiclesSessionUserId === userId/.test(buyer) && !/getFavorites\(\)/.test(buyer)],
   ['Participant escrow summary is loaded once for the unified dashboard and reused in Deals', /getMyEscrowOverview\(\)/.test(hub) && /escrowOverview=\{personalEscrowOverview\}/.test(hub) && /initialData=\{escrowOverview\}/.test(buyer) && /initialDataLoading/.test(read('src/features/escrow/ParticipantEscrowDesk.tsx'))],
   ['Personal selling is email-verification gated without a separate seller application', /isEmailVerified/.test(seller) && /Verify your email to publish a vehicle/.test(seller) && !/applyForPrivateSelling/.test(seller)],
-  ['Personal navigation has one five-item dock and Sell opens Create Listing in-dashboard', /aria-label="Personal account navigation"/.test(dock) && /dashboard:create-listing/.test(dock) && /personalDestinations/.test(app) && /chat: 'dashboard:messages'/.test(app)],
+  ['Personal navigation has one five-item dock and Sell (menu) opens Create Listing in-dashboard', /aria-label="Personal account navigation"/.test(dock) && /dashboard:create-listing/.test(navbarSrc) && /personalDestinations/.test(app) && /chat: 'dashboard:messages'/.test(app)],
   ['Business accounts remain separate and dealership membership stays in the personal shell as an external workspace', /dealership-workspace/.test(hub) && /DealerDashboard/.test(app)],
   ['Four public registration account types: Personal, Dealer and the two canonical Auto Services businesses (no legacy individual inspector/mechanic type)', /Personal account/.test(registration) && /Dealer/.test(registration) && /Garage & Automotive Services Business/.test(registration) && /Vehicle Inspection Business/.test(registration) && !/Inspector or mechanic/.test(registration)],
   ['Legacy broker role no longer receives a separate seller dashboard', !/broker:\{title:'Seller Dashboard'/.test(hub) && /data-kayad-legacy-account-notice/.test(hub)],

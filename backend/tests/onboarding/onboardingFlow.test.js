@@ -29,7 +29,7 @@ jest.unstable_mockModule("../../models/PlatformConfig.js", () => ({ default: { f
 jest.unstable_mockModule("../../services/notification.service.js", () => ({ sendNotification }));
 jest.unstable_mockModule("../../services/communicationGateway.service.js", () => ({ deliver, sendUserCommunication: jest.fn(async () => ({})) }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
-jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => sbChain() }), isSupabaseConnected: () => true }));
+jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => sbChain(), rpc: async () => ({ data: { granted: true }, error: null }) }), isSupabaseConnected: () => true }));
 jest.unstable_mockModule("../../services/dealerSubscription.service.js", () => ({ getDealerEntitlement: jest.fn(), assertDealerCanCreateListing: entitlement }));
 jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(), deleteImage: jest.fn() }));
 jest.unstable_mockModule("../../middleware/upload.js", () => ({ cleanupFiles: jest.fn() }));

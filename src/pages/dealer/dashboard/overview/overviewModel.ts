@@ -53,7 +53,7 @@ export function delta(current: number | null | undefined, previous: number | nul
 }
 
 export type DonutSegment = { key: string; label: string; count: number; percent: number; color: string };
-export const STATUS_COLORS: Record<string, string> = { published: '#0A9F78', pending: '#F5B82E', sold: '#8B5CF6', draft: '#94A3B8', paused: '#5B7C99', reserved: '#2E90FA' };
+export const STATUS_COLORS: Record<string, string> = { published: '#0A9F78', pending: '#F5B82E', sold: '#176B87', draft: '#94A3B8', paused: '#5B7C99', reserved: '#2E90FA' };
 /** Distribution of the dealer's own listings by status. Segments with 0 are dropped; percentages are whole numbers of the total. */
 export function inventorySegments(l: NonNullable<CommandCentreData['listings']> | undefined): { total: number; segments: DonutSegment[] } {
   if (!l) return { total: 0, segments: [] };

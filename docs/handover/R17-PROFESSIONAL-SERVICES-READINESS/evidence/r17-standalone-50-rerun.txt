@@ -1,0 +1,196 @@
+PASS vite dev server starts
+PASS workspace/owner @320px: content and role-specific controls are correct
+PASS workspace/owner @320px: no horizontal overflow
+PASS workspace/owner @320px: touch targets are at least 40px high
+PASS workspace/owner @320px: no uncaught page errors
+PASS workspace/owner @360px: content and role-specific controls are correct
+PASS workspace/owner @360px: no horizontal overflow
+PASS workspace/owner @360px: touch targets are at least 40px high
+PASS workspace/owner @360px: no uncaught page errors
+PASS workspace/owner @390px: content and role-specific controls are correct
+PASS workspace/owner @390px: no horizontal overflow
+PASS workspace/owner @390px: touch targets are at least 40px high
+PASS workspace/owner @390px: no uncaught page errors
+PASS workspace/owner @430px: content and role-specific controls are correct
+PASS workspace/owner @430px: no horizontal overflow
+PASS workspace/owner @430px: touch targets are at least 40px high
+PASS workspace/owner @430px: no uncaught page errors
+PASS workspace/owner @768px: content and role-specific controls are correct
+PASS workspace/owner @768px: no horizontal overflow
+PASS workspace/owner @768px: touch targets are at least 40px high
+PASS workspace/owner @768px: no uncaught page errors
+PASS workspace/owner @1024px: content and role-specific controls are correct
+PASS workspace/owner @1024px: no horizontal overflow
+PASS workspace/owner @1024px: touch targets are at least 40px high
+PASS workspace/owner @1024px: no uncaught page errors
+PASS workspace/owner @1280px: content and role-specific controls are correct
+PASS workspace/owner @1280px: no horizontal overflow
+PASS workspace/owner @1280px: touch targets are at least 40px high
+PASS workspace/owner @1280px: no uncaught page errors
+PASS workspace/owner @1440px: content and role-specific controls are correct
+PASS workspace/owner @1440px: no horizontal overflow
+PASS workspace/owner @1440px: touch targets are at least 40px high
+PASS workspace/owner @1440px: no uncaught page errors
+PASS workspace/mechanic @320px: content and role-specific controls are correct
+PASS workspace/mechanic @320px: no horizontal overflow
+PASS workspace/mechanic @320px: touch targets are at least 40px high
+PASS workspace/mechanic @320px: no uncaught page errors
+PASS workspace/mechanic @360px: content and role-specific controls are correct
+PASS workspace/mechanic @360px: no horizontal overflow
+PASS workspace/mechanic @360px: touch targets are at least 40px high
+PASS workspace/mechanic @360px: no uncaught page errors
+PASS workspace/mechanic @390px: content and role-specific controls are correct
+PASS workspace/mechanic @390px: no horizontal overflow
+PASS workspace/mechanic @390px: touch targets are at least 40px high
+PASS workspace/mechanic @390px: no uncaught page errors
+PASS workspace/mechanic @430px: content and role-specific controls are correct
+PASS workspace/mechanic @430px: no horizontal overflow
+PASS workspace/mechanic @430px: touch targets are at least 40px high
+PASS workspace/mechanic @430px: no uncaught page errors
+PASS workspace/mechanic @768px: content and role-specific controls are correct
+PASS workspace/mechanic @768px: no horizontal overflow
+PASS workspace/mechanic @768px: touch targets are at least 40px high
+PASS workspace/mechanic @768px: no uncaught page errors
+PASS workspace/mechanic @1024px: content and role-specific controls are correct
+PASS workspace/mechanic @1024px: no horizontal overflow
+PASS workspace/mechanic @1024px: touch targets are at least 40px high
+PASS workspace/mechanic @1024px: no uncaught page errors
+PASS workspace/mechanic @1280px: content and role-specific controls are correct
+PASS workspace/mechanic @1280px: no horizontal overflow
+PASS workspace/mechanic @1280px: touch targets are at least 40px high
+PASS workspace/mechanic @1280px: no uncaught page errors
+PASS workspace/mechanic @1440px: content and role-specific controls are correct
+PASS workspace/mechanic @1440px: no horizontal overflow
+PASS workspace/mechanic @1440px: touch targets are at least 40px high
+PASS workspace/mechanic @1440px: no uncaught page errors
+PASS customer/owner @320px: content and role-specific controls are correct
+PASS customer/owner @320px: no horizontal overflow
+PASS customer/owner @320px: touch targets are at least 40px high
+PASS customer/owner @320px: no uncaught page errors
+PASS customer/owner @360px: content and role-specific controls are correct
+PASS customer/owner @360px: no horizontal overflow
+PASS customer/owner @360px: touch targets are at least 40px high
+PASS customer/owner @360px: no uncaught page errors
+PASS customer/owner @390px: content and role-specific controls are correct
+PASS customer/owner @390px: no horizontal overflow
+PASS customer/owner @390px: touch targets are at least 40px high
+PASS customer/owner @390px: no uncaught page errors
+PASS customer/owner @430px: content and role-specific controls are correct
+PASS customer/owner @430px: no horizontal overflow
+PASS customer/owner @430px: touch targets are at least 40px high
+PASS customer/owner @430px: no uncaught page errors
+PASS customer/owner @768px: content and role-specific controls are correct
+PASS customer/owner @768px: no horizontal overflow
+PASS customer/owner @768px: touch targets are at least 40px high
+PASS customer/owner @768px: no uncaught page errors
+PASS customer/owner @1024px: content and role-specific controls are correct
+PASS customer/owner @1024px: no horizontal overflow
+PASS customer/owner @1024px: touch targets are at least 40px high
+PASS customer/owner @1024px: no uncaught page errors
+PASS customer/owner @1280px: content and role-specific controls are correct
+PASS customer/owner @1280px: no horizontal overflow
+PASS customer/owner @1280px: touch targets are at least 40px high
+PASS customer/owner @1280px: no uncaught page errors
+PASS customer/owner @1440px: content and role-specific controls are correct
+PASS customer/owner @1440px: no horizontal overflow
+PASS customer/owner @1440px: touch targets are at least 40px high
+PASS customer/owner @1440px: no uncaught page errors
+PASS form/owner @320px: content and role-specific controls are correct
+PASS form/owner @320px: no horizontal overflow
+PASS form/owner @320px: touch targets are at least 40px high
+PASS form/owner @320px: no uncaught page errors
+PASS form/owner @360px: content and role-specific controls are correct
+PASS form/owner @360px: no horizontal overflow
+PASS form/owner @360px: touch targets are at least 40px high
+PASS form/owner @360px: no uncaught page errors
+PASS form/owner @390px: content and role-specific controls are correct
+PASS form/owner @390px: no horizontal overflow
+PASS form/owner @390px: touch targets are at least 40px high
+PASS form/owner @390px: no uncaught page errors
+PASS form/owner @430px: content and role-specific controls are correct
+PASS form/owner @430px: no horizontal overflow
+PASS form/owner @430px: touch targets are at least 40px high
+PASS form/owner @430px: no uncaught page errors
+PASS form/owner @768px: content and role-specific controls are correct
+PASS form/owner @768px: no horizontal overflow
+PASS form/owner @768px: touch targets are at least 40px high
+PASS form/owner @768px: no uncaught page errors
+PASS form/owner @1024px: content and role-specific controls are correct
+PASS form/owner @1024px: no horizontal overflow
+PASS form/owner @1024px: touch targets are at least 40px high
+PASS form/owner @1024px: no uncaught page errors
+PASS form/owner @1280px: content and role-specific controls are correct
+PASS form/owner @1280px: no horizontal overflow
+PASS form/owner @1280px: touch targets are at least 40px high
+PASS form/owner @1280px: no uncaught page errors
+PASS form/owner @1440px: content and role-specific controls are correct
+PASS form/owner @1440px: no horizontal overflow
+PASS form/owner @1440px: touch targets are at least 40px high
+PASS form/owner @1440px: no uncaught page errors
+PASS professional/owner @320px: content and role-specific controls are correct
+PASS professional/owner @320px: no horizontal overflow
+PASS professional/owner @320px: touch targets are at least 40px high
+PASS professional/owner @320px: no uncaught page errors
+PASS professional/owner @360px: content and role-specific controls are correct
+PASS professional/owner @360px: no horizontal overflow
+PASS professional/owner @360px: touch targets are at least 40px high
+PASS professional/owner @360px: no uncaught page errors
+PASS professional/owner @390px: content and role-specific controls are correct
+PASS professional/owner @390px: no horizontal overflow
+PASS professional/owner @390px: touch targets are at least 40px high
+PASS professional/owner @390px: no uncaught page errors
+PASS professional/owner @430px: content and role-specific controls are correct
+PASS professional/owner @430px: no horizontal overflow
+PASS professional/owner @430px: touch targets are at least 40px high
+PASS professional/owner @430px: no uncaught page errors
+PASS professional/owner @768px: content and role-specific controls are correct
+PASS professional/owner @768px: no horizontal overflow
+PASS professional/owner @768px: touch targets are at least 40px high
+PASS professional/owner @768px: no uncaught page errors
+PASS professional/owner @1024px: content and role-specific controls are correct
+PASS professional/owner @1024px: no horizontal overflow
+PASS professional/owner @1024px: touch targets are at least 40px high
+PASS professional/owner @1024px: no uncaught page errors
+PASS professional/owner @1280px: content and role-specific controls are correct
+PASS professional/owner @1280px: no horizontal overflow
+PASS professional/owner @1280px: touch targets are at least 40px high
+PASS professional/owner @1280px: no uncaught page errors
+PASS professional/owner @1440px: content and role-specific controls are correct
+PASS professional/owner @1440px: no horizontal overflow
+PASS professional/owner @1440px: touch targets are at least 40px high
+PASS professional/owner @1440px: no uncaught page errors
+PASS admin/owner @320px: content and role-specific controls are correct
+PASS admin/owner @320px: no horizontal overflow
+PASS admin/owner @320px: touch targets are at least 40px high
+PASS admin/owner @320px: no uncaught page errors
+PASS admin/owner @360px: content and role-specific controls are correct
+PASS admin/owner @360px: no horizontal overflow
+PASS admin/owner @360px: touch targets are at least 40px high
+PASS admin/owner @360px: no uncaught page errors
+PASS admin/owner @390px: content and role-specific controls are correct
+PASS admin/owner @390px: no horizontal overflow
+PASS admin/owner @390px: touch targets are at least 40px high
+PASS admin/owner @390px: no uncaught page errors
+PASS admin/owner @430px: content and role-specific controls are correct
+PASS admin/owner @430px: no horizontal overflow
+PASS admin/owner @430px: touch targets are at least 40px high
+PASS admin/owner @430px: no uncaught page errors
+PASS admin/owner @768px: content and role-specific controls are correct
+PASS admin/owner @768px: no horizontal overflow
+PASS admin/owner @768px: touch targets are at least 40px high
+PASS admin/owner @768px: no uncaught page errors
+PASS admin/owner @1024px: content and role-specific controls are correct
+PASS admin/owner @1024px: no horizontal overflow
+PASS admin/owner @1024px: touch targets are at least 40px high
+PASS admin/owner @1024px: no uncaught page errors
+PASS admin/owner @1280px: content and role-specific controls are correct
+PASS admin/owner @1280px: no horizontal overflow
+PASS admin/owner @1280px: touch targets are at least 40px high
+PASS admin/owner @1280px: no uncaught page errors
+PASS admin/owner @1440px: content and role-specific controls are correct
+PASS admin/owner @1440px: no horizontal overflow
+PASS admin/owner @1440px: touch targets are at least 40px high
+PASS admin/owner @1440px: no uncaught page errors
+PASS keyboard: ArrowRight moves to the next tab and selects it
+
+50_r16_portals_browser: 194/194 passed

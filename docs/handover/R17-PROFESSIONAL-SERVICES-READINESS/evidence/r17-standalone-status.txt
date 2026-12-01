@@ -1,0 +1,3 @@
+45_auto_services_registration_browser rc=0
+48_inspection_discovery_browser rc=0
+50_r16_portals_browser rc=1

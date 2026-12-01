@@ -848,11 +848,6 @@
     max-width: 100%;
   }
 
-  .kayad-mobile-bottom-nav {
-    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
-  }
-
-  .kayad-mobile-bottom-nav__item,
   .kayad-homepage .kayad-vehicle-card button,
   .kayad-homepage .kayad-market-toolbar button,
   .kayad-homepage .kayad-market-toolbar select,
@@ -860,7 +855,6 @@
     min-height: 44px;
   }
 
-  .kayad-mobile-bottom-nav__item:focus-visible,
   .kayad-homepage button:focus-visible,
   .kayad-homepage a:focus-visible,
   .kayad-homepage select:focus-visible,
@@ -871,24 +865,6 @@
 }
 
 @media (max-width: 359px) {
-  .kayad-mobile-bottom-nav {
-    left: 5px;
-    right: 5px;
-    gap: 2px;
-    padding: 5px;
-  }
-
-  .kayad-mobile-bottom-nav__item {
-    min-height: 44px;
-    gap: 2px;
-    font-size: 8px;
-    letter-spacing: 0;
-  }
-
-  .kayad-mobile-bottom-nav__icon {
-    width: 24px;
-    height: 24px;
-  }
 
   .kayad-homepage .kayad-home-category-strip {
     max-width: 100%;
@@ -914,13 +890,6 @@
 
   .kayad-homepage [data-testid="inventory-grid"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kayad-mobile-bottom-nav__item,
-  .kayad-mobile-bottom-nav__icon {
-    transition: none !important;
   }
 }
 

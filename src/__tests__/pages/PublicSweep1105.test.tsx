@@ -14,7 +14,8 @@ afterEach(cleanup);
 
 describe('known routes and 404', () => {
   it.each(['/', '/login', '/register', '/terms', '/privacy', '/auction/abc', '/cars/1', '/admin/cars', '/dealer/auction-operations/9', '/support', '/saved/'])('%s is served', (p) => expect(isKnownPath(p)).toBe(true));
-  it.each(['/about', '/contact', '/faq', '/does-not-exist', '/showroom', '/random/deep/path'])('%s is not found', (p) => expect(isKnownPath(p)).toBe(false));
+  it.each(['/careers', '/contact', '/faq', '/does-not-exist', '/showroom', '/random/deep/path'])('%s is not found', (p) => expect(isKnownPath(p)).toBe(false));
+  it.each(['/about', '/how-it-works'])('%s is a known public page', (p) => expect(isKnownPath(p)).toBe(true));
   it('advertises the showroom storefront only as the implemented /showroom/:id path', () => {
     const robots = readFileSync('public/robots.txt', 'utf8');
     expect(robots).toMatch(/^Allow:\s*\/showroom\/\s*$/m);

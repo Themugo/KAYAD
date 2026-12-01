@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const nav = read('src/components/MobileBottomNav.tsx');
 const navCss = read('src/styles/kayad-navigation.css');
@@ -8,14 +11,14 @@ const card = read('src/components/VehicleCard.tsx');
 const routes = read('src/components/navigation/navConfig.ts');
 const brand = read('src/styles/kayad-navigation.css') + read('src/index.css');
 const checks = [
-  ['Unified personal-account dock exposes Home, Search, Sell, Messages and Account', ['home','search','sell','messages','account'].every(k => nav.includes(`key: '${k}'`))],
+  ['Unified personal-account dock exposes Home, Buy/Sell, Auctions, Services and Account', ['home','buysell','auctions','services','account'].every(k => nav.includes(`key: '${k}'`))],
   ['Search shortcut reuses the canonical marketplace results surface', /onNavigate\('marketplace'\); scrollToResults\(\)/.test(nav)],
-  ['Sell shortcut opens the unified create-listing section', /onNavigate\('dashboard:create-listing'\)/.test(nav)],
-  ['Messages shortcut reuses the existing authenticated chat route', /onNavigate\('chat'\)/.test(nav)],
+  ['Sell Vehicle (menu) opens the unified create-listing section', /dashboard:create-listing/.test(navbarSrc)],
+  ['Messages (menu) reuses the existing authenticated chat route', /handleNavSelect\('chat'\)/.test(navbarSrc)],
   ['Account shortcut opens the unified account section', /onNavigate\('dashboard:account'\)/.test(nav)],
   ['Personal account identity uses one shared dock regardless of account role', !nav.includes('DealerBottomNav') && !nav.includes('BuyerBottomNav') && !nav.includes("authUser?.role === 'dealer'")],
-  ['Sell shortcut serves the same personal account (capability gate lives in the selling section; dealers keep their own navigation)', /onNavigate\('dashboard:create-listing'\)/.test(nav) && nav.includes('Dealer organizations retain their own')],
-  ['Unified dock retains safe-area-aware content clearance', nav.includes('env(safe-area-inset-bottom)') && nav.includes('104px')],
+  ['Dealer organizations keep their own navigation (no personal dock for dealers); the menu Add Vehicle action serves dealers', nav.includes('Dealer organizations retain their own') && navbarSrc.includes("dealer:inventory:new")],
+  ['Unified dock retains safe-area-aware content clearance', nav.includes('env(safe-area-inset-bottom)') && nav.includes('72px') && menuCss.includes('env(safe-area-inset-bottom)')],
   ['Desktop marketplace layout has a dedicated responsive shell', page.includes('kayad-market-layout') && css.includes('.kayad-homepage .kayad-market-layout')],
   ['Desktop hero uses the approved dark navy/teal treatment', css.includes('linear-gradient(112deg, rgba(4,31,43,.96), rgba(7,65,75,.91))')],
   ['Mobile hero uses matching dark brand treatment', css.includes('linear-gradient(125deg,#062E3A 0%,#084957 70%,#087A78 100%)')],

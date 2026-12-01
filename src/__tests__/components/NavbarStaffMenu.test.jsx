@@ -127,11 +127,11 @@ describe('mobile drawer keeps what the person expanded while account data finish
     const { rerender } = render(ui('dashboard'));
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const toggle = [...drawer.querySelectorAll('button[aria-expanded="false"]')].find((b) => /^Expand .* links$/.test(b.getAttribute('aria-label') || ''));
+    const toggle = drawer.querySelector('.kmm-row[aria-expanded="false"]');
     expect(toggle).toBeTruthy();
-    const name = toggle.getAttribute('aria-label').replace(/^Expand /, '');
+    const controls = toggle.getAttribute('aria-controls');
     fireEvent.click(toggle);
-    const isOpen = () => !!screen.getByRole('dialog').querySelector(`button[aria-label="Collapse ${name}"][aria-expanded="true"]`);
+    const isOpen = () => screen.getByRole('dialog').querySelector(`.kmm-row[aria-controls="${controls}"]`)?.getAttribute('aria-expanded') === 'true';
     expect(isOpen()).toBe(true);
     // The account finishes loading and the shell re-renders with a different active destination.
     rerender(ui('marketplace'));

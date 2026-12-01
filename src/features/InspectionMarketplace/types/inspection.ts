@@ -61,6 +61,8 @@ export interface InspectionProvider {
   /** True/false only when the provider travels, has a stored radius and a distance could be computed; otherwise null. */
   withinServiceRadius?: boolean | null;
   team?: { confirmedMembers: number };
+  /** R17: visibility is not capacity. A listed business may have no eligible professional; then it must not look available. */
+  availability?: { acceptingAssignments: boolean; message: string | null };
   packages?: InspectionPackage[];
   startingPrice?: number | null;
   branches?: Branch[];

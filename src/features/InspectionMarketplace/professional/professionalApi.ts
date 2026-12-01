@@ -15,6 +15,7 @@ export const professionalApi = {
   removeQualification: async (p: Profession, id: string) => unwrap<{ removed: boolean }>(await http.delete(`/v1/professionals/me/${p}/qualifications/${id}`)),
   submit: async (p: Profession) => unwrap<unknown>(await http.post(`/v1/professionals/me/${p}/submit`, {})),
   // governance (administrator only; the server enforces it)
+  adminAttention: async () => unwrap<{ items: Array<{ kind: 'inspection_booking' | 'garage_job'; workId: string; providerId: string; profession: Profession; workStatus: string; profileStatus: string; reason: string }>; total: number }>(await http.get('/admin/professional-verification/attention')),
   adminQueue: async (params: { status?: string; profession?: Profession } = {}) => unwrap<{ items: Profile[] }>(await http.get('/admin/professional-verification', { params })),
   adminGet: async (id: string) => unwrap<Profile>(await http.get(`/admin/professional-verification/${id}`)),
   adminDecide: async (id: string, decision: ProfDecision, reason?: string) => unwrap<unknown>(await http.post(`/admin/professional-verification/${id}/decision`, { decision, reason })),

@@ -14,8 +14,9 @@
 //  * Public rows never contain coordinates, documents, review notes or evidence.
 // ============================================================
 
+import { capacitiesFor, publicAvailability } from '../../professionals/capacity.js';
 import { getSupabase } from '../../utils/supabase.js';
-import { getBusinessModel, isCanonicalBusinessType } from '../config/businessModels.js';
+import { getBusinessModel, isCanonicalBusinessType, CANONICAL_BUSINESS_CODES } from '../config/businessModels.js';
 import { isHighRiskCategory, isValidCategory, isValidSubcategory, isValidPowertrain } from '../config/serviceTaxonomy.js';
 
 const PROVIDER_COLUMNS = [
@@ -29,8 +30,13 @@ const PROVIDER_COLUMNS = [
 
 const CANDIDATE_LIMIT = 500;
 
+/**
+ * R16B (owner decision 2): the ONLY things published publicly are eligible, verified, ACTIVE businesses of one of the two canonical
+ * models (Vehicle Inspection Business, Garage & Automotive Services Business). Individual inspectors and mechanics are never published on
+ * their own; a future opt-in professional directory would need explicit consent and privacy controls (docs/handover, doc 10).
+ */
 export const isEligibleProviderRow = (p) =>
-  Boolean(p) && p.status === 'active' && p.verification_status === 'verified' && p.lifecycle_stage === 'ACTIVE';
+  Boolean(p) && p.status === 'active' && p.verification_status === 'verified' && p.lifecycle_stage === 'ACTIVE' && isCanonicalBusinessType(p.business_type);
 
 const toRad = (d) => (d * Math.PI) / 180;
 export function haversineKm(lat1, lon1, lat2, lon2) {
@@ -98,6 +104,7 @@ export async function searchEligibleProviders(raw = {}) {
     .eq('status', 'active')
     .eq('verification_status', 'verified')
     .eq('lifecycle_stage', 'ACTIVE')
+    .in('business_type', CANONICAL_BUSINESS_CODES)
     .limit(CANDIDATE_LIMIT);
   if (f.country) q = q.eq('country', f.country);
   if (f.county) q = q.ilike('county', escapeLike(f.county));
@@ -168,7 +175,9 @@ export async function searchEligibleProviders(raw = {}) {
 
   const total = rows.length;
   const start = (f.page - 1) * f.limit;
-  const items = rows.slice(start, start + f.limit).map(({ p, caps, distanceKm, withinServiceRadius }) => toPublicItem(p, caps, distanceKm, withinServiceRadius));
+  const pageRows = rows.slice(start, start + f.limit);
+  const capacity = await capacitiesFor(pageRows.map((r) => r.p.id));   // R17: one shared calculation, one round trip per page
+  const items = pageRows.map(({ p, caps, distanceKm, withinServiceRadius }) => ({ ...toPublicItem(p, caps, distanceKm, withinServiceRadius), availability: publicAvailability(capacity.get(p.id) || 0, p.business_type) }));
   return { items, total, page: f.page, limit: f.limit, totalPages: Math.ceil(total / f.limit) };
 }
 

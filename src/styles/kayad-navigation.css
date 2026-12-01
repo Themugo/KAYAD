@@ -77,16 +77,6 @@
 @media(min-width:1280px){.kayad-signin{font-size:12px;padding:0 15px}.kayad-cta{padding:0 16px}}
 
 /* Mobile drawer — grouped destinations from the same canonical config. */
-.kayad-drawer-group{margin-bottom:8px;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:rgba(255,255,255,.05);overflow:hidden}
-.kayad-drawer-group__head{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;color:rgba(255,255,255,.9);text-decoration:none;font-size:13px;font-weight:800}
-.kayad-drawer-group__head.is-active{background:#0F5968;color:#fff}
-.kayad-drawer-group__icon{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:11px;background:#0A4150;color:#7BD9CF}
-.kayad-drawer-group__head.is-active .kayad-drawer-group__icon{background:#DDF4F0;color:var(--kn-ink)}
-.kayad-drawer-group__links{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
-.kayad-drawer-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.82);font-size:11px;font-weight:700;text-decoration:none}
-.kayad-drawer-chip:hover{background:rgba(255,255,255,.12)}
-.kayad-drawer-chip[aria-current="page"]{background:#8ee7da;border-color:#8ee7da;color:#063b46}
-.kayad-drawer-group__head:focus-visible,.kayad-drawer-chip:focus-visible{outline:2px solid #8ee7da;outline-offset:-2px}
 
 /* Ticker relationship: a thin teal rule ties the notice strip to the header
    without altering its admin-controlled content, colours or height. */
@@ -97,26 +87,6 @@
 
 /* Stage 23 — mobile navigation cohesion and icon legibility. One drawer surface,
    consistent destination cards, and no floating dock over an open menu. */
-.kayad-mobile-menu { z-index: 120 !important; }
-.kayad-mobile-menu__surface { border-radius: 0 0 24px 24px; }
-.kayad-mobile-drawer-primary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-items:stretch; }
-.kayad-mobile-drawer-primary .kayad-drawer-group { min-width:0; margin:0; border:1px solid rgba(189,229,222,.15); border-radius:17px; background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.035)); box-shadow:inset 0 1px 0 rgba(255,255,255,.035); }
-.kayad-mobile-drawer-primary .kayad-drawer-group:has(.kayad-drawer-group__head[href*="support"]) { grid-column:1/-1; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height:68px; height:100%; gap:9px; padding:10px; align-items:center; font-size:12px; line-height:1.25; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__head > span:nth-child(2) { overflow-wrap:anywhere; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon { width:36px;height:36px;border:1px solid rgba(123,217,207,.12);border-radius:12px;background:#0A4150;color:#8DE4DB; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active { background:linear-gradient(135deg,#176B87,#0F5968); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__head > svg:last-child { width:14px;height:14px;flex:0 0 auto; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__links { padding:0 9px 10px; display:grid;grid-template-columns:1fr;gap:6px; }
-.kayad-drawer-chip { min-width:0; min-height:38px; gap:8px; border-radius:11px; padding:7px 9px; line-height:1.25; overflow-wrap:anywhere; }
-.kayad-drawer-chip__icon { width:15px;height:15px;flex:0 0 auto;color:#8DE4DB; }
-.kayad-drawer-chip[aria-current="page"] .kayad-drawer-chip__icon { color:#063b46; }
-.kayad-mobile-menu__surface section { scroll-margin-block:12px; }
-.kayad-mobile-menu__surface button:focus-visible,.kayad-mobile-menu__surface a:focus-visible { outline:2px solid #8DE4DB;outline-offset:2px; }
-body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav,
-body.kayad-mobile-menu-is-open .mobile-bottom-nav,
-body.kayad-mobile-menu-is-open .bottom-nav,
-body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] { opacity:0!important;visibility:hidden!important;pointer-events:none!important; }
 @media(max-width:380px) {
   .kayad-header__bar { gap:7px; padding-inline:9px; }
   .kayad-brand { gap:6px; max-width:42%; }
@@ -125,97 +95,13 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
   .kayad-brand__ea { font-size:8px;padding:2px 5px; }
   .kayad-cta { min-height:44px;padding-inline:9px;gap:5px;font-size:11px; }
   .kayad-hamburger { width:42px;height:44px; }
-  .kayad-mobile-drawer-primary { gap:7px; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height:64px;padding:8px;gap:7px;font-size:11px; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group__icon { width:32px;height:32px; }
-}
-@media(max-width:340px) {
-  .kayad-mobile-drawer-primary { grid-template-columns:minmax(0,1fr); }
-  .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height:52px; }
-}
-@media(min-width:640px) and (max-width:1023px) {
-  .kayad-mobile-drawer-primary { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media(prefers-reduced-motion:reduce) {
-  .kayad-mobile-menu,.kayad-drawer-group,.kayad-drawer-chip { animation:none!important;transition:none!important; }
 }
 
 /* Stage 29: semantic mobile icon colors. Icons remain real Lucide vectors;
    color communicates destination, while shape and labels preserve clarity. */
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--marketplace { color:#55D9C8;background:linear-gradient(145deg,#0C5262,#0A3D4A); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--auction { color:#8DE5D7;background:linear-gradient(145deg,#12576D,#0A3340); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--inspection { color:#77E0B5;background:linear-gradient(145deg,#145C50,#0B443F); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--escrow { color:#8DCBFF;background:linear-gradient(145deg,#174E76,#123C5A); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--support { color:#C5B6FF;background:linear-gradient(145deg,#443D72,#302C54); }
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon--finance { color:#9AE6A3;background:linear-gradient(145deg,#275B3E,#1D4630); }
-.kayad-mobile-drawer-primary .kayad-drawer-chip__icon--auction { color:#8DE5D7; }
-.kayad-mobile-drawer-primary .kayad-drawer-chip__icon--inspection { color:#77E0B5; }
-.kayad-mobile-drawer-primary .kayad-drawer-chip__icon--marketplace { color:#55D9C8; }
-.kayad-mobile-drawer-primary .kayad-drawer-chip__icon--escrow { color:#8DCBFF; }
-.kayad-mobile-drawer-primary .kayad-drawer-chip__icon--support { color:#C5B6FF; }
 
 /* Stage 32 — compact premium mobile drawer and non-duplicated dock.
    The top hamburger remains the single menu opener; the bottom dock uses Saved. */
-.kayad-mobile-drawer-primary {
-  align-items: start;
-  grid-auto-rows: auto;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group {
-  align-self: start;
-  height: auto;
-  min-height: 0;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(255,255,255,.085), rgba(255,255,255,.035));
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head {
-  height: auto;
-  min-height: 58px;
-  padding: 9px 10px;
-  gap: 8px;
-  font-size: 12px;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active {
-  background: linear-gradient(135deg, rgba(23,107,135,.95), rgba(15,89,104,.95));
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__links {
-  padding: 0 9px 9px;
-  gap: 5px;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-chip {
-  min-height: 38px;
-  border-radius: 11px;
-  background: rgba(4, 35, 44, .42);
-  border-color: rgba(189,229,222,.13);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-chip:hover {
-  background: rgba(19,184,166,.12);
-  border-color: rgba(141,228,219,.35);
-}
-.kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child {
-  margin-bottom: 10px;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group:active { transform: scale(.99); }
-.kayad-mobile-bottom-nav__item--saved .kayad-mobile-bottom-nav__icon {
-  color: #E58AA0;
-  background: rgba(229,138,160,.11);
-}
-.kayad-mobile-bottom-nav__item--saved.is-active .kayad-mobile-bottom-nav__icon {
-  color: #A52F52;
-  background: #FBE4EB;
-  box-shadow: inset 0 0 0 1px rgba(165,47,82,.16);
-}
-@media(max-width:380px) {
-  .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height: 54px; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .kayad-mobile-drawer-primary .kayad-drawer-group { transition: none; }
-}
 
 /* Stage 33 — master brand lockup. Logo art, business name and descriptor remain
    independent/admin-editable controls, but share one responsive visual system. */
@@ -324,196 +210,41 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
 /* Stage 34 — mobile drawer alignment and control hierarchy. The drawer anchors
    directly beneath the visible navigation bar; the public dock never floats
    above modal navigation, and narrow phones use a clear vertical destination list. */
-.kayad-mobile-menu { z-index: 140 !important; }
-.kayad-mobile-menu__surface { border-radius: 26px 26px 0 0 !important; border-top: 1px solid rgba(141,228,219,.24); }
-.kayad-mobile-menu__surface > div:first-child { flex: 0 0 6px; background: rgba(3,30,39,.72); }
-.kayad-mobile-menu__surface > div:first-child span { width: 42px; background: rgba(189,229,222,.42); }
-.kayad-mobile-menu__surface > div:nth-child(2) { padding-top: 14px; }
-body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav,
-body.kayad-mobile-menu-is-open .mobile-bottom-nav,
-body.kayad-mobile-menu-is-open .bottom-nav,
-body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
-  display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
-}
-.kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child {
-  display: grid; grid-template-columns: 1fr; gap: 3px; align-items: start; margin-bottom: 10px;
-}
-.kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child > span:last-child {
-  font-size: 11px; line-height: 1.45; color: rgba(255,255,255,.58);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group {
-  border-color: rgba(189,229,222,.17);
-  background: linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 5px 14px rgba(10,51,64,.06);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height: 56px; }
-.kayad-mobile-drawer-primary .kayad-drawer-chip { background: rgba(3,30,39,.38); }
-.kayad-mobile-menu__surface section:first-child { border-radius: 20px; }
-.kayad-mobile-menu__surface section:first-child button { min-height: 42px; font-size: 11px; }
-@media (max-width: 479px) {
-  .kayad-mobile-drawer-primary { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group { width: 100%; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group:has(.kayad-drawer-group__head[href*="support"]) { grid-column: auto; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height: 54px; padding: 8px 11px; font-size: 12px; }
-  .kayad-mobile-drawer-primary .kayad-drawer-group__links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .kayad-mobile-drawer-primary .kayad-drawer-chip { min-height: 40px; padding: 7px 9px; font-size: 10px; }
-  .kayad-mobile-menu__surface { border-radius: 22px 22px 0 0 !important; }
-}
-@media (max-width: 340px) {
-  .kayad-mobile-drawer-primary .kayad-drawer-group__links { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kayad-mobile-menu, .kayad-mobile-drawer-primary .kayad-drawer-group { animation: none !important; transition: none !important; }
-}
 
 /* ── Premium mobile menu refinement ─────────────────────────────────────────
    Fixes the unreadable active chip (dark text on a dark tile, e.g. "Browse vehicles"),
    lifts tiny 9-10px text to a readable size, and gives the drawer a clear hierarchy:
    account card → destinations → personal shortcuts → primary action. */
-.kayad-mobile-menu__surface {
-  background:
-    radial-gradient(120% 60% at 100% 0%, rgba(19,184,166,.10), transparent 55%),
-    linear-gradient(180deg, #08333F 0%, #062A35 100%) !important;
-}
-.kayad-mobile-menu__surface > div:first-child span { width: 44px; height: 4px; }
 
 /* Account card */
-.kayad-mobile-menu__surface section:first-child {
-  border-radius: 22px;
-  border: 1px solid rgba(141,228,219,.22);
-  background: linear-gradient(150deg, rgba(19,184,166,.14), rgba(255,255,255,.04));
-  box-shadow: 0 10px 28px rgba(10,51,64,.18), inset 0 1px 0 rgba(255,255,255,.06);
-}
-.kayad-mobile-menu__surface section:first-child p { color: #fff; }
-.kayad-mobile-menu__surface section:first-child p + p { color: rgba(255,255,255,.72); font-size: 12px; line-height: 1.5; }
-.kayad-mobile-menu__surface section:first-child > div + button,
-.kayad-mobile-menu__surface section:first-child > button {
-  min-height: 48px; font-size: 14px; letter-spacing: .01em;
-  box-shadow: 0 12px 26px rgba(19,184,166,.28);
-}
 
 /* Section labels */
-.kayad-mobile-menu__surface #kayad-drawer-explore { font-size: 11px; letter-spacing: .16em; color: #9FE3DA; }
-.kayad-mobile-menu__surface #kayad-drawer-explore + span { font-size: 11px; color: rgba(255,255,255,.6); }
 
 /* Destination cards */
-.kayad-mobile-drawer-primary .kayad-drawer-group {
-  border-radius: 18px;
-  border-color: rgba(189,229,222,.16);
-  background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
-  box-shadow: 0 6px 18px rgba(10,51,64,.14), inset 0 1px 0 rgba(255,255,255,.05);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head {
-  min-height: 60px; font-size: 14px; font-weight: 800; letter-spacing: .005em; color: #fff;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active {
-  background: linear-gradient(135deg, rgba(19,184,166,.30), rgba(23,107,135,.55));
-  box-shadow: inset 3px 0 0 #43D0C2;
-}
-.kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active .kayad-drawer-group__icon { background: #DDF4F0; color: #0A3340; }
-.kayad-mobile-drawer-primary .kayad-drawer-group__head > svg:last-child { color: #8DE4DB; opacity: .9; }
 
 /* Child links: legible at rest, clearly filled when current */
-.kayad-mobile-drawer-primary .kayad-drawer-chip {
-  min-height: 44px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.92);
-  background: rgba(3,30,39,.42); border: 1px solid rgba(255,255,255,.10);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-chip:hover,
-.kayad-mobile-drawer-primary .kayad-drawer-chip:active { background: rgba(255,255,255,.12); }
-.kayad-mobile-drawer-primary .kayad-drawer-chip[aria-current="page"] {
-  background: #8EE7DA; border-color: #8EE7DA; color: #05343F; font-weight: 800;
-  box-shadow: 0 4px 14px rgba(19,184,166,.28);
-}
-.kayad-mobile-drawer-primary .kayad-drawer-chip[aria-current="page"] .kayad-drawer-chip__icon { color: #05343F; }
-@media (max-width: 359px) { .kayad-mobile-drawer-primary .kayad-drawer-chip { font-size: 12px; } }
 
 /* Personal shortcuts */
-.kayad-drawer-panel { padding: 10px !important; background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.09) !important; }
-.kayad-drawer-panel > span:first-child { font-size: 11px !important; letter-spacing: .16em !important; color: #9FE3DA !important; padding: 2px 6px 8px !important; }
-.kayad-drawer-tile {
-  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
-  min-height: 48px; padding: 0 12px; border-radius: 14px; text-align: left;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);
-  color: rgba(255,255,255,.92); font-size: 13px; font-weight: 700;
-  transition: background .16s ease, transform .16s ease;
-}
-.kayad-drawer-tile:hover, .kayad-drawer-tile:active { background: rgba(255,255,255,.11); }
-.kayad-drawer-tile:active { transform: scale(.985); }
-.kayad-drawer-tile:focus-visible { outline: 2px solid #8EE7DA; outline-offset: 2px; }
-.kayad-drawer-tile svg { width: 18px; height: 18px; color: #7DE0D5; flex: 0 0 auto; }
-.kayad-drawer-tile > span:first-child { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.kayad-drawer-tile > span:last-child:not(:first-child) { margin-left: auto; }
 
 /* Primary action */
 #mobile-cta-sell-car { min-height: 60px; border-radius: 20px; box-shadow: 0 16px 34px rgba(19,184,166,.22); }
 #mobile-cta-sell-car strong { font-size: 15px; }
 #mobile-cta-sell-car small { font-size: 12px; color: rgba(255,255,255,.75); }
-@media (prefers-reduced-motion: reduce) { .kayad-drawer-tile { transition: none; } }
 
 /* ===== Premium mobile menu (final layer) =====
    One authoritative pass over the drawer: calmer surface, compact welcome card, destination
    groups with wrapping pills (about half the height of the previous stacked tiles), a clearly
    readable active state, consistent 44px+ tap targets and tidy section labels. */
-.kayad-mobile-menu__surface {
-  background: radial-gradient(120% 60% at 50% 0%, #0B4252 0%, #062E3A 38%, #04212B 100%) !important;
-  border-top-color: rgba(141,228,219,.28) !important;
-}
-.kayad-mobile-menu__surface > div:first-child { background: transparent !important; padding-top: 8px; }
-.kayad-mobile-menu__surface > div:first-child span { width: 40px !important; height: 4px !important; background: rgba(189,229,222,.38) !important; }
-.kayad-mobile-menu__surface > div:nth-child(2) { padding: 10px 16px max(1.5rem, env(safe-area-inset-bottom)) !important; }
 
 /* Welcome / account card */
-.kayad-mobile-menu__surface section.mb-4:first-child {
-  margin-bottom: 14px !important; padding: 14px !important; border-radius: 20px !important;
-  border: 1px solid rgba(141,228,219,.22) !important;
-  background: linear-gradient(145deg, rgba(19,184,166,.16), rgba(255,255,255,.04)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
-}
-.kayad-mobile-menu__surface section.mb-4:first-child p.text-sm { font-size: 15px; letter-spacing: -.01em; }
-.kayad-mobile-menu__surface section.mb-4:first-child p.mt-0\.5 { font-size: 12px; line-height: 1.4; color: rgba(255,255,255,.68); }
-.kayad-mobile-menu__surface section.mb-4:first-child > button { min-height: 46px !important; margin-top: 12px !important; border-radius: 14px !important; font-size: 14px; }
 
 /* Section labels with a hairline */
-.kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child { display: flex !important; align-items: center; gap: 10px; margin-bottom: 10px !important; }
-.kayad-mobile-menu__surface #kayad-drawer-explore { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: #8EE7DA; white-space: nowrap; }
-.kayad-mobile-menu__surface #kayad-drawer-explore + span { display: none; }
-.kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(141,228,219,.35), transparent); }
 
 /* Destination groups */
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary { grid-template-columns: minmax(0,1fr) !important; gap: 10px !important; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group {
-  border-radius: 18px; border: 1px solid rgba(189,229,222,.14);
-  background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
-  box-shadow: 0 6px 18px rgba(10,51,64,.14);
-}
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group:has(.kayad-drawer-group__head[href*="support"]) { grid-column: auto; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height: 56px; padding: 8px 12px; gap: 12px; font-size: 14px; font-weight: 800; letter-spacing: -.005em; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__icon { width: 38px; height: 38px; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head > svg:last-child { width: 16px; height: 16px; opacity: .7; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active { background: linear-gradient(135deg, rgba(23,107,135,.85), rgba(15,89,104,.85)); box-shadow: inset 3px 0 0 #13B8A6; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__links { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; padding: 2px 12px 12px; }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip {
-  width: auto; min-height: 46px; padding: 6px 11px; gap: 8px; border-radius: 14px;
-  font-size: 12.5px; font-weight: 700; line-height: 1.2; color: rgba(255,255,255,.92);
-  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
-}
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip:active { background: rgba(255,255,255,.16); }
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip[aria-current="page"] {
-  background: #8EE7DA !important; border-color: #8EE7DA !important; color: #04343F !important; font-weight: 800;
-}
-.kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip[aria-current="page"] .kayad-drawer-chip__icon { color: #04343F !important; }
 
 /* Your KAYAD shortcuts */
-.kayad-mobile-menu__surface .kayad-drawer-panel { padding: 12px !important; border-radius: 20px !important; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.09) !important; }
-.kayad-mobile-menu__surface .kayad-drawer-panel > span:first-child { font-size: 11px !important; font-weight: 800; letter-spacing: .18em !important; color: #8EE7DA !important; padding: 0 2px 10px !important; }
-.kayad-mobile-menu__surface .kayad-drawer-tile { min-height: 46px; border-radius: 13px; font-size: 13px; font-weight: 700; }
 
 /* Primary call to action */
-.kayad-mobile-menu__surface #mobile-cta-sell-car { min-height: 56px; border-radius: 18px; background: linear-gradient(135deg, #13B8A6, #0D7187) !important; border-color: rgba(255,255,255,.18) !important; }
-.kayad-mobile-menu__surface #mobile-cta-sell-car strong { font-size: 15px; }
-.kayad-mobile-menu__surface #mobile-cta-sell-car small { color: rgba(255,255,255,.78) !important; font-size: 11px; }
-.kayad-mobile-menu__surface #mobile-cta-sell-car svg:last-child { color: #fff; }
-@media (max-width: 340px) { .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__links { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* Country badge: a small flag window beside the wordmark with the country label (default KE) sitting on top of it. */
 .kayad-country-badge{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none;margin-left:2px;line-height:1;align-self:center}
@@ -529,151 +260,6 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
 /* KAYAD mobile menu — clean editorial navigation pass (Frameworks reference).
    Keep the canonical nav config, role-aware destinations, handlers and focus model;
    this layer changes presentation only. */
-@media (max-width: 1023px) {
-  .kayad-mobile-menu { z-index: 140 !important; }
-  .kayad-mobile-menu__surface {
-    background: #061126 !important;
-    border: 1px solid rgba(148, 163, 184, .14) !important;
-    border-top: 1px solid rgba(148, 163, 184, .18) !important;
-    border-radius: 0 0 24px 24px !important;
-    box-shadow: 0 28px 70px rgba(0, 8, 24, .42) !important;
-  }
-  .kayad-mobile-menu__surface > div:first-child { display: none !important; }
-  .kayad-mobile-menu__surface > div:nth-child(2) {
-    padding: 12px 20px max(22px, env(safe-area-inset-bottom)) !important;
-  }
-  .kayad-mobile-menu__surface section.mb-4:first-child {
-    margin: 0 0 12px !important;
-    padding: 12px 0 16px !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.16) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface section.mb-4:first-child > div { align-items: center; }
-  .kayad-mobile-menu__surface section.mb-4:first-child > button {
-    min-height: 44px !important;
-    border-radius: 12px !important;
-    background: #13B8A6 !important;
-    color: #052D38 !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] { margin-bottom: 16px !important; }
-  .kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child {
-    margin: 0 0 4px !important;
-    padding: 0 !important;
-  }
-  .kayad-mobile-menu__surface #kayad-drawer-explore {
-    color: #7DDDD2 !important;
-    font-size: 10px !important;
-    font-weight: 800 !important;
-    letter-spacing: .17em !important;
-  }
-  .kayad-mobile-menu__surface #kayad-drawer-explore + span { display: none !important; }
-  .kayad-mobile-menu__surface section[aria-labelledby="kayad-drawer-explore"] > div:first-child::after { display: none !important; }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group {
-    margin: 0 !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.14) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head {
-    min-height: 60px !important;
-    padding: 8px 2px !important;
-    gap: 12px !important;
-    color: #E8EEF8 !important;
-    background: transparent !important;
-    font-size: 17px !important;
-    font-weight: 650 !important;
-    letter-spacing: -.025em !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__icon {
-    display: none !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head > svg:last-child {
-    width: 17px !important;
-    height: 17px !important;
-    margin-left: auto !important;
-    color: #78D9D0 !important;
-    opacity: .85 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active {
-    color: #8DE4DB !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__links {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
-    gap: 2px 18px !important;
-    padding: 0 0 12px 2px !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip {
-    min-height: 38px !important;
-    padding: 5px 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: rgba(226,235,247,.72) !important;
-    font-size: 13px !important;
-    font-weight: 550 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip__icon { display: none !important; }
-  .kayad-mobile-menu__surface .kayad-drawer-panel,
-  .kayad-mobile-menu__surface > div:nth-child(2) > section:not([aria-labelledby]) {
-    margin: 14px 0 !important;
-    padding: 12px 0 !important;
-    border: 0 !important;
-    border-top: 1px solid rgba(148,163,184,.14) !important;
-    border-bottom: 1px solid rgba(148,163,184,.14) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-panel > span:first-child {
-    padding: 0 0 8px !important;
-    color: #7DDDD2 !important;
-    font-size: 10px !important;
-    letter-spacing: .17em !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-panel > div { grid-template-columns: 1fr !important; gap: 0 !important; }
-  .kayad-mobile-menu__surface .kayad-drawer-tile {
-    min-height: 46px !important;
-    padding: 8px 2px !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.10) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: #DCE6F4 !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-  }
-  .kayad-mobile-menu__surface #mobile-cta-sell-car {
-    min-height: 58px !important;
-    margin: 18px 0 10px !important;
-    padding: 0 18px !important;
-    border: 0 !important;
-    border-radius: 14px !important;
-    background: linear-gradient(105deg, #1768E8 0%, #079CB4 100%) !important;
-    box-shadow: 0 12px 28px rgba(0,130,180,.20) !important;
-  }
-  .kayad-mobile-menu__surface #mobile-cta-sell-car strong { font-size: 16px !important; }
-  .kayad-mobile-menu__surface #mobile-cta-sell-car small { color: rgba(255,255,255,.78) !important; }
-  .kayad-mobile-menu__surface > div:nth-child(2) > div:last-child {
-    padding-top: 12px !important;
-    color: rgba(226,235,247,.48) !important;
-  }
-}
-@media (max-width: 380px) {
-  .kayad-mobile-menu__surface > div:nth-child(2) { padding-inline: 16px !important; }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head { min-height: 56px !important; font-size: 16px !important; }
-}
 
 
 /* KAYAD premium public-home refinement — single shared navigation, no duplicate shell. */
@@ -692,51 +278,6 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
 @media (min-width: 640px) and (max-width: 1023px) {
   .kayad-header__bar { min-height: 82px; padding: 10px 20px; }
   .kayad-brand__image, .kayad-brand__mark { width: 54px; height: 54px; }
-}
-.kayad-mobile-bottom-nav {
-  position: fixed;
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 80;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: center;
-  min-height: 76px;
-  padding: 7px;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 27px;
-  background: linear-gradient(115deg, #061F32 0%, #082D3D 52%, #073443 100%);
-  box-shadow: 0 14px 38px rgba(4, 32, 47, .25), 0 2px 8px rgba(4,32,47,.12);
-  backdrop-filter: blur(18px);
-}
-.kayad-mobile-bottom-nav__item {
-  display: flex;
-  min-width: 0;
-  min-height: 62px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border: 0;
-  border-radius: 19px;
-  background: transparent;
-  color: rgba(255,255,255,.82);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: -.01em;
-  line-height: 1.1;
-  transition: background .18s ease, color .18s ease, transform .18s ease;
-}
-.kayad-mobile-bottom-nav__icon { display: grid; place-items: center; width: 31px; height: 29px; color: currentColor; }
-.kayad-mobile-bottom-nav__item.is-active {
-  color: #063B43;
-  background: linear-gradient(145deg, #BFF5EB, #75DFD0);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 5px 14px rgba(19,184,166,.18);
-}
-.kayad-mobile-bottom-nav__item:focus-visible { outline: 2px solid #5DE0D0; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .kayad-mobile-bottom-nav__item { transition: none; }
 }
 
 
@@ -1003,218 +544,10 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
 /* KAYAD unified mobile menu — one continuous page, one readable list.
    This final layer supersedes legacy two-column drawer experiments while
    retaining the canonical route data, role gates and action handlers. */
-@media (max-width: 1023px) {
-  .kayad-mobile-menu__surface { border-radius: 0 0 24px 24px !important; }
-  .kayad-mobile-menu__surface > .kayad-mobile-menu__topbar {
-    display: flex !important;
-    min-height: 60px !important;
-    position: relative;
-    z-index: 2;
-    border-bottom: 1px solid rgba(148,163,184,.18) !important;
-    background: #071B2E !important;
-  }
-  .kayad-mobile-menu__surface > div:nth-child(2) {
-    min-height: 0 !important;
-    flex: 1 1 auto !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
-    touch-action: pan-y;
-    padding: 14px 18px max(24px, env(safe-area-inset-bottom)) !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary {
-    display: flex !important;
-    flex-direction: column !important;
-    grid-template-columns: minmax(0,1fr) !important;
-    gap: 0 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group {
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.16) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head {
-    display: flex !important;
-    width: 100% !important;
-    min-height: 58px !important;
-    height: auto !important;
-    padding: 8px 2px !important;
-    gap: 12px !important;
-    color: #E8EEF8 !important;
-    background: transparent !important;
-    font-size: 16px !important;
-    font-weight: 750 !important;
-    line-height: 1.25 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__icon {
-    display: grid !important;
-    width: 36px !important;
-    height: 36px !important;
-    flex: 0 0 36px !important;
-    border-radius: 11px !important;
-    background: rgba(19,184,166,.12) !important;
-    color: #8DE4DB !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head > svg:last-child {
-    width: 17px !important;
-    height: 17px !important;
-    margin-left: auto !important;
-    color: #8DE4DB !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__head.is-active {
-    color: #8DE4DB !important;
-    background: rgba(19,184,166,.07) !important;
-    box-shadow: inset 3px 0 0 #13B8A6 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group__links {
-    display: flex !important;
-    flex-direction: column !important;
-    grid-template-columns: minmax(0,1fr) !important;
-    gap: 0 !important;
-    padding: 0 0 10px 48px !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip {
-    display: flex !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 44px !important;
-    padding: 8px 10px !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.09) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: rgba(226,235,247,.82) !important;
-    font-size: 14px !important;
-    font-weight: 550 !important;
-    line-height: 1.35 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    box-shadow: none !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip__icon {
-    display: block !important;
-    width: 16px !important;
-    height: 16px !important;
-    flex: 0 0 16px !important;
-    color: #79D8CF !important;
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-chip[aria-current="page"] {
-    color: #8DE4DB !important;
-    background: rgba(19,184,166,.10) !important;
-    border-radius: 10px !important;
-    font-weight: 800 !important;
-    box-shadow: inset 3px 0 0 #13B8A6 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-panel {
-    margin: 18px 0 !important;
-    padding: 12px 0 !important;
-    border: 0 !important;
-    border-top: 1px solid rgba(148,163,184,.16) !important;
-    border-bottom: 1px solid rgba(148,163,184,.16) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-panel > div,
-  .kayad-mobile-menu__surface .kayad-drawer-list {
-    display: flex !important;
-    flex-direction: column !important;
-    grid-template-columns: minmax(0,1fr) !important;
-    gap: 0 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-tile {
-    display: flex !important;
-    width: 100% !important;
-    min-height: 48px !important;
-    padding: 8px 2px !important;
-    border: 0 !important;
-    border-bottom: 1px solid rgba(148,163,184,.10) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: #E1EAF5 !important;
-    font-size: 14px !important;
-    font-weight: 650 !important;
-    text-align: left !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-tile svg { color: #79D8CF !important; }
-  .kayad-mobile-menu__surface .kayad-drawer-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 21px;
-    height: 21px;
-    margin-left: auto;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: #13B8A6;
-    color: #062E3A;
-    font-size: 10px;
-    font-weight: 900;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-count--alert { background: #E35B75; color: white; }
-  .kayad-mobile-menu__surface #mobile-cta-sell-car { margin-top: 16px !important; border-radius: 14px !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kayad-mobile-menu__surface .kayad-drawer-group__head,
-  .kayad-mobile-menu__surface .kayad-drawer-chip,
-  .kayad-mobile-menu__surface .kayad-drawer-tile { transition: none !important; animation: none !important; }
-}
 
 
 /* Unified menu accordions: keep each category header navigable while its
    dedicated disclosure button expands/collapses child destinations. */
-@media (max-width: 1023px) {
-  .kayad-mobile-menu__surface .kayad-drawer-group__row {
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    border-bottom: 1px solid rgba(148,163,184,.16);
-  }
-  .kayad-mobile-menu__surface .kayad-mobile-drawer-primary .kayad-drawer-group {
-    border-bottom: 0 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-group__row .kayad-drawer-group__head {
-    flex: 1 1 auto;
-    min-width: 0;
-    border-bottom: 0 !important;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-group__expand {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 44px;
-    width: 44px;
-    min-height: 54px;
-    margin: 0 0 0 4px;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: #8DE4DB;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-group__expand:hover,
-  .kayad-mobile-menu__surface .kayad-drawer-group__expand[aria-expanded="true"] {
-    background: rgba(19,184,166,.12);
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-group__expand:focus-visible {
-    outline: 2px solid #8DE4DB;
-    outline-offset: -3px;
-  }
-  .kayad-mobile-menu__surface .kayad-drawer-group__links {
-    padding-top: 4px !important;
-    padding-bottom: 12px !important;
-  }
-}
-
-@media (max-width: 1023px) {
-  .kayad-mobile-menu__surface .kayad-drawer-group__links[hidden] { display: none !important; }
-}
 
 
 /* ==========================================================================
@@ -1307,37 +640,6 @@ body.kayad-mobile-menu-is-open nav[aria-label="Mobile marketplace navigation"] {
 /* Reference-led buyer dock: Home / Search / Sell / Messages / Account.
    Secondary destinations (auctions, services, saved and compare) remain in
    the existing navigation drawer and retain their original route handlers. */
-.kayad-mobile-bottom-nav {
-  min-height: 78px;
-  border: 1px solid rgba(10,51,64,.10);
-  border-radius: 23px;
-  background: rgba(255,255,255,.97);
-  box-shadow: 0 12px 34px rgba(5,35,48,.18), 0 2px 8px rgba(5,35,48,.08);
-  backdrop-filter: blur(18px);
-}
-.kayad-mobile-bottom-nav__item {
-  color: #294B56;
-  font-size: 10px;
-  font-weight: 800;
-}
-.kayad-mobile-bottom-nav__icon { color: #123F4B; }
-.kayad-mobile-bottom-nav__item.is-active {
-  color: #075E59;
-  background: transparent;
-  box-shadow: none;
-}
-.kayad-mobile-bottom-nav__item.is-active .kayad-mobile-bottom-nav__icon {
-  width: 38px;
-  height: 34px;
-  border-radius: 12px;
-  color: #FFFFFF;
-  background: linear-gradient(145deg,#087F78,#07515C);
-  box-shadow: 0 5px 12px rgba(7,95,91,.20);
-}
-.kayad-mobile-bottom-nav__item--auction .kayad-mobile-bottom-nav__icon,
-.kayad-mobile-bottom-nav__item--services .kayad-mobile-bottom-nav__icon,
-.kayad-mobile-bottom-nav__item--saved .kayad-mobile-bottom-nav__icon { color: #123F4B; background: transparent; }
-.kayad-mobile-bottom-nav__item--saved.is-active .kayad-mobile-bottom-nav__icon { color: #FFFFFF; background: linear-gradient(145deg,#087F78,#07515C); box-shadow: 0 5px 12px rgba(7,95,91,.20); }
 
 
 /* KAYARD KE — 04D mobile navbar order.

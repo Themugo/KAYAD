@@ -39,6 +39,7 @@ export const TeamPanel: React.FC<{ org: OrgSummary }> = ({ org }) => {
               <div className="flex flex-wrap items-center gap-2">
                 <strong className="break-words">{m.name || 'Team member'}</strong>
                 <Pill>{ROLE_LABEL[m.accessRole]}</Pill>
+                {m.professional && m.status === 'confirmed' && <Pill tone={m.professional.eligible ? 'ok' : 'warn'}>{m.professional.profession} {m.professional.eligible ? 'verified' : m.professional.status === 'none' ? 'not verified' : m.professional.status.replace(/_/g, ' ')}</Pill>}
                 <Pill tone={tone(m.status)}>{m.status === 'pending' ? (m.awaiting === 'business' ? 'asked to join' : 'invited') : m.status}</Pill>
                 <span className="text-xs text-[#64748B]">{m.branchId ? `Branch: ${branchName.get(m.branchId) || 'unknown'}` : 'All branches'}{m.accessRole === 'inspector' || m.accessRole === 'technician' ? ` · ${TITLE_LABEL[m.title] || m.title}` : ''}</span>
               </div>

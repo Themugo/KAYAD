@@ -14,3 +14,6 @@ Delivery uses the existing in-app channel (`sendNotification(... channels: [])`)
 Properties: tenant-aware (the recipient is derived server-side from the job's owner/requester, never from the request body); messages name only the recipient's own business or request and contain no internal notes; deduplication is **structural** — a transition can happen once, and the idempotent create does not re-notify.
 
 NOT IMPLEMENTED / NOT VERIFIED: email/SMS for garage events (in-app only; Brevo/Daraja certification remains BLOCKED on owner credentials); notifying **assigned mechanics** of a new assignment (only customers and owners are notified); notifying administrators of new professional submissions; a separate delivery log for these events. Notification delivery was exercised in unit tests with the helper mocked; the in-app write itself is not asserted by journey 49 (NOT VERIFIED end-to-end).
+
+## R16B update
+Added (best-effort, in-app, `channels: []`): admins when a profile or qualification is submitted; the professional on every decision; business owners/admins on a member's decision (reason withheld); assignee on assignment. Recipients are resolved server-side. Email/SMS delivery for these is not enabled and Brevo remains BLOCKED on owner credentials.
