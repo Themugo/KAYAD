@@ -1,0 +1,4 @@
+browser-accessibility-audit exit=0 :: PASS  every focused control shows a visible focus indicator PASS  a skip-to-content link exists 
+browser-audit-dock-clearance exit=0 :: 64 dock pages checked; ALL PASS 
+browser-certify-mobile-nav exit=0 :: PASS  buyer /admin: admin console not shown  http://127.0.0.1:4173/admin 91/91 checks passed 
+browser-certify-mobile-menu-20261201 exit=0 :: PASS  640x360 landscape: header and close stay visible; content scrolls inside the menu  :: {"canScroll":true,"overflowY":"auto"} mobile-menu certification: 265/265 passed 
