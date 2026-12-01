@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
 const navbar = fs.readFileSync(new URL('../src/components/Navbar.tsx', import.meta.url), 'utf8');
 const mobileDock = fs.readFileSync(new URL('../src/components/MobileBottomNav.tsx', import.meta.url), 'utf8');
@@ -20,7 +23,7 @@ assert.ok(navbar.includes('onLogout'), 'drawer retains sign-out action');
 assert.ok(navbar.includes('user.email'), 'drawer retains signed-in account identity');
 assert.ok(navConfig.includes('export const NAV_PRIMARY'), 'primary destinations remain code-owned in canonical nav config');
 assert.ok(mobileDock.includes('aria-label="Personal account navigation"'), 'one personal-account dock remains the compact shortcut navigation');
-assert.ok(['Home','Search','Sell','Messages','Account'].every((label) => mobileDock.includes(`label: '${label}'`)), 'one dock exposes the five unified personal-account destinations');
+assert.ok(['Home','Buy/Sell','Auctions','Services','Account'].every((label) => mobileDock.includes(`label: '${label}'`)), 'one dock exposes the five unified personal-account destinations');
 assert.ok(!/BuyerBottomNav|DealerBottomNav/.test(mobileDock), 'no buyer/dealer dock split remains');
 console.log('PASS: profile control no longer opens a duplicate account menu');
 console.log('PASS: canonical drawer retains account identity, sign-out and role-aware workspaces');

@@ -21,3 +21,6 @@ Garage A and Garage B, each with owner, service adviser, two mechanics, recovery
 | G3 browser-supplied status/total/requester; E1 over-precise/negative numbers and client totals | 400 (strict schemas) + DB CHECKs |
 
 Not covered (honest): revoked-membership **document URL** access is moot (no document download route exists in R16); rate limiting on the new routes relies on the global limiter (not specifically tested); no penetration test or fuzzing was run; hosted RLS state was not re-verified.
+
+## R16B update
+Standing is recomputed server-side on each call (never cached in the client); the gate is enforced in SQL and mirrored in JS. Rehearsal checks F6/F7 (doc 13) show cross-tenant booking access is refused both ways after the migrations. Journey 51: 37/37.

@@ -9,6 +9,7 @@ import { isKnownPath } from './utils/knownRoutes';
 import { seoForRoute, applySeo } from './utils/seoMeta';
 import NotFoundPage from './pages/NotFoundPage';
 import LegalPage from './pages/LegalPage';
+import { HowItWorksPage, AboutPage } from './pages/InfoPages';
 import VehicleDetailModal from './components/VehicleDetailModal';
 import CompareModal from './components/CompareModal';
 import PriceAlertsModal from './components/PriceAlertsModal';
@@ -862,6 +863,8 @@ function AppInner() {
             <button type="button" onClick={() => setActiveNav('escrow')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Escrow Services</button>
             <button type="button" onClick={() => setActiveNav('financing')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Financing</button>
             <button type="button" onClick={() => setActiveNav('support')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Support & disputes</button>
+            <Link to="/how-it-works" className="inline-flex min-h-10 items-center hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">How It Works</Link>
+            <Link to="/about" className="inline-flex min-h-10 items-center hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">About KAYARD KE</Link>
           </nav>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pt-5 border-t border-[#12576D]/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#94A3B8]">
@@ -1025,6 +1028,8 @@ function AuthRouteSurface() {
   if (path.startsWith('/dealer/auction-operations/') && path !== '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperationCase /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path === '/terms') return <LegalPage kind="terms" />;
   if (path === '/privacy') return <LegalPage kind="privacy" />;
+  if (path === '/how-it-works') return <HowItWorksPage />;
+  if (path === '/about') return <AboutPage />;
   if (!isKnownPath(path)) return <NotFoundPage />;
   return <AppInner />;
 }

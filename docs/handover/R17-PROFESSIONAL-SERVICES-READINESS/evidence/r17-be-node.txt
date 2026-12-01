@@ -1,0 +1,193 @@
+
+> kayad-backend@2.0.0 test:node
+> node --test --test-force-exit tests/response-lifecycle.test.js tests/node/personalListingEligibilityProjection.test.js tests/node/dealerLifecycleUnits.test.js
+
+TAP version 13
+# Subtest: every lock raised by the database maps to a 409 with a stable code
+ok 1 - every lock raised by the database maps to a 409 with a stable code
+  ---
+  duration_ms: 0.679744
+  type: 'test'
+  ...
+# Subtest: a missing function is reported as service unavailable and never leaks its name
+ok 2 - a missing function is reported as service unavailable and never leaks its name
+  ---
+  duration_ms: 0.124713
+  type: 'test'
+  ...
+# Subtest: unknown errors pass through untouched
+ok 3 - unknown errors pass through untouched
+  ---
+  duration_ms: 0.119382
+  type: 'test'
+  ...
+# Subtest: bulk validation happens before any write
+ok 4 - bulk validation happens before any write
+  ---
+  duration_ms: 0.74181
+  type: 'test'
+  ...
+# Subtest: a bare cache prefix invalidates every key under it (DA-04 stale banking)
+ok 5 - a bare cache prefix invalidates every key under it (DA-04 stale banking)
+  ---
+  duration_ms: 0.160335
+  type: 'test'
+  ...
+# Subtest: a listing needs brand, model, year, price and a photo before it can be published
+ok 6 - a listing needs brand, model, year, price and a photo before it can be published
+  ---
+  duration_ms: 0.507365
+  type: 'test'
+  ...
+# Subtest: the new pause / publish lock codes map to stable 409s
+ok 7 - the new pause / publish lock codes map to stable 409s
+  ---
+  duration_ms: 0.124208
+  type: 'test'
+  ...
+# Subtest: active unlocked listing exposes only the supported seller lifecycle actions
+ok 8 - active unlocked listing exposes only the supported seller lifecycle actions
+  ---
+  duration_ms: 5.143027
+  type: 'test'
+  ...
+# Subtest: only a seller-originated hidden listing can be republished
+ok 9 - only a seller-originated hidden listing can be republished
+  ---
+  duration_ms: 0.224901
+  type: 'test'
+  ...
+# Subtest: moderator-hidden and unknown-provenance listings fail closed
+ok 10 - moderator-hidden and unknown-provenance listings fail closed
+  ---
+  duration_ms: 0.105775
+  type: 'test'
+  ...
+# Subtest: an open account-policy visibility event blocks seller restoration
+ok 11 - an open account-policy visibility event blocks seller restoration
+  ---
+  duration_ms: 0.203831
+  type: 'test'
+  ...
+# Subtest: bids, live or ended auctions, escrow and purchase outcomes lock owner mutations
+ok 12 - bids, live or ended auctions, escrow and purchase outcomes lock owner mutations
+  ---
+  duration_ms: 0.223961
+  type: 'test'
+  ...
+# Subtest: unknown auction states fail closed for owner mutations
+ok 13 - unknown auction states fail closed for owner mutations
+  ---
+  duration_ms: 0.086227
+  type: 'test'
+  ...
+# Subtest: sold, reserved and unknown lifecycle states never expose destructive actions
+ok 14 - sold, reserved and unknown lifecycle states never expose destructive actions
+  ---
+  duration_ms: 0.109666
+  type: 'test'
+  ...
+# Subtest: legacy lifecycle aliases map to the same safe owner actions
+ok 15 - legacy lifecycle aliases map to the same safe owner actions
+  ---
+  duration_ms: 0.113395
+  type: 'test'
+  ...
+# Subtest: seller account access gates every owner mutation
+ok 16 - seller account access gates every owner mutation
+  ---
+  duration_ms: 0.192722
+  type: 'test'
+  ...
+# Subtest: unsupported legacy buyer role does not receive personal seller mutations
+ok 17 - unsupported legacy buyer role does not receive personal seller mutations
+  ---
+  duration_ms: 0.197815
+  type: 'test'
+  ...
+# Subtest: personal owner writes use a conditional owner/status/auction/bid filter and photo snapshot
+ok 18 - personal owner writes use a conditional owner/status/auction/bid filter and photo snapshot
+  ---
+  duration_ms: 0.650378
+  type: 'test'
+  ...
+# Subtest: a suspended or revoked seller cannot republish even their own hidden listing
+ok 19 - a suspended or revoked seller cannot republish even their own hidden listing
+  ---
+  duration_ms: 0.103952
+  type: 'test'
+  ...
+# Subtest: a sold listing says it is sold (not that it is protected by an auction or transaction) and is fully locked
+ok 20 - a sold listing says it is sold (not that it is protected by an auction or transaction) and is fully locked
+  ---
+  duration_ms: 0.70597
+  type: 'test'
+  ...
+# Subtest: a reserved listing explains the reservation lock
+ok 21 - a reserved listing explains the reservation lock
+  ---
+  duration_ms: 0.136793
+  type: 'test'
+  ...
+# Subtest: an accepted offer awaiting payment (or paid) blocks Mark as sold, pause, edit and photos
+ok 22 - an accepted offer awaiting payment (or paid) blocks Mark as sold, pause, edit and photos
+  ---
+  duration_ms: 0.148819
+  type: 'test'
+  ...
+# Subtest: a settlement on another vehicle does not lock this one
+ok 23 - a settlement on another vehicle does not lock this one
+  ---
+  duration_ms: 0.052855
+  type: 'test'
+  ...
+# Subtest: the unlocked action set is unchanged when no reason applies
+ok 24 - the unlocked action set is unchanged when no reason applies
+  ---
+  duration_ms: 0.044001
+  type: 'test'
+  ...
+# Subtest: readRecordSet: ok rows, missing table = empty, any other error = unknown
+ok 25 - readRecordSet: ok rows, missing table = empty, any other error = unknown
+  ---
+  duration_ms: 0.267766
+  type: 'test'
+  ...
+# Subtest: tables that are not deployed (hosted drift) do not disable edit, photos or remove on a clean published listing
+ok 26 - tables that are not deployed (hosted drift) do not disable edit, photos or remove on a clean published listing
+  ---
+  duration_ms: 0.134698
+  type: 'test'
+  ...
+# Subtest: GET, HEAD, JSON, errors and SLI complete without double sending
+ok 27 - GET, HEAD, JSON, errors and SLI complete without double sending
+  ---
+  duration_ms: 71.340997
+  type: 'test'
+  ...
+# [18:23:34] [33mWARN[39m: [36mRoute not found[39m
+#     [35mpath[39m: "/unknown"
+#     [35mmethod[39m: "GET"
+#     [35mrequestId[39m: "N/A"
+#     [35muser[39m: "guest"
+# [18:23:34] [33mWARN[39m: [36mRoute not found[39m
+#     [35mpath[39m: "/"
+#     [35mmethod[39m: "HEAD"
+#     [35mrequestId[39m: "N/A"
+#     [35muser[39m: "guest"
+# [18:23:34] [31mERROR[39m: [36mServer error[39m
+#     [35mmessage[39m: "test failure"
+#     [35mpath[39m: "/throw"
+#     [35mmethod[39m: "GET"
+#     [35muser[39m: "guest"
+#     [35mstatusCode[39m: 500
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1469.803377
+rc=0

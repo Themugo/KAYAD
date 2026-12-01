@@ -1,0 +1,30 @@
+PASS vite dev server starts
+PASS 360px populated: both providers render
+PASS 360px populated: exactly one canonical badge, none invented for the unclassified row
+PASS 360px populated: no legacy individual type text
+PASS 360px populated: no horizontal overflow
+PASS 360px populated: no uncaught page errors
+PASS 768px populated: both providers render
+PASS 768px populated: exactly one canonical badge, none invented for the unclassified row
+PASS 768px populated: no legacy individual type text
+PASS 768px populated: no horizontal overflow
+PASS 768px populated: no uncaught page errors
+PASS 1280px populated: both providers render
+PASS 1280px populated: exactly one canonical badge, none invented for the unclassified row
+PASS 1280px populated: no legacy individual type text
+PASS 1280px populated: no horizontal overflow
+PASS 1280px populated: no uncaught page errors
+PASS 360px empty: no provider cards and no model badge
+PASS 360px empty: no legacy individual type text
+PASS 360px empty: no horizontal overflow
+PASS 360px empty: no uncaught page errors
+PASS 768px empty: no provider cards and no model badge
+PASS 768px empty: no legacy individual type text
+PASS 768px empty: no horizontal overflow
+PASS 768px empty: no uncaught page errors
+PASS 1280px empty: no provider cards and no model badge
+PASS 1280px empty: no legacy individual type text
+PASS 1280px empty: no horizontal overflow
+PASS 1280px empty: no uncaught page errors
+
+48_inspection_discovery_browser: 28/28 passed

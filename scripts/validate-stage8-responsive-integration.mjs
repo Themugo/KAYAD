@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
+const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const homepage = read('src/features/VehicleMarketplace/components/homepage-redesign.css');
@@ -12,11 +15,11 @@ const detail = read('src/components/detail/VehicleDetailPage.tsx');
 const results = [];
 const check = (label, pass) => results.push({ label, pass: Boolean(pass) });
 
-check('Buyer dock matches five approved destinations: Home, Search, Sell, Messages, Account', (nav.match(/key: '(home|search|sell|messages|account)'/g) || []).length === 5);
+check('Dock matches five approved destinations: Home, Buy/Sell, Auctions, Services, Account', (nav.match(/key: '(home|buysell|auctions|services|account)'/g) || []).length === 5);
 check('Dealer business navigation remains in its own responsive workspace drawer', read('src/pages/dealer/dashboard/DealerDashboard.tsx').includes('aria-controls="dealer-workspace-sidebar"') && read('src/pages/dealer/dashboard/DealerDashboard.tsx').includes('Dealer menu'));
 check('Personal bottom dock is hidden for independent dealer accounts', nav.includes("String(authUser?.role || '').toLowerCase() === 'dealer'"));
-check('Dock remains visible below 1024px and hidden at desktop breakpoint', /@media \(min-width: 1024px\)[\s\S]*?\.kayad-mobile-bottom-nav\s*\{\s*display:\s*none/s.test(globalCss));
-check('Mobile dock reserves safe-area-aware body scroll space', nav.includes('calc(104px + env(safe-area-inset-bottom))'));
+check('Dock remains visible below 1024px and hidden at desktop breakpoint', /@media \(min-width: 1024px\)\s*\{\s*\.kayad-mobile-bottom-nav\s*\{\s*display:\s*none/.test(menuCss));
+check('Mobile dock reserves safe-area-aware body scroll space', nav.includes('calc(72px + env(safe-area-inset-bottom))'));
 check('320px and narrower dock has compact spacing and 44px targets', /@media \(max-width: 359px\)[\s\S]*?min-height:\s*44px/s.test(homepage));
 check('Mobile discovery reserves space below content for fixed dock', /padding-bottom:\s*calc\(124px \+ env\(safe-area-inset-bottom, 0px\)\)/.test(homepage));
 check('Inventory results scroll target includes bottom dock clearance', /scroll-margin-bottom:\s*calc\(124px \+ env\(safe-area-inset-bottom, 0px\)\)/.test(homepage));
@@ -26,7 +29,7 @@ check('Category shortcuts can scroll horizontally on narrow screens', /\.kayad-h
 check('Mobile toolbar controls remain width-constrained', /\.kayad-market-toolbar-controls > \*[\s\S]*?min-width:\s*0/.test(homepage));
 check('Mobile primary actions retain 44px minimum touch targets', /\.kayad-vehicle-card button,[\s\S]*?min-height:\s*44px/.test(homepage));
 check('Keyboard focus has visible teal outline on marketplace controls', /:focus-visible[\s\S]*?outline:\s*2px solid #13B8A6/.test(homepage));
-check('Reduced-motion preference is respected by dock controls', /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.kayad-mobile-bottom-nav__item[\s\S]*?transition:\s*none/s.test(homepage));
+check('Reduced-motion preference is respected by dock controls', /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.kayad-mobile-bottom-nav__item[\s\S]*?transition:\s*none/s.test(menuCss));
 check('Vehicle detail page reserves dock clearance through tablet widths', /pb-28 lg:pb-12/.test(detail));
 check('Gallery and listing image renderers retain full-vehicle contain behaviour', /object-contain p-2/.test(card) && /object-contain p-2/.test(modal) && /object-contain bg-\[#EEF7F5\] p-2/.test(detail));
 check('Existing detail gallery keyboard and touch interaction remains', /onTouchStart/.test(modal) && /onTouchEnd/.test(modal) && /ArrowRight/.test(modal));

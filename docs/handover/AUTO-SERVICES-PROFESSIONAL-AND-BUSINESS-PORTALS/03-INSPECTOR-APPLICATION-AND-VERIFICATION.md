@@ -24,3 +24,6 @@ Unit-tested in `backend/tests/inspection/r16GarageProfessional.test.js` (8 cases
 ## Not done / owner decisions
 * Staff assignment does **not** require an approved profile (would lock out all current inspectors). Needs owner decision (F5).
 * Auto-creating profiles for existing `ghost_checker` accounts: not done (no data migration was applied; hosted writes are forbidden).
+
+## R16B update (approved decision 1)
+An approved, current inspector profile is now **mandatory** for assignment (SQL `ORG_PROFESSIONAL_NOT_VERIFIED`, JS `PROF_NOT_VERIFIED`, both 409). The legacy `ghost_checker` role no longer substitutes for a profile. Admin approval of a legacy application grants a profile through `kayad_professional_grant_from_application`. Pending inspectors may submit, be invited and join a business with restricted access, but cannot be assigned. See doc 20.

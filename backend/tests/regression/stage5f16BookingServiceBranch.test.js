@@ -18,6 +18,9 @@ const assignBooking = jest.fn(async () => ({ ok: true }));
 jest.unstable_mockModule('../../inspection/services/dbAdapter.js', () => ({ default: db }));
 jest.unstable_mockModule('../../inspection/services/organizationService.js', () => ({ assignBooking }));
 jest.unstable_mockModule('../../inspection/services/workforceService.js', () => ({ assertStaffAssignable: jest.fn() }));
+// R17: capacity is a database calculation (covered by r17CapacityAndPrivacy + journey 52); here the business is assumed to have capacity.
+const realCapacity = await import('../../professionals/capacity.js');
+jest.unstable_mockModule('../../professionals/capacity.js', () => ({ ...realCapacity, assertHasCapacity: jest.fn(async () => {}), capacityFor: jest.fn(async () => 1) }));
 jest.unstable_mockModule('../../utils/logger.js', () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
 jest.unstable_mockModule('../../config/metrics.js', () => ({ incrementCounter: jest.fn() }));
 
@@ -30,7 +33,7 @@ beforeEach(() => {
   for (const k of Object.keys(rows)) delete rows[k];
   Object.assign(rows, {
     inspection_packages: [{ id: 'pk1', provider_id: P, is_active: true, price: 5000, currency: 'KES', inspection_type: 'pre_purchase' }],
-    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', offers_mobile: true, has_workshop: true, country: 'KE' }],
+    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', business_type: 'inspection_company', offers_mobile: true, has_workshop: true, country: 'KE' }],
     inspection_branches: [{ id: B_OK, provider_id: P, status: 'active' }, { id: B_SUSP, provider_id: P, status: 'suspended' }, { id: B_OTHER, provider_id: OTHER, status: 'active' }],
     inspection_bookings: [{ id: 'bk', provider_id: P, status: 'confirmed', payment_status: 'fully_paid' }],
     inspection_staff: [], inspection_status_history: [],

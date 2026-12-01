@@ -1,0 +1,267 @@
+PASS  guest @320px: menu fills the viewport width  :: {"x":0,"y":0,"w":320,"h":636,"r":320,"b":636}
+PASS  guest @320px: no horizontal overflow with menu open
+PASS  guest @320px: logo is the real asset, loaded, unclipped  :: {"x":14,"y":10,"w":190,"h":54.625,"r":204,"b":64.625}
+PASS  guest @320px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":262,"y":24.1875,"w":44,"h":44,"r":306,"b":68.1875},"logoRight":204}
+PASS  guest @320px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @320px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @320px: page behind is scroll-locked
+PASS  guest @320px: menu ends at the dock and never overlaps it  :: {"menuBottom":636,"dockTop":636}
+PASS  guest @320px: dock fits the viewport  :: {"x":0,"y":636,"w":320,"h":64,"r":320,"b":700}
+PASS  guest @320px: Sign In / Create Account fits the viewport, >=44px  :: {"x":14,"y":440.375,"w":292,"h":54,"r":306,"b":494.375}
+PASS  guest @320px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @320px: no Quick Access section
+PASS  guest @320px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":14,"y":584.375,"w":292,"h":52,"r":306,"b":636.375},"ab":{"x":14,"y":648.375,"w":292,"h":52,"r":306,"b":700.375}}
+PASS  guest @320px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":700.375,"dockTop":636}
+PASS  guest @320px: Escape closes the menu and returns focus to the menu button
+PASS  guest @320px: scroll lock released
+PASS  guest @320px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @320px: dock targets >=44px and labels not clipped  :: [{"w":62.390625,"h":63,"clip":false},{"w":62.40625,"h":63,"clip":false},{"w":62.390625,"h":63,"clip":false},{"w":62.40625,"h":63,"clip":false},{"w":62.40625,"h":63,"clip":false}]
+PASS  guest @320px: no uncaught page errors
+PASS  guest @360px: menu fills the viewport width  :: {"x":0,"y":0,"w":360,"h":636,"r":360,"b":636}
+PASS  guest @360px: no horizontal overflow with menu open
+PASS  guest @360px: logo is the real asset, loaded, unclipped  :: {"x":20,"y":10,"w":190,"h":54.625,"r":210,"b":64.625}
+PASS  guest @360px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":296,"y":24.1875,"w":44,"h":44,"r":340,"b":68.1875},"logoRight":210}
+PASS  guest @360px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @360px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @360px: page behind is scroll-locked
+PASS  guest @360px: menu ends at the dock and never overlaps it  :: {"menuBottom":636,"dockTop":636}
+PASS  guest @360px: dock fits the viewport  :: {"x":0,"y":636,"w":360,"h":64,"r":360,"b":700}
+PASS  guest @360px: Sign In / Create Account fits the viewport, >=44px  :: {"x":20,"y":440.375,"w":320,"h":54,"r":340,"b":494.375}
+PASS  guest @360px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @360px: no Quick Access section
+PASS  guest @360px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":20,"y":584.375,"w":320,"h":52,"r":340,"b":636.375},"ab":{"x":20,"y":648.375,"w":320,"h":52,"r":340,"b":700.375}}
+PASS  guest @360px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":700.375,"dockTop":636}
+PASS  guest @360px: Escape closes the menu and returns focus to the menu button
+PASS  guest @360px: scroll lock released
+PASS  guest @360px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @360px: dock targets >=44px and labels not clipped  :: [{"w":70.390625,"h":63,"clip":false},{"w":70.40625,"h":63,"clip":false},{"w":70.390625,"h":63,"clip":false},{"w":70.40625,"h":63,"clip":false},{"w":70.40625,"h":63,"clip":false}]
+PASS  guest @360px: no uncaught page errors
+PASS  guest @375px: menu fills the viewport width  :: {"x":0,"y":0,"w":375,"h":780,"r":375,"b":780}
+PASS  guest @375px: no horizontal overflow with menu open
+PASS  guest @375px: logo is the real asset, loaded, unclipped  :: {"x":20,"y":10,"w":190,"h":54.625,"r":210,"b":64.625}
+PASS  guest @375px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":311,"y":24.1875,"w":44,"h":44,"r":355,"b":68.1875},"logoRight":210}
+PASS  guest @375px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @375px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @375px: page behind is scroll-locked
+PASS  guest @375px: menu ends at the dock and never overlaps it  :: {"menuBottom":780,"dockTop":780}
+PASS  guest @375px: dock fits the viewport  :: {"x":0,"y":780,"w":375,"h":64,"r":375,"b":844}
+PASS  guest @375px: Sign In / Create Account fits the viewport, >=44px  :: {"x":20,"y":440.375,"w":335,"h":54,"r":355,"b":494.375}
+PASS  guest @375px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @375px: no Quick Access section
+PASS  guest @375px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":20,"y":588.375,"w":335,"h":52,"r":355,"b":640.375},"ab":{"x":20,"y":652.375,"w":335,"h":52,"r":355,"b":704.375}}
+PASS  guest @375px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":704.375,"dockTop":780}
+PASS  guest @375px: Escape closes the menu and returns focus to the menu button
+PASS  guest @375px: scroll lock released
+PASS  guest @375px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @375px: dock targets >=44px and labels not clipped  :: [{"w":73.390625,"h":63,"clip":false},{"w":73.40625,"h":63,"clip":false},{"w":73.390625,"h":63,"clip":false},{"w":73.40625,"h":63,"clip":false},{"w":73.40625,"h":63,"clip":false}]
+PASS  guest @375px: no uncaught page errors
+PASS  guest @390px: menu fills the viewport width  :: {"x":0,"y":0,"w":390,"h":780,"r":390,"b":780}
+PASS  guest @390px: no horizontal overflow with menu open
+PASS  guest @390px: logo is the real asset, loaded, unclipped  :: {"x":20,"y":10,"w":190,"h":54.625,"r":210,"b":64.625}
+PASS  guest @390px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":326,"y":24.1875,"w":44,"h":44,"r":370,"b":68.1875},"logoRight":210}
+PASS  guest @390px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @390px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @390px: page behind is scroll-locked
+PASS  guest @390px: menu ends at the dock and never overlaps it  :: {"menuBottom":780,"dockTop":780}
+PASS  guest @390px: dock fits the viewport  :: {"x":0,"y":780,"w":390,"h":64,"r":390,"b":844}
+PASS  guest @390px: Sign In / Create Account fits the viewport, >=44px  :: {"x":20,"y":440.375,"w":350,"h":54,"r":370,"b":494.375}
+PASS  guest @390px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @390px: no Quick Access section
+PASS  guest @390px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":20,"y":588.375,"w":350,"h":52,"r":370,"b":640.375},"ab":{"x":20,"y":652.375,"w":350,"h":52,"r":370,"b":704.375}}
+PASS  guest @390px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":704.375,"dockTop":780}
+PASS  guest @390px: Escape closes the menu and returns focus to the menu button
+PASS  guest @390px: scroll lock released
+PASS  guest @390px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @390px: dock targets >=44px and labels not clipped  :: [{"w":76.390625,"h":63,"clip":false},{"w":76.40625,"h":63,"clip":false},{"w":76.390625,"h":63,"clip":false},{"w":76.40625,"h":63,"clip":false},{"w":76.40625,"h":63,"clip":false}]
+PASS  guest @390px: no uncaught page errors
+PASS  guest @414px: menu fills the viewport width  :: {"x":0,"y":0,"w":414,"h":780,"r":414,"b":780}
+PASS  guest @414px: no horizontal overflow with menu open
+PASS  guest @414px: logo is the real asset, loaded, unclipped  :: {"x":20,"y":10,"w":190,"h":54.625,"r":210,"b":64.625}
+PASS  guest @414px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":350,"y":24.1875,"w":44,"h":44,"r":394,"b":68.1875},"logoRight":210}
+PASS  guest @414px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @414px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @414px: page behind is scroll-locked
+PASS  guest @414px: menu ends at the dock and never overlaps it  :: {"menuBottom":780,"dockTop":780}
+PASS  guest @414px: dock fits the viewport  :: {"x":0,"y":780,"w":414,"h":64,"r":414,"b":844}
+PASS  guest @414px: Sign In / Create Account fits the viewport, >=44px  :: {"x":20,"y":440.375,"w":374,"h":54,"r":394,"b":494.375}
+PASS  guest @414px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @414px: no Quick Access section
+PASS  guest @414px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":20,"y":588.375,"w":374,"h":52,"r":394,"b":640.375},"ab":{"x":20,"y":652.375,"w":374,"h":52,"r":394,"b":704.375}}
+PASS  guest @414px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":704.375,"dockTop":780}
+PASS  guest @414px: Escape closes the menu and returns focus to the menu button
+PASS  guest @414px: scroll lock released
+PASS  guest @414px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @414px: dock targets >=44px and labels not clipped  :: [{"w":81.1875,"h":63,"clip":false},{"w":81.203125,"h":63,"clip":false},{"w":81.203125,"h":63,"clip":false},{"w":81.203125,"h":63,"clip":false},{"w":81.1875,"h":63,"clip":false}]
+PASS  guest @414px: no uncaught page errors
+PASS  guest @430px: menu fills the viewport width  :: {"x":0,"y":0,"w":430,"h":780,"r":430,"b":780}
+PASS  guest @430px: no horizontal overflow with menu open
+PASS  guest @430px: logo is the real asset, loaded, unclipped  :: {"x":20,"y":10,"w":190,"h":54.625,"r":210,"b":64.625}
+PASS  guest @430px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":366,"y":24.1875,"w":44,"h":44,"r":410,"b":68.1875},"logoRight":210}
+PASS  guest @430px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @430px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @430px: page behind is scroll-locked
+PASS  guest @430px: menu ends at the dock and never overlaps it  :: {"menuBottom":780,"dockTop":780}
+PASS  guest @430px: dock fits the viewport  :: {"x":0,"y":780,"w":430,"h":64,"r":430,"b":844}
+PASS  guest @430px: Sign In / Create Account fits the viewport, >=44px  :: {"x":20,"y":440.375,"w":390,"h":54,"r":410,"b":494.375}
+PASS  guest @430px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @430px: no Quick Access section
+PASS  guest @430px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":20,"y":588.375,"w":390,"h":52,"r":410,"b":640.375},"ab":{"x":20,"y":652.375,"w":390,"h":52,"r":410,"b":704.375}}
+PASS  guest @430px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":704.375,"dockTop":780}
+PASS  guest @430px: Escape closes the menu and returns focus to the menu button
+PASS  guest @430px: scroll lock released
+PASS  guest @430px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @430px: dock targets >=44px and labels not clipped  :: [{"w":84.390625,"h":63,"clip":false},{"w":84.40625,"h":63,"clip":false},{"w":84.390625,"h":63,"clip":false},{"w":84.40625,"h":63,"clip":false},{"w":84.40625,"h":63,"clip":false}]
+PASS  guest @430px: no uncaught page errors
+PASS  guest @768px: menu fills the viewport width  :: {"x":0,"y":0,"w":768,"h":960,"r":768,"b":960}
+PASS  guest @768px: no horizontal overflow with menu open
+PASS  guest @768px: logo is the real asset, loaded, unclipped  :: {"x":24,"y":10,"w":190,"h":54.625,"r":214,"b":64.625}
+PASS  guest @768px: close button visible, >=44px, inside the viewport, not overlapping the logo  :: {"cb":{"x":700,"y":24.1875,"w":44,"h":44,"r":744,"b":68.1875},"logoRight":214}
+PASS  guest @768px: exactly five primary rows in order  :: Marketplace,Auctions,Auto Services,Escrow,Support & Disputes
+PASS  guest @768px: rows >=44px high, no clipped or wrapped labels  :: [{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false},{"h":62,"clipped":false,"wrap":false}]
+PASS  guest @768px: page behind is scroll-locked
+PASS  guest @768px: menu ends at the dock and never overlaps it  :: {"menuBottom":960,"dockTop":960}
+PASS  guest @768px: dock fits the viewport  :: {"x":0,"y":960,"w":768,"h":64,"r":768,"b":1024}
+PASS  guest @768px: Sign In / Create Account fits the viewport, >=44px  :: {"x":24,"y":440.375,"w":720,"h":54,"r":744,"b":494.375}
+PASS  guest @768px: tagline is exactly VEHICLE MARKETPLACE
+PASS  guest @768px: no Quick Access section
+PASS  guest @768px: How It Works and About buttons are >=44px, inside the viewport, hrefs real  :: {"hb":{"x":24,"y":588.375,"w":720,"h":52,"r":744,"b":640.375},"ab":{"x":24,"y":652.375,"w":720,"h":52,"r":744,"b":704.375}}
+PASS  guest @768px: secondary buttons are not hidden behind the dock  :: {"aboutBottom":704.375,"dockTop":960}
+PASS  guest @768px: Escape closes the menu and returns focus to the menu button
+PASS  guest @768px: scroll lock released
+PASS  guest @768px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account
+PASS  guest @768px: dock targets >=44px and labels not clipped  :: [{"w":152,"h":63,"clip":false},{"w":152,"h":63,"clip":false},{"w":152,"h":63,"clip":false},{"w":152,"h":63,"clip":false},{"w":152,"h":63,"clip":false}]
+PASS  guest @768px: no uncaught page errors
+PASS  guest @1024px desktop: hamburger, mobile menu and dock are not shown
+PASS  guest @1024px desktop: primary navigation present with the five destinations
+PASS  guest @1024px: no uncaught page errors
+PASS  guest @1280px desktop: hamburger, mobile menu and dock are not shown
+PASS  guest @1280px desktop: primary navigation present with the five destinations
+PASS  guest @1280px: no uncaught page errors
+PASS  guest @1440px desktop: hamburger, mobile menu and dock are not shown
+PASS  guest @1440px desktop: primary navigation present with the five destinations
+PASS  guest @1440px: no uncaught page errors
+PASS  390 guest: all sections start collapsed (like the reference)
+PASS  390 Marketplace: tapping the row expands it and does NOT navigate
+PASS  390 Marketplace: submenu links are visible and reachable
+PASS  390 Marketplace: tapping again collapses it
+PASS  390 Auctions: tapping the row expands it and does NOT navigate
+PASS  390 Auctions: submenu links are visible and reachable
+PASS  390 Auctions: tapping again collapses it
+PASS  390 Auto Services: tapping the row expands it and does NOT navigate
+PASS  390 Auto Services: submenu links are visible and reachable
+PASS  390 Auto Services: tapping again collapses it
+PASS  390 Escrow: tapping the row expands it and does NOT navigate
+PASS  390 Escrow: submenu links are visible and reachable
+PASS  390 Escrow: tapping again collapses it
+PASS  390 guest: submenu destinations discovered  :: Browse vehicles, Vehicle financing, All Auctions, Live now, Starting soon, Completed, All Auto Services, Inspect a car before you buy, Find a mechanic or garage, Roadside and recovery, How escrow works, Start a protected transaction
+PASS  390 destination "Marketplace › Browse vehicles": menu closes and lands on ?nav=marketplace  :: url=http://127.0.0.1:4173/
+PASS  390 destination "Marketplace › Vehicle financing": menu closes and lands on ?nav=financing  :: url=http://127.0.0.1:4173/?nav=financing
+PASS  390 destination "Auctions › All Auctions": menu closes and lands on ?nav=discovery  :: url=http://127.0.0.1:4173/?nav=discovery
+PASS  390 destination "Auctions › Live now": menu closes and lands on ?nav=auctions  :: url=http://127.0.0.1:4173/?nav=auctions
+PASS  390 destination "Auctions › Starting soon": menu closes and lands on ?nav=auctions  :: url=http://127.0.0.1:4173/?nav=auctions&auctionTab=scheduled
+PASS  390 destination "Auctions › Completed": menu closes and lands on ?nav=auctions  :: url=http://127.0.0.1:4173/?nav=auctions&auctionTab=ended
+PASS  390 destination "Auto Services › All Auto Services": menu closes and lands on ?nav=inspections  :: url=http://127.0.0.1:4173/?nav=inspections
+PASS  390 destination "Auto Services › Inspect a car before you buy": menu closes and lands on ?nav=inspections  :: url=http://127.0.0.1:4173/?nav=inspections
+PASS  390 destination "Auto Services › Find a mechanic or garage": menu closes and lands on ?nav=inspection-marketplace  :: url=http://127.0.0.1:4173/?nav=inspection-marketplace
+PASS  390 destination "Auto Services › Roadside and recovery": menu closes and lands on ?nav=inspection-marketplace  :: url=http://127.0.0.1:4173/?nav=inspection-marketplace
+PASS  390 destination "Escrow › How escrow works": menu closes and lands on ?nav=escrow  :: url=http://127.0.0.1:4173/?nav=escrow
+PASS  390 destination "Escrow › Start a protected transaction": menu closes and lands on ?nav=escrow  :: url=http://127.0.0.1:4173/?nav=escrow
+PASS  390 guest: Sign In / Create Account opens the existing /login flow  :: http://127.0.0.1:4173/login
+PASS  390 guest: How It Works / About buttons exist only as real links to existing routes (no placeholder buttons)
+PASS  390 guest: focus moves into the menu on open
+PASS  390 guest: Tab never leaves the open menu
+PASS  390 dock › Home: opens marketplace and marks itself current  :: url=http://127.0.0.1:4173/ current=Home
+PASS  390 dock › Buy/Sell: opens marketplace and marks itself current  :: url=http://127.0.0.1:4173/ current=Home
+PASS  390 dock › Auctions: opens discovery and marks itself current  :: url=http://127.0.0.1:4173/?nav=discovery current=Auctions
+PASS  390 dock › Services: opens inspections and marks itself current  :: url=http://127.0.0.1:4173/?nav=inspections current=Services
+PASS  390 dock with menu open: choosing a destination closes the menu and navigates  :: http://127.0.0.1:4173/?nav=inspections
+PASS  390 buyer: personal workspace entries present (My Account, Messages, Notifications, Payment History); no Sign In button
+PASS  390 buyer: Sell Vehicle present; Quick Access (Price Alerts/Compare shortcuts) removed; Messages kept
+PASS  390 buyer: signed-in submenu keeps Saved vehicles  :: Browse vehicles, Saved vehicles, Vehicle financing
+PASS  390 buyer: no uncaught page errors
+PASS  390 dealer: dealer workspace entries present; no personal-only items
+PASS  390 dealer: the personal dock is not shown (dealer keeps its own workspace navigation)
+PASS  390 dealer: menu extends to the bottom with no dock  :: {"x":0,"y":0,"w":390,"h":844,"r":390,"b":844}
+PASS  390 dealer: no uncaught page errors
+PASS  390 admin: Admin Console entry present
+PASS  390 admin: no uncaught page errors
+PASS  menu: How It Works opens /how-it-works and closes the menu  :: http://127.0.0.1:4173/how-it-works
+PASS  menu: About KAYARD KE opens /about and closes the menu  :: http://127.0.0.1:4173/about
+PASS  /how-it-works @320px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":320,"iw":320,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @320px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @320px: no uncaught page errors
+PASS  /how-it-works @360px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":360,"iw":360,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @360px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @360px: no uncaught page errors
+PASS  /how-it-works @375px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":375,"iw":375,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @375px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @375px: no uncaught page errors
+PASS  /how-it-works @390px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":390,"iw":390,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @390px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @390px: no uncaught page errors
+PASS  /how-it-works @414px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":414,"iw":414,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @414px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @414px: no uncaught page errors
+PASS  /how-it-works @430px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":430,"iw":430,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @430px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @430px: no uncaught page errors
+PASS  /how-it-works @768px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":768,"iw":768,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @768px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @768px: no uncaught page errors
+PASS  /how-it-works @1024px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1024,"iw":1024,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @1024px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @1024px: no uncaught page errors
+PASS  /how-it-works @1280px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1280,"iw":1280,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @1280px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @1280px: no uncaught page errors
+PASS  /how-it-works @1440px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1440,"iw":1440,"title":"How it works | KAYARD KE"}
+PASS  /how-it-works @1440px: interactive targets >=40px tall (block links/buttons)
+PASS  /how-it-works @1440px: no uncaught page errors
+PASS  /about @320px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":320,"iw":320,"title":"About | KAYARD KE"}
+PASS  /about @320px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @320px: no uncaught page errors
+PASS  /about @360px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":360,"iw":360,"title":"About | KAYARD KE"}
+PASS  /about @360px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @360px: no uncaught page errors
+PASS  /about @375px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":375,"iw":375,"title":"About | KAYARD KE"}
+PASS  /about @375px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @375px: no uncaught page errors
+PASS  /about @390px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":390,"iw":390,"title":"About | KAYARD KE"}
+PASS  /about @390px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @390px: no uncaught page errors
+PASS  /about @414px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":414,"iw":414,"title":"About | KAYARD KE"}
+PASS  /about @414px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @414px: no uncaught page errors
+PASS  /about @430px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":430,"iw":430,"title":"About | KAYARD KE"}
+PASS  /about @430px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @430px: no uncaught page errors
+PASS  /about @768px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":768,"iw":768,"title":"About | KAYARD KE"}
+PASS  /about @768px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @768px: no uncaught page errors
+PASS  /about @1024px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1024,"iw":1024,"title":"About | KAYARD KE"}
+PASS  /about @1024px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @1024px: no uncaught page errors
+PASS  /about @1280px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1280,"iw":1280,"title":"About | KAYARD KE"}
+PASS  /about @1280px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @1280px: no uncaught page errors
+PASS  /about @1440px: no horizontal overflow, one h1, one main landmark, titled  :: {"sw":1440,"iw":1440,"title":"About | KAYARD KE"}
+PASS  /about @1440px: interactive targets >=40px tall (block links/buttons)
+PASS  /about @1440px: no uncaught page errors
+PASS  how-it-works: every internal link targets an existing route/section  :: / /?nav=marketplace /register /?nav=financing /?nav=auctions /?nav=escrow /?nav=inspection-marketplace /?nav=support /terms /how-it-works /about /privacy
+PASS  link target /?nav=marketplace loads without a not-found page
+PASS  link target /?nav=auctions loads without a not-found page
+PASS  link target /?nav=escrow loads without a not-found page
+PASS  link target /?nav=financing loads without a not-found page
+PASS  link target /?nav=inspection-marketplace loads without a not-found page
+PASS  link target /?nav=support loads without a not-found page
+PASS  link target /register loads without a not-found page
+PASS  link target /terms loads without a not-found page
+PASS  link target /privacy loads without a not-found page
+PASS  link target /about loads without a not-found page
+PASS  buyer: /about is public and renders without redirecting
+PASS  dealer: /about is public and renders without redirecting
+PASS  admin: /about is public and renders without redirecting
+PASS  route protection: signed-out /admin is not shown the admin console  :: http://127.0.0.1:4173/login?next=%2Fadmin
+PASS  640x360 landscape: header and close stay visible; content scrolls inside the menu  :: {"canScroll":true,"overflowY":"auto"}
+
+mobile-menu certification: 265/265 passed

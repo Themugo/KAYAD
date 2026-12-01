@@ -68,7 +68,7 @@ router.get('/provider/:providerId/jobs', ...guard('garage.read'), parseQuery(job
   response.success(res, await garage.listJobs(req.org.providerId, req.org.standing, req.parsedQuery));
 }));
 router.get('/provider/:providerId/staff/assignable', ...guard('garage.review'), asyncHandler(async (req, res) => {
-  response.success(res, { staff: await garage.assignableStaff(req.org.providerId, req.query.kind === 'recovery' ? 'recovery' : 'repair') });
+  response.success(res, await garage.assignableStaff(req.org.providerId, req.query.kind === 'recovery' ? 'recovery' : 'repair'));
 }));
 router.get('/provider/:providerId/jobs/:jobId', ...guard('garage.read'), requireUuidParams('jobId'), asyncHandler(async (req, res) => {
   response.success(res, await garage.getJob(req.org.providerId, req.org.standing, req.params.jobId));

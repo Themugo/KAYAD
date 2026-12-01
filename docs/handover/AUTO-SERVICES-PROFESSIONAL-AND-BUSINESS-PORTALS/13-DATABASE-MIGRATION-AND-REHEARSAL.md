@@ -37,3 +37,9 @@ No existing table is dropped, no existing column is removed or re-typed, and no 
 
 ## Rollback
 See doc 18 and the notes at the foot of each migration file. Prefer forward recovery; do not drop tables after customers have used them.
+
+## R16B update (approved decision 4)
+* Third migration: `20261202100000_professional_assignment_gate.sql` (redefines four functions, adds two service_role-only helpers; idempotent; applied twice).
+* Rollback scripts (never auto-applied): `supabase/rollback/20261202100000_*.rollback.sql`, `20261201110000_*.rollback.sql`, `20261201100000_*.rollback.sql`; data-loss guarded by `kayad.allow_data_loss='on'`.
+* **Full rehearsal** `ci/db-journeys/r16_full_rehearsal.sh` — disposable DB, 223 pre-R16 migrations, synthetic legacy seed: legacy row hash identical after applying all three migrations twice (F1); ownership, memberships, credentials preserved (F2–F4); new tables empty (F5); tenant isolation (F6–F7); behaviour change shown and backfill verified (G1–G5); guarded rollback refusals (RB2, RB3), rollback with consent (RB4), legacy rows identical across rollback (RB5) and re-apply (RC1), CHECK restored (RB6), gate back (RC2). **failures=0, two consecutive runs.** A defect found in the migration-1 rollback script during this run was fixed.
+* Tier: disposable local only. **Hosted-copy rehearsal: BLOCKED.** Runbook and approval request: doc 21. Production migration: NOT APPROVED, NOT APPLIED.

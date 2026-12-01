@@ -25,3 +25,6 @@ Watch API 5xx on `/api/garage/*`; count of `GARAGE_INVALID_STATE`/`GARAGE_CONFLI
 
 ## What this plan does NOT cover
 Daraja/Brevo certification (BLOCKED on owner credentials), the "site not opening on other devices" investigation (diagnostic data never supplied; `vercel.json` routing itself checked out), and any hosted verification.
+
+## R16B update
+Apply order is three migrations: 20261201100000 → 20261201110000 → 20261202100000, **only after** the doc 21 approval. Before the third, run the legacy-inspector count (doc 21 §C) and decide on the optional backfill. Rollback is the reverse order using `supabase/rollback/`; once customers have used the features prefer forward fixes.

@@ -25,7 +25,7 @@ const checks = [
   ['provider management endpoints require authentication and ownership', /router\.get\('\/provider\/:providerId\/dashboard', requireAuth, requireProviderOwnership/.test(routes) && /router\.get\('\/provider\/:providerId\/capabilities', requireAuth, requireProviderOwnership/.test(routes)],
   ['public provider search enforces server-side verification status', /\.eq\('status', 'active'\)[\s\S]*\.eq\('verification_status', 'verified'\)[\s\S]*\.eq\('lifecycle_stage', 'ACTIVE'\)/.test(discovery)],
   ['public provider search output is projected through public DTO', /toPublicItem\(p, caps, distanceKm, withinServiceRadius\)/.test(discovery)],
-  ['public provider profile rejects ineligible providers', /provider\.status !== 'active' \|\| provider\.verification_status !== 'verified' \|\| provider\.lifecycle_stage !== 'ACTIVE'/.test(provider)],
+  ['public provider profile rejects ineligible providers', /!isEligibleProviderRow\(provider\)/.test(provider) && /p\.status === 'active' && p\.verification_status === 'verified' && p\.lifecycle_stage === 'ACTIVE'/.test(discovery)],
   ['regression tests cover public tab hiding and account switching', /does not expose private record tabs on the public service page/.test(tests) && /masks the previous account records immediately/.test(tests)],
 ];
 let failures = 0;

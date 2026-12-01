@@ -1,0 +1,40 @@
+PASS vite dev server starts
+PASS 320px shows exactly two business options plus personal and dealer
+PASS 320px no third business model text (inspector/mechanic/roadside as account type)
+PASS 320px each business option explains who/services/verification/staff
+PASS 320px no horizontal page overflow
+PASS 360px shows exactly two business options plus personal and dealer
+PASS 360px no third business model text (inspector/mechanic/roadside as account type)
+PASS 360px each business option explains who/services/verification/staff
+PASS 360px no horizontal page overflow
+PASS 390px shows exactly two business options plus personal and dealer
+PASS 390px no third business model text (inspector/mechanic/roadside as account type)
+PASS 390px each business option explains who/services/verification/staff
+PASS 390px no horizontal page overflow
+PASS selecting Vehicle Inspection Business opens the personal-account step first (no business form before an account)
+PASS 430px shows exactly two business options plus personal and dealer
+PASS 430px no third business model text (inspector/mechanic/roadside as account type)
+PASS 430px each business option explains who/services/verification/staff
+PASS 430px no horizontal page overflow
+PASS 768px shows exactly two business options plus personal and dealer
+PASS 768px no third business model text (inspector/mechanic/roadside as account type)
+PASS 768px each business option explains who/services/verification/staff
+PASS 768px no horizontal page overflow
+PASS 1024px shows exactly two business options plus personal and dealer
+PASS 1024px no third business model text (inspector/mechanic/roadside as account type)
+PASS 1024px each business option explains who/services/verification/staff
+PASS 1024px no horizontal page overflow
+PASS 1280px shows exactly two business options plus personal and dealer
+PASS 1280px no third business model text (inspector/mechanic/roadside as account type)
+PASS 1280px each business option explains who/services/verification/staff
+PASS 1280px no horizontal page overflow
+PASS 1440px shows exactly two business options plus personal and dealer
+PASS 1440px no third business model text (inspector/mechanic/roadside as account type)
+PASS 1440px each business option explains who/services/verification/staff
+PASS 1440px no horizontal page overflow
+PASS 1750px shows exactly two business options plus personal and dealer
+PASS 1750px no third business model text (inspector/mechanic/roadside as account type)
+PASS 1750px each business option explains who/services/verification/staff
+PASS 1750px no horizontal page overflow
+
+45_auto_services_registration_browser: 38/38 passed

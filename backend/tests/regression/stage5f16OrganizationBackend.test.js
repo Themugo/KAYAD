@@ -57,7 +57,7 @@ describe('requireOrgAccess: standing is recomputed from the database, and strang
     expect([a.err.statusCode, a.err.message]).toEqual([404, 'Organization not found']); expect([b.err.statusCode, b.err.message]).toEqual([404, 'Organization not found']);
   });
   test('owner and members pass for capabilities their role has, and req.org carries the DB-reported standing (never client input)', async () => {
-    const r = await access('member.manage', BM); expect(r.err).toBeUndefined(); expect(r.req.org.standing).toEqual({ isOwner: false, accessRole: 'branch_manager', branchId: B1, staffId: 's-bm' });
+    const r = await access('member.manage', BM); expect(r.err).toBeUndefined(); expect(r.req.org.standing).toEqual({ userId: BM, isOwner: false, accessRole: 'branch_manager', branchId: B1, staffId: 's-bm' });
     expect((await access('branch.manage', OWNER)).req.org.standing.isOwner).toBe(true);
   });
   test.each([

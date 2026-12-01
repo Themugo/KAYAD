@@ -255,6 +255,11 @@ export const assign = asyncHandler(async (req, res) => {
   if (!perfProvider || perfProvider.lifecycle_stage !== 'ACTIVE' || perfProvider.status !== 'active' || perfProvider.verification_status !== 'verified') {
     return res.status(409).json({ success: false, message: 'That inspector is not an active, verified provider and cannot be assigned' });
   }
+  // R16B (owner decision 1): the inspector must hold an approved, current professional inspector profile. No legacy-role fallback.
+  const { hasValidProfessional } = await import('../../professionals/standing.js');
+  if (!(await hasValidProfessional(inspectorId, 'inspector'))) {
+    return res.status(409).json({ success: false, message: 'That inspector does not hold an approved, current inspector profile and cannot be assigned', code: 'PROF_NOT_VERIFIED' });
+  }
   // STAGE 2 API CONTRACT CONVERGENCE FIX: this re-set status to 'requested'
   // (a no-op, since the precondition above already requires it to be
   // 'requested') instead of ever advancing it. Two existing, already-shipped

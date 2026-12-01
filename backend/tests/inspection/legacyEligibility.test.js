@@ -35,8 +35,9 @@ describe('availableInspectors only offers ACTIVE, verified providers', () => {
 });
 
 describe('assign() rejects ineligible inspectors server-side', () => {
-  const setup = (provRow) => {
+  const setup = (provRow, profile = { user_id: 'u1', profession: 'inspector', status: 'approved', expires_at: null }) => {
     fake = createFakeSupabase({
+      professional_profiles: profile ? [profile] : [],
       vehicle_inspections: [{ id: 'vi1', status: 'requested', car_id: 'c1', requester_id: 'b1' }],
       cars: [{ id: 'c1', dealer_id: 'd1' }],
       inspection_providers: provRow ? [provRow] : [],
@@ -54,6 +55,23 @@ describe('assign() rejects ineligible inspectors server-side', () => {
     setup(row ? prov(row) : null);
     const r = await call();
     expect(r.statusCode).toBe(409);
+    expect(fake.tables.vehicle_inspections[0].status).toBe('requested');
+    expect(fake.tables.vehicle_inspections[0].inspector_id).toBeUndefined();
+  });
+
+  // R16B (owner decision 1): an eligible business is not enough; the person needs an approved, current inspector profile.
+  test.each([
+    ['no professional profile (legacy-only inspector)', null],
+    ['pending (submitted)', { user_id: 'u1', profession: 'inspector', status: 'submitted', expires_at: null }],
+    ['suspended', { user_id: 'u1', profession: 'inspector', status: 'suspended', expires_at: null }],
+    ['revoked', { user_id: 'u1', profession: 'inspector', status: 'revoked', expires_at: null }],
+    ['expired', { user_id: 'u1', profession: 'inspector', status: 'expired', expires_at: null }],
+    ['approved but past expiry', { user_id: 'u1', profession: 'inspector', status: 'approved', expires_at: '2000-01-01T00:00:00Z' }],
+  ])('409 PROF_NOT_VERIFIED for an eligible business whose inspector has %s', async (_n, profile) => {
+    setup(prov({ user_id: 'u1' }), profile);
+    const r = await call();
+    expect(r.statusCode).toBe(409);
+    expect(r.body.code).toBe('PROF_NOT_VERIFIED');
     expect(fake.tables.vehicle_inspections[0].status).toBe('requested');
     expect(fake.tables.vehicle_inspections[0].inspector_id).toBeUndefined();
   });

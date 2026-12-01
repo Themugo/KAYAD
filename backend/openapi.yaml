@@ -22131,6 +22131,45 @@ paths:
           description: Not signed in
         '403':
           description: Role does not allow this action
+  /api/admin/professional-verification/attention:
+    get:
+      tags:
+      - Professional Verification
+      summary: Active work whose assignee is no longer eligible (administrator only)
+      description: Read-only. Lists inspection bookings and garage repair jobs still assigned to a person whose professional profile is missing, not approved
+        (suspended, revoked, rejected, ...) or expired. The assignment is never rewritten; execution is already blocked by the eligibility gate and the business or an
+        administrator must reassign. Returns identifiers and statuses only (no reasons, documents or notes).
+      operationId: adminAssignmentsNeedingAttention
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Items needing reassignment
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: {type: string, enum: [inspection_booking, garage_job]}
+                        workId: {type: string, format: uuid}
+                        providerId: {type: string, format: uuid}
+                        staffId: {type: string, format: uuid}
+                        userId: {type: string, format: uuid}
+                        profession: {type: string, enum: [inspector, mechanic]}
+                        workStatus: {type: string}
+                        profileStatus: {type: string}
+                        profileExpiresAt: {type: string, format: date-time, nullable: true}
+                        reason: {type: string, enum: [no_profile, suspended, revoked, rejected, expired, draft, submitted, under_review, more_information_required]}
+                  total: {type: integer}
+        '401':
+          description: Not signed in
+        '403':
+          description: admin or superadmin only
   /api/admin/professional-verification/{id}:
     get:
       tags:
@@ -22223,6 +22262,731 @@ paths:
           description: Not found (also returned when you have no standing in the organization)
         '409':
           description: State conflict (invalid transition, not eligible, already exists)
+  /api/communications/admin/ops/deliveries:
+    get:
+      tags:
+      - Communications
+      summary: List auction e-mail deliveries (admin operations)
+      description: 'Access: Administrator with the communications recipient-read permission. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getCommunicationsAdminOpsDeliveries
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/communications/admin/ops/summary:
+    get:
+      tags:
+      - Communications
+      summary: Delivery operations summary (admin operations)
+      description: 'Access: Administrator with the communications recipient-read permission. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getCommunicationsAdminOpsSummary
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/communications/admin/ops/deliveries/{id}/retry:
+    post:
+      tags:
+      - Communications
+      summary: Retry one failed e-mail delivery
+      description: 'Access: Administrator with the communications retry permission; write payload is validated. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postCommunicationsAdminOpsDeliveriesIdRetry
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/communications/admin/ops/deliveries/retry-batch:
+    post:
+      tags:
+      - Communications
+      summary: Retry a batch of failed e-mail deliveries
+      description: 'Access: Administrator with the communications retry permission; write payload is validated. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postCommunicationsAdminOpsDeliveriesRetryBatch
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/command-centre:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Dealer command centre
+      description: 'Access: Signed-in dealer workspace member holding at least one permission that unlocks a section; each section is filtered server-side. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformCommandCentre
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/inventory/bulk-delete:
+    post:
+      tags:
+      - Dealer Platform
+      summary: Bulk-delete dealer listings
+      description: 'Access: Dealer member with canDeleteCars; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformInventoryBulkDelete
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/leads/{leadId}/messages:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Read a lead conversation
+      description: 'Access: Dealer member with canChatBuyers. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformLeadsLeadidMessages
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: leadId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+    post:
+      tags:
+      - Dealer Platform
+      summary: Send a message on a lead
+      description: 'Access: Dealer member with canChatBuyers; chat rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformLeadsLeadidMessages
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: leadId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/vehicle-requests:
+    get:
+      tags:
+      - Dealer Platform
+      summary: List vehicle requests
+      description: 'Access: Dealer member with canListCars or canEditCars. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformVehicleRequests
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+    post:
+      tags:
+      - Dealer Platform
+      summary: Create a vehicle request
+      description: 'Access: Dealer member with canListCars or canEditCars; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformVehicleRequests
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/me:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Read my staff profile
+      description: 'Access: Any signed-in member of the dealer organisation. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformTeamMe
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+    put:
+      tags:
+      - Dealer Platform
+      summary: Update my staff profile
+      description: 'Access: Any signed-in member of the dealer organisation; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: putDealerPlatformTeamMe
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/employment-events:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Employment records
+      description: 'Access: Dealer member with canManageTeam. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformTeamEmploymentEvents
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/staff-code:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Read staff-code settings
+      description: 'Access: Dealer member with canManageTeam. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformTeamStaffCode
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+    put:
+      tags:
+      - Dealer Platform
+      summary: Update staff-code settings
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: putDealerPlatformTeamStaffCode
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/roles/{roleKey}/reset:
+    post:
+      tags:
+      - Dealer Platform
+      summary: Reset a team role to its defaults
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformTeamRolesRolekeyReset
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: roleKey
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/{memberId}/temporary-duties:
+    get:
+      tags:
+      - Dealer Platform
+      summary: List a member's temporary duties
+      description: 'Access: Dealer member with canManageTeam. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformTeamMemberidTemporaryDuties
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+    post:
+      tags:
+      - Dealer Platform
+      summary: Grant a temporary duty
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformTeamMemberidTemporaryDuties
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/{memberId}/temporary-duties/{grantId}:
+    delete:
+      tags:
+      - Dealer Platform
+      summary: Revoke a temporary duty
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: deleteDealerPlatformTeamMemberidTemporaryDutiesGrantid
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: grantId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/{memberId}:
+    get:
+      tags:
+      - Dealer Platform
+      summary: Team member detail
+      description: 'Access: Dealer member with canManageTeam. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getDealerPlatformTeamMemberid
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/{memberId}/employment:
+    post:
+      tags:
+      - Dealer Platform
+      summary: Apply an employment action
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformTeamMemberidEmployment
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/{memberId}/business-email:
+    put:
+      tags:
+      - Dealer Platform
+      summary: Set a member's business e-mail
+      description: 'Access: Dealer member with canManageTeam; rate limited. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: putDealerPlatformTeamMemberidBusinessEmail
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/dealer-platform/team/invitation/preview:
+    post:
+      tags:
+      - Dealer Platform
+      summary: Preview a team invitation (unauthenticated, rate limited)
+      description: 'Access: Public by design: the invitee has no account yet. Protected only by the invitation limiter and the invitation token. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postDealerPlatformTeamInvitationPreview
+      x-schema-documented: false
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '429':
+          description: Rate limited
+  /api/verification/admin/suspension-requests:
+    get:
+      tags:
+      - Verification
+      summary: List dealer suspension / reinstatement requests
+      description: 'Access: admin or superadmin. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: getVerificationAdminSuspensionRequests
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/verification/admin/suspension-requests/{requestId}/decision:
+    post:
+      tags:
+      - Verification
+      summary: Decide a suspension or reinstatement request
+      description: 'Access: superadmin only; separation of duties enforced in the service and database. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postVerificationAdminSuspensionRequestsRequestidDecision
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/verification/admin/suspension-requests/{requestId}/cancel:
+    post:
+      tags:
+      - Verification
+      summary: Cancel a suspension request
+      description: 'Access: admin or superadmin. Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postVerificationAdminSuspensionRequestsRequestidCancel
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/verification/admin/{id}/reinstate-request:
+    post:
+      tags:
+      - Verification
+      summary: Request reinstatement of a dealer verification
+      description: 'Access: admin only (staff request; a superadmin decides). Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postVerificationAdminIdReinstateRequest
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
+  /api/verification/admin/{id}/suspend-request:
+    post:
+      tags:
+      - Verification
+      summary: Request suspension of a dealer verification
+      description: 'Access: admin only (staff request; a superadmin decides). Request and response bodies are not yet schema-documented (x-schema-documented: false); the route exists in the Express router.'
+      operationId: postVerificationAdminIdSuspendRequest
+      x-schema-documented: false
+      security:
+      - accessCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not permitted
 components:
   securitySchemes:
     accessCookie:

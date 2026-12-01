@@ -42,7 +42,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 for (const [label, url, role] of [['login', '/login', 'public'], ['vehicle filters (phone)', '/', 'public']]) {
   const ctx = await ctxFor(role, 390, 844); const page = await ctx.newPage();
   await page.goto(BASE + url, { waitUntil: 'domcontentloaded' }); await settle(page, 2000);
-  if (label.includes('filters')) { await page.getByRole('button', { name: /open filters/i }).first().click(); await settle(page, 700); }
+  if (label.includes('filters')) { await page.getByRole('button', { name: /open (inventory )?filters/i }).first().click(); await settle(page, 700); }
   await axeRun(page, `390px ${label}`); await ctx.close();
 }
 for (const [role, nav] of [['public', 'auctions'], ['public', 'discovery'], ['public', 'support'], ['public', 'dealers'], ['public', 'sell'], ['buyer', 'dashboard'], ['buyer', 'saved'], ['buyer', 'payments'], ['buyer', 'profile'], ['buyer', 'chat'], ['dealer', 'dealer-dashboard'], ['admin', 'admin']]) {

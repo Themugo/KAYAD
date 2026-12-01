@@ -27,3 +27,6 @@ Standing is recomputed on **every** request. Ending a membership takes effect on
 
 ## Legacy gate reconciliation
 See doc 03 "Inspector access policy".
+
+## R16B update — professional standing is a second, independent gate
+Role permission (access_role) answers *what a member may do*; professional standing answers *whether the person may be assigned to professional work*. Both must hold. Owner/admin-role members without an approved profile can still manage the business; they cannot be assigned inspections or repair jobs. Admin bypass for inspector access is unchanged.

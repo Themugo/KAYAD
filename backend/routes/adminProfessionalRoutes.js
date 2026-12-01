@@ -18,6 +18,7 @@ router.get('/', asyncHandler(async (req, res) => {
   if (!q.success) throw new AppError('Invalid query', 400);
   response.success(res, await pro.adminQueue(q.data));
 }));
+router.get('/attention', asyncHandler(async (_req, res) => response.success(res, await pro.adminAssignmentsNeedingAttention())));   // R17: before '/:id'
 router.get('/:id', requireUuidParams('id'), asyncHandler(async (req, res) => response.success(res, await pro.adminGet(req.params.id))));
 router.post('/:id/decision', requireUuidParams('id'), validate(adminProfileDecisionSchema), asyncHandler(async (req, res) => response.success(res, await pro.adminDecide(req.user.id, req.params.id, req.body.decision, req.body.reason))));
 router.post('/qualifications/:id/decision', requireUuidParams('id'), validate(adminQualificationDecisionSchema), asyncHandler(async (req, res) => response.success(res, await pro.adminDecideQualification(req.user.id, req.params.id, req.body.decision, req.body.note))));

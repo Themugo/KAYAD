@@ -47,6 +47,8 @@ const PATH_TITLES: Array<[RegExp, string]> = [
   [/^\/verify-email\/?$/, 'Verify your email'],
   [/^\/terms\/?$/, 'Terms of Service'],
   [/^\/privacy\/?$/, 'Privacy Policy'],
+  [/^\/how-it-works\/?$/, 'How it works'],
+  [/^\/about\/?$/, 'About'],
   [/^\/admin\/featured-vehicles\/?$/, 'Featured vehicles'],
   [/^\/admin(\/|$)/, 'Admin'],
 ];

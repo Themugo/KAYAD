@@ -14,3 +14,6 @@ All 19 new operations are in `backend/openapi.yaml` (tags *Garage Operations*, *
 | GET/POST `/api/admin/professional-verification/...` | admin/superadmin | queue, read, decision, qualification decision |
 
 Changed existing contracts: `GET /api/inspection/org/:id` now also returns `businessType`; member invite/change accept four new roles (`ACCESS_ROLES`); taxonomy `requestable` is now true for garage categories. Still undocumented (pre-existing debt, not introduced here): 28 older routes (doc 01 F6). NOT RUN: contract tests generated from the OpenAPI document (the repo has no such runner); request shapes are validated by Zod schemas and exercised by journey 49.
+
+## R16B update
+New 409 codes: `ORG_PROFESSIONAL_NOT_VERIFIED`, `PROF_NOT_VERIFIED`, `GARAGE_INVALID_ASSIGNEE`. `GET` organization returns `you.professional`; members list returns a `professional` standing label; garage assignable-staff returns `{staff, unverified}`. OpenAPI for these error codes: see ledger doc 17 (the 28 older undocumented routes remain a known gap).
