@@ -74,4 +74,33 @@ describe('PremiumHero (presentation only)', () => {
     expect(screen.queryByText('Secure Transactions')).toBeNull();
   });
 
+
+  describe('showcase composition (shortcut rail)', () => {
+    const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `Shortcut ${n}`, ariaLabel: `Shortcut ${n}`, onClick: vi.fn(), icon: 'search' as never }));
+    const showcase = (o: Partial<PremiumHeroProps> = {}) => props({ shortcuts: shortcuts as never, ...o });
+    it('renders the photograph and the information panel from the same record', () => {
+      render(<PremiumHero {...showcase({ vehicle: { ...vehicle, detail: 'Clean, one owner', price: 'Ksh 4.2M' } as never })} />);
+      const panel = screen.getByTestId('hero-caption');
+      expect(panel.textContent).toContain('2021 Toyota Prado'); expect(panel.textContent).toContain('Clean, one owner'); expect(panel.textContent).toContain('Ksh 4.2M');
+      expect(screen.getByTestId('hero-vehicle').querySelector('img')!.getAttribute('src')).toBe('/img/a.png');
+    });
+    it('shows no price line when the record has none (nothing is fabricated)', () => {
+      render(<PremiumHero {...showcase()} />);
+      expect(screen.getByTestId('hero-caption').querySelector('.kk-hero__panel-price')).toBeNull();
+    });
+    it('keeps the panel a mouse-only duplicate; the photo button is the single focusable control', () => {
+      render(<PremiumHero {...showcase()} />);
+      const panel = screen.getByTestId('hero-caption');
+      expect(panel.getAttribute('tabindex')).toBe('-1'); expect(panel.getAttribute('aria-hidden')).toBe('true');
+      expect(screen.getByTestId('hero-vehicle').getAttribute('aria-label')).toBe('View 2021 Toyota Prado');
+    });
+    it('uses a compact counter instead of 44px dots when many vehicles would overflow a phone', () => {
+      const { container, rerender } = render(<PremiumHero {...showcase({ slideCount: 3 })} />);
+      expect(container.querySelector('.kk-hero__counter')).toBeNull();
+      rerender(<PremiumHero {...showcase({ slideCount: 12, slideIndex: 4 })} />);
+      expect(container.querySelector('.kk-hero__counter')!.textContent).toBe('5 / 12');
+      expect(container.querySelector('.kk-hero__dots')!.getAttribute('data-huge')).toBe('true');
+      expect(screen.getAllByRole('button', { name: /Show featured vehicle \d+ of 12/ })).toHaveLength(12);
+    });
+  });
 });

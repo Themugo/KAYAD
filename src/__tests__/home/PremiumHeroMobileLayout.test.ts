@@ -3,13 +3,14 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Regression: at <=1023px the shortcut-rail hero is a single-column stack
- * (copy, shortcuts, vehicle stage). The legacy 04B/04C compact blocks set a
- * fixed `height` on `.kk-hero__inner`; with `.kk-hero { overflow: hidden }`
- * that clipped the vehicle stage and "Illustrative" card out of view at 390px.
- * Geometry was verified in Chromium (see handover report); this guards the rule.
+ * Regression: below 600px the shortcut-rail hero is a single-column stack
+ * (headline, lead, photograph, information panel, shortcuts, controls). The legacy
+ * 04B/04C compact blocks set a fixed `height` on `.kk-hero__inner`; with the hero clipping its
+ * overflow that cut the photograph out of view at 390px. The composition now lives in
+ * premium-hero-showcase.css (single source). Geometry is verified in Chromium by
+ * scripts/browser-certify-hero-20261201.mjs; this guards the rules.
  */
-const css = readFileSync(resolve(__dirname, '../../components/home/premium-hero.css'), 'utf8');
+const css = readFileSync(resolve(__dirname, '../../components/home/premium-hero-showcase.css'), 'utf8');
 
 function block(query: string): string {
   const start = css.indexOf(query);
@@ -23,16 +24,55 @@ function block(query: string): string {
   throw new Error('unbalanced css');
 }
 
+/** Every top-level declaration block for a selector, concatenated (a selector is styled by several rules). */
+function rules(selector: string): string {
+  const out: string[] = [];
+  let from = 0;
+  for (;;) {
+    const at = css.indexOf(selector + ' {', from);
+    if (at < 0) break;
+    out.push(css.slice(css.indexOf('{', at), css.indexOf('}', at) + 1));
+    from = at + selector.length;
+  }
+  expect(out.length, `missing ${selector}`).toBeGreaterThan(0);
+  return out.join('\n');
+}
+
 describe('PremiumHero single-column mobile layout', () => {
   it('lets the shortcut-rail hero grow instead of using a fixed height', () => {
-    const media = block('@media (max-width: 1023.98px) {\n  .kk-hero:has(.kk-hero__shortcuts) .kk-hero__inner');
-    const inner = media.slice(media.indexOf('.kk-hero__inner'));
-    const rule = inner.slice(inner.indexOf('{'), inner.indexOf('}'));
-    expect(rule).toMatch(/grid-template-columns:\s*1fr/);
+    const rule = rules('.kk-hero--showcase .kk-hero__inner');
+    expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)|grid-template-columns:\s*1fr/);
     expect(rule).toMatch(/height:\s*auto/);
+    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'frame'\s*'panel'\s*'actions'\s*'controls'/);
   });
-  it('keeps the vehicle stage and caption in the mobile layout', () => {
-    expect(css).toMatch(/max-width: 479\.98px\) \{[\s\S]*kk-hero__stage \{ height: clamp\(190px, 58vw, 235px\)/);
-    expect(css).toMatch(/kk-hero__caption \{ display: flex/);
+  it('keeps the photograph frame and information panel in the mobile layout', () => {
+    expect(css).toMatch(/--kk-frame-h:\s*214px/);
+    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-frame-h:\s*176px/);
+    expect(rules('.kk-hero--showcase .kk-hero__panel')).toMatch(/display:\s*flex/);
+  });
+});
+
+describe('PremiumHero photograph preservation (contain-fit, never altered)', () => {
+  it('fits the photograph with object-fit: contain and applies no mask, filter or transform', () => {
+    const rule = rules('.kk-hero--showcase .kk-hero__img');
+    expect(rule).toMatch(/object-fit:\s*contain/);
+    expect(rule).toMatch(/mask-image:\s*none/);
+    expect(rule).toMatch(/filter:\s*none/);
+    expect(rule).toMatch(/transform:\s*none/);
+    expect(rule).not.toMatch(/object-fit:\s*cover/);
+    expect(css).not.toMatch(/scale\(/);
+  });
+  it('reserves a fixed-height frame so a photograph can never resize the hero', () => {
+    const frame = rules('.kk-hero--showcase .kk-hero__frame');
+    expect(frame).toMatch(/height:\s*var\(--kk-frame-h\)/);
+    expect(frame).toMatch(/overflow:\s*hidden/);
+    expect(rules('.kk-hero--showcase .kk-hero__vehicle')).toMatch(/position:\s*absolute/);
+  });
+  it('clips the hero (never a scroll container) so controls cannot shift its content', () => {
+    expect(css).toMatch(/\.kk-hero\.kk-hero--showcase \{[^}]*overflow:\s*clip/);
+  });
+  it('keeps every carousel control at least 44px', () => {
+    expect(css).toMatch(/\.kk-hero__ctl \{ width: 44px; height: 44px; \}/);
+    expect(css).toMatch(/\.kk-hero__dot \{ width: 44px; height: 44px; \}/);
   });
 });

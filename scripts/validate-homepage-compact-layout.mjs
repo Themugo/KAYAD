@@ -3,16 +3,16 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const app = read('src/App.tsx');
 const marketplace = read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx');
 const hero = read('src/components/home/PremiumHero.tsx');
-const heroCss = read('src/components/home/premium-hero.css');
+const heroCss = read('src/components/home/premium-hero-showcase.css');   // single source for the marketplace (shortcut-rail) hero composition
 const checks = [
   ['Page journey navigation is suppressed only on public marketplace home', app.includes("{activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && <PageJourneyNavigation ")],
   ['Internal routes retain PageJourneyNavigation', app.includes('<PageJourneyNavigation fallbackHref=')],
   ['Approved functional shortcut rail is wired from existing marketplace callbacks', marketplace.includes('shortcuts={[') && hero.includes('onClick={item.onClick}')],
   ['Duplicate standalone quick-action panel is removed', !marketplace.includes('kayad-home-quick-actions')],
   ['Unrepresented marketplace context strip above hero is removed', !marketplace.includes('id="market-journey"')],
-  ['Phone shortcut rail uses four compact touch-friendly columns', heroCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr))') && heroCss.includes('min-height: 58px;')],
-  ['Tablet hero remains compact and responsive', heroCss.includes('@media (max-width: 1023.98px)') && heroCss.includes('grid-template-columns: 1fr;')],
-  ['Desktop hero is compact and preserves vehicle stage', heroCss.includes('min-height: 336px;') && heroCss.includes('height: 300px;')],
+  ['Phone shortcut rail uses four compact touch-friendly columns', heroCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr))') && /\.kk-hero__shortcut \{[^}]*min-height:\s*(5[4-9]|6\d)px/.test(heroCss)],
+  ['Tablet hero remains compact and responsive', heroCss.includes('@media (min-width: 600px)') && heroCss.includes('@media (min-width: 900px)') && /grid-template-areas:\s*'copy' 'frame' 'panel' 'actions' 'controls'/.test(heroCss) && /grid-template-areas:\s*'copy frame'/.test(heroCss)],
+  ['Desktop hero is compact and preserves vehicle stage', [...heroCss.matchAll(/--kk-frame-h:\s*(\d+)px/g)].every((m) => Number(m[1]) <= 400) && heroCss.includes('--kk-frame-h: 340px') && heroCss.includes('height: var(--kk-frame-h)')],
   ['Carousel controls and parent-owned state remain wired', hero.includes('onClick={p.onPrev}') && hero.includes('onClick={p.onNext}') && hero.includes('onTogglePause')],
   ['Single admin-configured featured vehicle source remains canonical', marketplace.includes('heroLeftVehicle') && marketplace.includes('changeHeroPair(heroPairIndex + 1)')],
 ];

@@ -1,14 +1,17 @@
 import React from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock } from 'lucide-react';
 import './premium-hero.css';
+import './premium-hero-showcase.css';
 
 /**
  * KAYARD KE signature hero. Presentation only: every piece of content (copy, CTA labels, vehicle, slide state) is supplied by the
  * marketplace, which already owns the admin hero configuration, the eligible-vehicle policy and the carousel state. This component
  * never fetches anything and never decides which vehicle is shown, so there is exactly one featured-vehicle system.
  *
- * The composition (brand gradient, road arc, text column, fade into the vehicle stage) is independent of the vehicle image: with no
- * vehicle it renders a neutral automotive silhouette and keeps every text element and CTA functional.
+ * Marketplace composition (shortcuts supplied): copy, a framed ORIGINAL photograph of the selected featured vehicle, a featured-vehicle
+ * information panel, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched, scaled or masked:
+ * it is fitted with object-fit: contain inside a fixed-proportion frame, and the image, title, detail, price and destination always come
+ * from the same `vehicle` record (one slide index), so they cannot drift apart.
  */
 export type PremiumHeroVehicle = {
   key: string;
@@ -17,11 +20,13 @@ export type PremiumHeroVehicle = {
   alt: string;
   imageSrc: string;
   mobileSrc?: string;
-  /** Real listing photos are rectangular; they get the soft-edge treatment. Transparent artwork stands free. */
+  /** Real listing photos keep their whole frame; transparent artwork is padded inside the frame instead. */
   isPhoto: boolean;
   illustrative: boolean;
   eyebrow: string;
   detail: string;
+  /** Pre-formatted price of the SAME record; supplied only when the record carries a valid price. */
+  price?: string;
   broken: boolean;
   ariaLabel: string;
 };
@@ -96,9 +101,21 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const v = p.vehicle;
   const multi = p.slideCount > 1;
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
+  const showcase = Boolean(p.shortcuts?.length);
+  const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
+  const controls = showControls ? (
+    <div className="kk-hero__controls" role="group" aria-label="Featured vehicle controls">
+      {p.showArrows && <button type="button" onClick={p.onPrev} className="kk-hero__ctl" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>}
+      {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
+      {p.showDots && showcase && p.slideCount > 3 && <span className="kk-hero__counter" data-huge={p.slideCount > 8 ? 'true' : undefined} aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>}
+      {p.showDots && <div className="kk-hero__dots" data-many={p.slideCount > 3 ? 'true' : undefined} data-huge={p.slideCount > 8 ? 'true' : undefined} role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
+      {p.showArrows && <button type="button" onClick={p.onNext} className="kk-hero__ctl" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>}
+    </div>
+  ) : null;
+
   return (
     <section
-      className="kayad-public-hero kk-hero relative left-1/2 w-screen -translate-x-1/2 overflow-hidden text-white"
+      className={`kayad-public-hero kk-hero ${showcase ? 'kk-hero--showcase' : ''} relative left-1/2 w-screen -translate-x-1/2 overflow-hidden text-white`}
       aria-roledescription="carousel"
       aria-label="Featured vehicles"
       data-hero-environment={p.environment}
@@ -115,16 +132,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
           <p className="kk-hero__eyebrow">{p.eyebrow}</p>
           <h1 className="kk-hero__title">{p.headline}</h1>
           <p className="kk-hero__lead">{p.supportCopy}</p>
-          {p.shortcuts?.length ? (
-            <nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
-              {p.shortcuts.map((item) => (
-                <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
-                  <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
-                  <span className="kk-hero__shortcut-label">{item.label}</span>
-                </button>
-              ))}
-            </nav>
-          ) : (
+          {!showcase && (
             <>
               <div className="kk-hero__ctas">
                 <button type="button" onClick={p.onPrimary} aria-label={p.primaryAria} className="kk-hero__cta kk-hero__cta--primary" style={p.primaryColor ? { backgroundColor: p.primaryColor } : undefined}>
@@ -141,53 +149,63 @@ export default function PremiumHero(p: PremiumHeroProps) {
           )}
         </div>
 
+        {/* In the marketplace composition the stage is layout-transparent (display: contents) so the photo frame, the information panel
+            and the controls each take their own grid area while still sharing one hover/focus region for pause-on-interaction. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
-          {v ? (
-            <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
-              <span aria-hidden="true" className="kk-hero__shadow" />
-              {v.broken ? (
-                <span className="kk-hero__broken" role="img" aria-label={`Photo of ${v.title} is unavailable`} data-testid="hero-desktop-image-fallback"><FallbackVisual /></span>
-              ) : (
-                <picture>
-                  {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
-                  <img
-                    src={v.imageSrc}
-                    alt={v.alt}
-                    width={1200}
-                    height={720}
-                    className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
-                    // The visible hero vehicle is the page's largest image: load it first and never lazily.
-                    loading="eager"
-                    decoding="async"
-                    {...({ fetchpriority: 'high' } as Record<string, string>)}
-                    onError={p.onVehicleBroken}
-                  />
-                </picture>
-              )}
-            </button>
-          ) : (
-            <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><span aria-hidden="true" className="kk-hero__shadow" /><FallbackVisual /></div>
-          )}
+          <div className="kk-hero__frame">
+            {v ? (
+              <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
+                {v.broken ? (
+                  <span className="kk-hero__broken" role="img" aria-label={`Photo of ${v.title} is unavailable`} data-testid="hero-desktop-image-fallback"><FallbackVisual /></span>
+                ) : (
+                  <picture>
+                    {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
+                    <img
+                      src={v.imageSrc}
+                      alt={v.alt}
+                      width={1200}
+                      height={720}
+                      className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
+                      // The visible hero vehicle is the page's largest image: load it first and never lazily.
+                      loading="eager"
+                      decoding="async"
+                      {...({ fetchpriority: 'high' } as Record<string, string>)}
+                      onError={p.onVehicleBroken}
+                    />
+                  </picture>
+                )}
+              </button>
+            ) : (
+              <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><FallbackVisual /></div>
+            )}
+            {!v && p.emptyNote && <p className="kk-hero__empty-note" data-testid="hero-empty-note">{p.emptyNote}</p>}
+          </div>
 
           {v && p.showVehicleInfo && (
-            <button type="button" onClick={p.onVehicleSelect} className="kk-hero__caption" tabIndex={-1} aria-hidden="true" data-testid="hero-caption">
-              <span className="kk-hero__caption-eyebrow">{v.eyebrow}</span>
-              <span className="kk-hero__caption-title">{v.title}</span>
-              {v.detail && <span className="kk-hero__caption-detail">{v.detail}</span>}
+            <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel" tabIndex={-1} aria-hidden="true" data-testid="hero-caption">
+              <span className="kk-hero__panel-text">
+                <span className="kk-hero__panel-eyebrow">{v.eyebrow}</span>
+                <span className="kk-hero__panel-title">{v.title}</span>
+                {v.detail && <span className="kk-hero__panel-detail" id={detailId}>{v.detail}</span>}
+                {v.price && <span className="kk-hero__panel-price">{v.price}</span>}
+              </span>
+              <ChevronRight className="kk-hero__panel-chev" aria-hidden="true" />
             </button>
           )}
           {p.floating}
-          {!v && p.emptyNote && <p className="kk-hero__empty-note" data-testid="hero-empty-note">{p.emptyNote}</p>}
-
-          {showControls && (
-            <div className="kk-hero__controls" role="group" aria-label="Featured vehicle controls">
-              {p.showArrows && <button type="button" onClick={p.onPrev} className="kk-hero__ctl" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>}
-              {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
-              {p.showDots && <div className="kk-hero__dots" role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
-              {p.showArrows && <button type="button" onClick={p.onNext} className="kk-hero__ctl" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>}
-            </div>
-          )}
+          {controls}
         </div>
+
+        {showcase && (
+          <nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
+            {p.shortcuts!.map((item) => (
+              <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
+                <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
+                <span className="kk-hero__shortcut-label">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
       <p className="sr-only" aria-live={p.paused || !p.autoplay ? 'polite' : 'off'} aria-atomic="true">{v ? `Featured vehicle ${p.slideIndex + 1} of ${Math.max(1, p.slideCount)}: ${v.title}` : ''}</p>
     </section>

@@ -1,0 +1,3 @@
+scripts/validate-communications-provider-certification.mjs
+scripts/validate-live-runtime.mjs
+scripts/validate-local-supabase.mjs

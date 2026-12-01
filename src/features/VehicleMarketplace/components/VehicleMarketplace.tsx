@@ -988,7 +988,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
 
   const heroVehicleEyebrow = (vehicle: Vehicle) => {
     if (isShowcaseHeroVehicle(vehicle)) return 'ILLUSTRATIVE · NOT A LISTING';
-    return heroCardContent[vehicle.id]?.eyebrow || (vehicle.auctionLifecycle === 'live' ? 'Live auction' : vehicle.auctionLifecycle === 'draft' ? 'Upcoming auction' : vehicle.auctionLifecycle === 'ended' ? 'Auction ended' : 'KAYARD KE SELECT');
+    return heroCardContent[vehicle.id]?.eyebrow || (vehicle.auctionLifecycle === 'live' ? 'Live auction' : vehicle.auctionLifecycle === 'draft' ? 'Upcoming auction' : vehicle.auctionLifecycle === 'ended' ? 'Auction ended' : 'FEATURED VEHICLE');
   };
   const heroVehicleDetailText = (vehicle: Vehicle) => {
     if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD KE showroom artwork. Browse real vehicles below.';
@@ -1185,6 +1185,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
               illustrative: showcase,
               eyebrow: heroVehicleEyebrow(v),
               detail: heroVehicleDetailText(v),
+              // Price of the same record, shown only when it carries a valid one; auctions show their bid state in the detail line instead.
+              price: !showcase && !v.isAuction && v.price > 0 ? formatPriceM(v.price) : undefined,
               broken: Boolean(brokenHeroImages[v.id]),
               ariaLabel: showcase ? `Browse vehicles. ${v.make} ${v.model} is illustrative artwork, not a listing` : `View ${v.year} ${v.make} ${v.model}`,
             };
