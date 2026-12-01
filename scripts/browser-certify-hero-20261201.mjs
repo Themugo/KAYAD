@@ -46,7 +46,7 @@ const measure = (page) => page.evaluate(() => {
   const frame = q('.kk-hero__frame'); const img = q('.kk-hero__img'); const panel = q('[data-testid="hero-caption"]');
   const cs = img ? getComputedStyle(img) : null;
   const controls = q('[aria-label="Featured vehicle controls"]');
-  const ctl = controls ? [...controls.querySelectorAll('button')].map((b) => ({ n: b.getAttribute('aria-label'), ...r(b) })).filter((b) => b.w > 0 && b.h > 0) : [];   // rendered controls only (a hidden dot is not a control)
+  const ctl = controls ? [...controls.querySelectorAll('button'), ...document.querySelectorAll('[data-testid="premium-hero"] .kk-hero__arrow')].map((b) => ({ n: b.getAttribute('aria-label'), ...r(b) })).filter((b) => b.w > 0 && b.h > 0) : [];   // rendered controls only (a hidden dot is not a control)
   const sc = q('nav.kk-hero__shortcuts'); const links = sc ? [...sc.querySelectorAll('a,button')].map((b) => ({ t: b.textContent.trim(), ...r(b) })) : [];
   return {
     docOverflow: document.documentElement.scrollWidth > innerWidth + 0.5,

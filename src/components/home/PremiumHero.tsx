@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
 
@@ -73,6 +73,8 @@ export interface PremiumHeroProps {
   environment: 'custom' | 'brand';
   /** Optional canonical marketplace actions rendered inside the hero instead of large CTAs. */
   shortcuts?: PremiumHeroShortcut[];
+  /** Label of the panel's listing action (rendered only for a real, non-illustrative listing). */
+  listingLabel?: string;
 }
 
 const TRUST = [
@@ -103,13 +105,14 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
   const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
+  const prevBtn = <button type="button" onClick={p.onPrev} className={showcase ? 'kk-hero__arrow kk-hero__arrow--prev' : 'kk-hero__ctl'} aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>;
+  const nextBtn = <button type="button" onClick={p.onNext} className={showcase ? 'kk-hero__arrow kk-hero__arrow--next' : 'kk-hero__ctl'} aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>;
   const controls = showControls ? (
     <div className="kk-hero__controls" role="group" aria-label="Featured vehicle controls">
-      {p.showArrows && <button type="button" onClick={p.onPrev} className="kk-hero__ctl" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>}
+      {p.showArrows && !showcase && prevBtn}
       {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
-      {p.showDots && showcase && p.slideCount > 3 && <span className="kk-hero__counter" data-huge={p.slideCount > 8 ? 'true' : undefined} aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>}
-      {p.showDots && <div className="kk-hero__dots" data-many={p.slideCount > 3 ? 'true' : undefined} data-huge={p.slideCount > 8 ? 'true' : undefined} role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
-      {p.showArrows && <button type="button" onClick={p.onNext} className="kk-hero__ctl" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>}
+      {p.showDots && <div className="kk-hero__dots" data-many={p.slideCount > 5 ? 'true' : undefined} data-huge={p.slideCount > 12 ? 'true' : undefined} role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
+      {p.showArrows && !showcase && nextBtn}
     </div>
   ) : null;
 
@@ -148,6 +151,11 @@ export default function PremiumHero(p: PremiumHeroProps) {
             </>
           )}
         </div>
+        {showcase && (
+          <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD KE">
+            {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon aria-hidden="true" /><span>{label}</span></li>)}
+          </ul>
+        )}
 
         {/* In the marketplace composition the stage is layout-transparent (display: contents) so the photo frame, the information panel
             and the controls each take their own grid area while still sharing one hover/focus region for pause-on-interaction. */}
@@ -179,18 +187,30 @@ export default function PremiumHero(p: PremiumHeroProps) {
               <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><FallbackVisual /></div>
             )}
             {!v && p.emptyNote && <p className="kk-hero__empty-note" data-testid="hero-empty-note">{p.emptyNote}</p>}
+            {showcase && showControls && (
+              <>
+                <span className="kk-hero__count" aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>
+                {p.showArrows && prevBtn}
+                {p.showArrows && nextBtn}
+              </>
+            )}
           </div>
 
           {v && p.showVehicleInfo && (
-            <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel" tabIndex={-1} aria-hidden="true" data-testid="hero-caption">
+            <div className="kk-hero__panel" data-testid="hero-caption">
               <span className="kk-hero__panel-text">
-                <span className="kk-hero__panel-eyebrow">{v.eyebrow}</span>
+                <span className="kk-hero__panel-eyebrow"><Star aria-hidden="true" />{v.eyebrow}</span>
                 <span className="kk-hero__panel-title">{v.title}</span>
                 {v.detail && <span className="kk-hero__panel-detail" id={detailId}>{v.detail}</span>}
                 {v.price && <span className="kk-hero__panel-price">{v.price}</span>}
               </span>
-              <ChevronRight className="kk-hero__panel-chev" aria-hidden="true" />
-            </button>
+              {!v.illustrative && (
+                <>
+                  <span className="kk-hero__panel-rule" aria-hidden="true" />
+                  <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel-cta" aria-label={v.ariaLabel} data-testid="hero-listing-link">{p.listingLabel ?? 'View Listing'}<ArrowRight aria-hidden="true" /></button>
+                </>
+              )}
+            </div>
           )}
           {p.floating}
           {controls}

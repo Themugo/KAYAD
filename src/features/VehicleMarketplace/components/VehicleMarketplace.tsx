@@ -1,4 +1,5 @@
 import './homepage-redesign.css';
+import './homepage-reference.css';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import InventoryFilterPanel, { ANY, type FilterValues } from './InventoryFilterPanel';
 import { CONDITIONS } from '../../../constants/vehicleOptions';
@@ -1326,56 +1327,64 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           )}
 
           {/* RESULTS */}
-          <div ref={inventoryResultsRef} className="kayad-inventory-results relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
+          <div className="kayad-inventory-column min-w-0">
+          {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
+            <div className="kayad-inventory-search-row" data-testid="mobile-search-row">
+              <label className="kayad-inventory-search-field">
+                <Search className="h-4 w-4 shrink-0 text-[#7A98A2]" aria-hidden="true" />
+                <span className="sr-only">Search vehicles by make, model or keyword</span>
+                <input
+                  type="search"
+                  enterKeyHint="search"
+                  value={searchQuery}
+                  onChange={(event) => { setCurrentPage(1); onSearchChange(event.target.value); }}
+                  placeholder="Make, model or keyword…"
+                  aria-label="Search vehicles by make, model or keyword"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowMobileFilterDrawer(true)}
+                aria-label={activeSidebarFilters > 0 ? `Open inventory filters, ${activeSidebarFilters} active` : 'Open inventory filters'}
+                className="kayad-inventory-search-filter lg:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <span>Filters</span>
+                {activeSidebarFilters > 0 && <span className="kayad-inventory-filter-count">{activeSidebarFilters}</span>}
+              </button>
+            </div>
+          )}
+          <div ref={inventoryResultsRef} className="kayad-inventory-results kayad-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
         {filterRangeError && <div role="alert" aria-live="polite" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{filterRangeError}</div>}
         <div className="kayad-inventory-controls-stack">
-        {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
-          <div className="kayad-inventory-search-row" data-testid="mobile-search-row">
-            <label className="kayad-inventory-search-field">
-              <Search className="h-4 w-4 shrink-0 text-[#7A98A2]" aria-hidden="true" />
-              <span className="sr-only">Search vehicles by make, model or keyword</span>
-              <input
-                type="search"
-                enterKeyHint="search"
-                value={searchQuery}
-                onChange={(event) => { setCurrentPage(1); onSearchChange(event.target.value); }}
-                placeholder="Make, model or keyword…"
-                aria-label="Search vehicles by make, model or keyword"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowMobileFilterDrawer(true)}
-              aria-label={activeSidebarFilters > 0 ? `Open inventory filters, ${activeSidebarFilters} active` : 'Open inventory filters'}
-              className="kayad-inventory-search-filter lg:hidden"
-            >
-              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span>Filters</span>
-              {activeSidebarFilters > 0 && <span className="kayad-inventory-filter-count">{activeSidebarFilters}</span>}
-            </button>
-          </div>
-        )}
         {/* 5. MARKET HEAD */}
         <div className="kayad-market-toolbar mb-5 rounded-2xl border border-[#D7E7E4] bg-white shadow-[0_10px_30px_rgba(11,29,58,0.06)]">
           <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <div className="hidden flex-wrap items-center gap-2.5 sm:flex">
+              <div className="kayad-toolbar-eyebrow hidden flex-wrap items-center gap-2.5 sm:flex">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF4F0] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-navy-700">
                   <LayoutGrid className="h-3.5 w-3.5" /> {savedOnly ? 'Saved vehicles' : 'Marketplace inventory'}
                 </span>
                 <span className="text-[11px] font-semibold text-[#64748B]">{selectedCounty}</span>
               </div>
               {/* The Saved destination has no hero, so its heading is the page's main heading. */}
+              <div className="kayad-toolbar-head">
               {(() => { const Heading = (savedOnly ? 'h1' : 'h2') as 'h1' | 'h2'; return (
-              <Heading className="mt-0 flex flex-wrap sm:mt-2 items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-navy-900">
-                {/* The Saved destination reuses this grid but must identify itself as the buyer's saved list, not the full inventory. */}
-                {savedOnly ? 'Saved Vehicles' : 'Vehicle Inventory'}
-                {!isLoading && (
-                  <span className="inline-flex items-center rounded-full bg-[#DDF4F0] px-2.5 py-1 text-[11px] font-bold tracking-[0.02em] text-navy-700">
-                    {inventoryStatusText ?? `${serverTotal.toLocaleString()} vehicle${serverTotal === 1 ? '' : 's'}`}
-                  </span>
+                <Heading className="mt-0 flex flex-wrap sm:mt-2 items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-navy-900">
+                  {/* The Saved destination reuses this grid but must identify itself as the buyer's saved list, not the full inventory. */}
+                  {savedOnly ? 'Saved Vehicles' : 'Vehicle Inventory'}
+                  {!isLoading && (
+                    <span className="inline-flex items-center rounded-full bg-[#DDF4F0] px-2.5 py-1 text-[11px] font-bold tracking-[0.02em] text-navy-700">
+                      {inventoryStatusText ?? `${serverTotal.toLocaleString()} vehicle${serverTotal === 1 ? '' : 's'}`}
+                    </span>
+                  )}
+                </Heading>); })()}
+                {!savedOnly && (
+                  <button type="button" onClick={() => { resetFilters(); setCurrentPage(1); }} className="kayad-toolbar-viewall" aria-label="View all vehicles (clears filters)">
+                    View All <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 )}
-              </Heading>); })()}
+              </div>
               <p className="kayad-toolbar-blurb mt-1 max-w-2xl text-xs sm:text-[13px] leading-relaxed text-[#64748B]">
                 {savedOnly ? 'The vehicles you have saved, with their inspection status, pricing and auction availability.' : 'Compare vehicle listings, pricing and auction availability in one clear view.'}
               </p>
@@ -1763,6 +1772,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
                 )}
               </nav>
             )}
+          </div>
           </div>
         </div>
         </div>

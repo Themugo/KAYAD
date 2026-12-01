@@ -43,11 +43,11 @@ describe('PremiumHero single-column mobile layout', () => {
     const rule = rules('.kk-hero--showcase .kk-hero__inner');
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)|grid-template-columns:\s*1fr/);
     expect(rule).toMatch(/height:\s*auto/);
-    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'frame'\s*'panel'\s*'actions'\s*'controls'/);
+    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'ctl'\s*'panel'\s*'actions'/);
   });
   it('keeps the photograph frame and information panel in the mobile layout', () => {
-    expect(css).toMatch(/--kk-frame-h:\s*214px/);
-    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-frame-h:\s*176px/);
+    expect(css).toMatch(/--kk-frame-h:\s*196px/);
+    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-frame-h:\s*168px/);
     expect(rules('.kk-hero--showcase .kk-hero__panel')).toMatch(/display:\s*flex/);
   });
 });
@@ -73,6 +73,7 @@ describe('PremiumHero photograph preservation (contain-fit, never altered)', () 
   });
   it('keeps every carousel control at least 44px', () => {
     expect(css).toMatch(/\.kk-hero__ctl \{ width: 44px; height: 44px; \}/);
-    expect(css).toMatch(/\.kk-hero__dot \{ width: 44px; height: 44px; \}/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__dot \{ width: 44px; height: 44px; \}/);
+    expect(rules('.kk-hero--showcase .kk-hero__arrow')).toMatch(/(width|min-width):\s*44px/);
   });
 });

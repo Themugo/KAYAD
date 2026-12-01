@@ -1,51 +1,68 @@
-/* KAYARD KE — marketplace hero (shortcut-rail composition). SINGLE SOURCE for this layout; scoped to .kk-hero--showcase so the
-   legacy CTA/trust layout in premium-hero.css is unaffected. No !important, no transforms on photographs, no absolute positioning
-   of the vehicle: every region is a grid area, and the photograph is only ever object-fit: contain inside a fixed-proportion frame.
+/* KAYARD KE — marketplace hero (reference composition). SINGLE SOURCE for this layout; scoped to .kk-hero--showcase so the legacy
+   CTA/trust layout in premium-hero.css is unaffected. No !important, no transforms on photographs. Every region is a grid area and the
+   photograph is only ever object-fit: contain inside a fixed-proportion frame (the arrows and counter are small overlays, as in the reference).
 
-   Regions:   copy | frame        (>= 600px: split)         copy
-              panel | frame                                  frame
-              actions (shortcut rail, full width)            panel
-              controls                                       actions / controls   (< 600px: single column)           */
+   >= 600px   copy  | frame          < 600px   copy
+              trust | frame                    trust
+              trust | ctl                      frame
+              panel (full width)               ctl
+              actions (4 tiles, half over the hero's lower edge)   panel / actions                                              */
 .kk-hero--showcase {
-  --kk-frame-h: 214px;                    /* controlled frame height; width follows the column, photo is contained inside */
+  --kk-frame-h: 196px;                    /* controlled frame height; photo is contained inside, never cropped */
+  --kk-tile-h: 92px;
+  --kk-pad-b: 14px;
   --kk-accent: #12D6CB;
-  --kk-panel-bg: rgba(2, 35, 46, .62);
+  --kk-ink: #0a3340;
+  --kk-mint: #e7f6f3;
+  --kk-panel-bg: rgba(2, 38, 48, .66);
+}
+
+.kk-hero.kk-hero--showcase { overflow: hidden; overflow: clip; }   /* never a scroll container (a control click used to scroll the hero) */
+/* Pale mint band: the quick-action tiles straddle the hero's lower edge, exactly like the reference. */
+.kk-hero--showcase::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none;
+  height: calc(var(--kk-pad-b) + var(--kk-tile-h) / 2); background: var(--kk-mint);
 }
 
 /* ───────── layout grid ───────── */
 .kk-hero--showcase .kk-hero__inner {
+  position: relative; z-index: 1;
   display: grid;
-  width: 100%; max-width: 1440px; height: auto; min-height: 0; margin: 0 auto;
+  width: 100%; max-width: 1360px; height: auto; min-height: 0; margin: 0 auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'copy' 'frame' 'panel' 'actions' 'controls';
-  gap: 12px;
-  padding: 18px 16px 12px;
+  grid-template-areas: 'copy' 'trust' 'frame' 'ctl' 'panel' 'actions';
+  gap: 10px;
+  padding: 16px 18px var(--kk-pad-b);
   align-items: start;
 }
 .kk-hero--showcase .kk-hero__copy { grid-area: copy; min-width: 0; max-width: none; padding: 0; }
+.kk-hero--showcase .kk-hero__trust { grid-area: trust; }
 .kk-hero--showcase .kk-hero__stage { display: contents; }          /* hover/focus region stays one DOM node; layout is the parent grid */
 .kk-hero--showcase .kk-hero__frame { grid-area: frame; }
+.kk-hero--showcase .kk-hero__controls { grid-area: ctl; }
 .kk-hero--showcase .kk-hero__panel { grid-area: panel; }
 .kk-hero--showcase .kk-hero__shortcuts { grid-area: actions; }
-.kk-hero--showcase .kk-hero__controls { grid-area: controls; }
 
 /* ───────── copy ───────── */
 .kk-hero--showcase .kk-hero__eyebrow {
-  margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .2em; line-height: 1.3; text-transform: uppercase; color: var(--kk-accent);
+  display: inline-flex; margin: 0; padding: 5px 12px; border: 1.5px solid rgba(18, 214, 203, .75); border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; text-transform: uppercase; color: var(--kk-accent);
 }
-.kk-hero--showcase .kk-hero__eyebrow::before { content: ''; display: block; width: 44px; height: 3px; margin-bottom: 9px; border-radius: 2px; background: var(--kk-accent); opacity: .85; }
 .kk-hero--showcase .kk-hero__title {
-  margin: 8px 0 0; max-width: 11em; font-size: clamp(1.9rem, 8.2vw, 2.4rem); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance;
+  position: relative; margin: 10px 0 0; max-width: 11em; padding-bottom: 10px; font-size: clamp(2rem, 9.4vw, 2.5rem); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance;
 }
-.kk-hero--showcase .kk-hero__lead { margin: 9px 0 0; max-width: 32em; font-size: 14.5px; line-height: 1.42; color: rgba(255, 255, 255, .86); }
+.kk-hero--showcase .kk-hero__title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 56px; height: 4px; border-radius: 3px; background: var(--kk-accent); }
+.kk-hero--showcase .kk-hero__lead { margin: 4px 0 0; max-width: 30em; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .9); }
 
-/* The decorative arcs deliberately bleed past the hero. `overflow: hidden` still lets focus/click scroll the hero itself (content jumped ~60px when a control was activated), so clip instead: it is never a scroll container. */
-.kk-hero.kk-hero--showcase { overflow: hidden; overflow: clip; }
+/* Trust indicators (existing supported messages) */
+.kk-hero--showcase .kk-hero__trust { display: flex; flex-wrap: nowrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; line-height: 1.15; color: rgba(255, 255, 255, .92); }
+.kk-hero--showcase .kk-hero__trust li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.kk-hero--showcase .kk-hero__trust svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--kk-accent); }
 
 /* ───────── photograph frame: fixed proportion, photo fully visible, never cropped / stretched / scaled ───────── */
 .kk-hero--showcase .kk-hero__frame {
   position: relative; display: block; width: 100%; height: var(--kk-frame-h); min-width: 0; overflow: hidden;
-  border-radius: 18px; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 20px; border: 1.5px solid rgba(255, 255, 255, .55);
   background: linear-gradient(160deg, #0d3340 0%, #0a2833 100%);         /* neutral plate; also the loading placeholder (no layout shift) */
   box-shadow: 0 14px 34px -18px rgba(1, 16, 24, .7);
 }
@@ -67,104 +84,140 @@
 .kk-hero--showcase .kk-hero__broken { display: grid; place-items: center; width: 100%; height: 100%; }
 .kk-hero--showcase .kk-hero__empty-note { position: absolute; inset: auto 0 10px; margin: 0; padding: 0 12px; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .85); }
 
-/* ───────── featured vehicle information panel ───────── */
-.kk-hero--showcase .kk-hero__panel {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; padding: 11px 14px;
-  text-align: left; color: #fff; cursor: pointer; min-height: 136px;   /* reserved: title (<=2 lines) + detail (<=2 lines) + price, so slides never shift the controls */
-  border: 1.5px solid rgba(18, 214, 203, .8); border-radius: 18px; background: var(--kk-panel-bg);
-  box-shadow: inset 0 0 18px rgba(18, 214, 203, .07);
+/* Small overlays on the photograph (reference): n / N counter and previous / next arrows. 44px hit area, 30px visible disc. */
+.kk-hero--showcase .kk-hero__count {
+  position: absolute; top: 10px; right: 12px; z-index: 2; padding: 3px 10px; border-radius: 999px; pointer-events: none;
+  background: rgba(6, 32, 44, .74); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .03em; font-variant-numeric: tabular-nums;
 }
-.kk-hero--showcase .kk-hero__panel:hover { background: rgba(18, 214, 203, .12); }
-.kk-hero--showcase .kk-hero__panel-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.kk-hero--showcase .kk-hero__panel-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--kk-accent); }
-.kk-hero--showcase .kk-hero__panel-title { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.kk-hero--showcase .kk-hero__panel-detail { font-size: 13px; line-height: 1.3; color: rgba(255, 255, 255, .8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.kk-hero--showcase .kk-hero__panel-price { margin-top: 2px; font-size: 13px; font-weight: 800; color: #fff; }
-.kk-hero--showcase .kk-hero__panel-chev { flex: 0 0 auto; width: 22px; height: 22px; color: #fff; }
+.kk-hero--showcase .kk-hero__arrow {
+  position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer;
+}
+.kk-hero--showcase .kk-hero__arrow::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: rgba(6, 32, 44, .78); box-shadow: 0 2px 8px rgba(5, 40, 50, .45); }
+.kk-hero--showcase .kk-hero__arrow svg { position: relative; width: 18px; height: 18px; }
+.kk-hero--showcase .kk-hero__arrow--prev { left: 4px; }
+.kk-hero--showcase .kk-hero__arrow--next { right: 4px; }
+.kk-hero--showcase .kk-hero__arrow:focus-visible { outline: 3px solid #fff; outline-offset: -2px; border-radius: 50%; }
 
-/* ───────── shortcut rail ───────── */
-.kk-hero--showcase .kk-hero__shortcuts {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0; padding: 4px; overflow: hidden;
-  border: 1.5px solid rgba(18, 214, 203, .8); border-radius: 20px; background: rgba(2, 35, 46, .58);
-  box-shadow: 0 0 20px rgba(18, 214, 203, .16), inset 0 0 18px rgba(18, 214, 203, .06); backdrop-filter: blur(8px);
+/* ───────── featured vehicle information panel (full width, compact) ───────── */
+.kk-hero--showcase .kk-hero__panel {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 96px; padding: 10px 12px 10px 14px;
+  color: #fff; border: 1.5px solid rgba(18, 214, 203, .7); border-radius: 18px; background: var(--kk-panel-bg);
+  box-shadow: inset 0 0 22px rgba(18, 214, 203, .07);
 }
+.kk-hero--showcase .kk-hero__panel-text { display: grid; flex: 1 1 auto; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 3px 10px; min-width: 0; }
+.kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-title, .kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-detail { grid-column: 1 / -1; }
+.kk-hero--showcase .kk-hero__panel-eyebrow { grid-column: 1; grid-row: 1; }
+.kk-hero--showcase .kk-hero__panel-price { grid-column: 2; grid-row: 1; white-space: nowrap; }
+/* Phones: the text column is narrow, so the price takes its own last row instead of crowding the badge or truncating the description. */
+@media (max-width: 599.98px) {
+  .kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-eyebrow { grid-column: 1 / -1; }
+  .kk-hero--showcase .kk-hero__panel-text > .kk-hero__panel-price { grid-column: 1 / -1; grid-row: 4; }
+}
+.kk-hero--showcase .kk-hero__panel-eyebrow {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: var(--kk-accent); color: var(--kk-ink);
+  font-size: 10.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.kk-hero--showcase .kk-hero__panel-eyebrow svg { width: 11px; height: 11px; fill: currentColor; }
+.kk-hero--showcase .kk-hero__panel-title { max-width: 100%; font-size: 17px; font-weight: 800; line-height: 1.18; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kk-hero--showcase .kk-hero__panel-detail { max-width: 100%; font-size: 12.5px; line-height: 1.3; color: rgba(255, 255, 255, .82); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.kk-hero--showcase .kk-hero__panel-price { font-size: 13px; font-weight: 800; color: #fff; }
+.kk-hero--showcase .kk-hero__panel-cta {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: #fff; color: var(--kk-ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.kk-hero--showcase .kk-hero__panel-cta:hover { background: #dffaf6; }
+.kk-hero--showcase .kk-hero__panel-cta:focus-visible { outline: 3px solid var(--kk-accent); outline-offset: 2px; }
+.kk-hero--showcase .kk-hero__panel-cta svg { width: 16px; height: 16px; }
+.kk-hero--showcase .kk-hero__panel-rule { flex: 0 0 1px; align-self: stretch; margin: 6px 0; background: rgba(255, 255, 255, .28); }
+.kk-hero:not(.kk-hero--showcase) .kk-hero__panel { display: none; }
+
+/* ───────── four quick-action tiles (equal, mint, straddling the hero edge) ───────── */
+.kk-hero--showcase .kk-hero__shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; padding: 0; }
 .kk-hero--showcase .kk-hero__shortcut {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 56px; padding: 6px 2px;
-  color: #fff; font-size: 12px; font-weight: 800; line-height: 1.15; border-right: 1px solid rgba(255, 255, 255, .24);
-  transition: background-color .18s ease, color .18s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: var(--kk-tile-h); padding: 8px 4px;
+  color: var(--kk-ink); font-size: 13px; font-weight: 800; line-height: 1.15; text-align: center;
+  border: 1px solid rgba(18, 214, 203, .38); border-radius: 18px; background: linear-gradient(180deg, #f3fbf9 0%, var(--kk-mint) 100%);
+  box-shadow: 0 8px 18px -10px rgba(5, 40, 50, .45), inset 0 1px 0 #fff;
+  transition: background-color .18s ease, transform .18s ease;
 }
-.kk-hero--showcase .kk-hero__shortcut:last-child { border-right: 0; }
-.kk-hero--showcase .kk-hero__shortcut:hover { background: rgba(18, 214, 203, .14); color: #62fff0; }
-.kk-hero--showcase .kk-hero__shortcut:focus-visible { position: relative; z-index: 1; outline: 3px solid #fff; outline-offset: -3px; border-radius: 12px; }
-.kk-hero--showcase .kk-hero__shortcut-icon { display: inline-flex; }
-.kk-hero--showcase .kk-hero__shortcut-icon svg { width: 22px; height: 22px; }
+.kk-hero--showcase .kk-hero__shortcut:hover { background: #fff; }
+.kk-hero--showcase .kk-hero__shortcut:focus-visible { outline: 3px solid var(--kk-accent); outline-offset: 2px; }
+.kk-hero--showcase .kk-hero__shortcut-icon { display: inline-flex; color: var(--kk-ink); }
+.kk-hero--showcase .kk-hero__shortcut-icon svg { width: 28px; height: 28px; }
 .kk-hero--showcase .kk-hero__shortcut-label { min-width: 0; white-space: nowrap; }
 
-/* ───────── carousel controls: their own row, never over the photograph ───────── */
+/* ───────── carousel controls: pause + indicators, their own row under the photograph ───────── */
 .kk-hero--showcase .kk-hero__controls {
-  position: static; justify-self: center; display: flex; align-items: center; gap: 4px; padding: 2px 6px; transform: none;
+  position: static; justify-self: center; display: flex; align-items: center; gap: 2px; padding: 0 4px; transform: none;
   border-radius: 999px; background: rgba(6, 32, 44, .5); border: 1px solid rgba(255, 255, 255, .16);
 }
 .kk-hero--showcase .kk-hero__ctl { width: 44px; height: 44px; }
 .kk-hero--showcase .kk-hero__dot { width: 44px; height: 44px; }
 .kk-hero--showcase .kk-hero__dot span { width: 8px; height: 8px; }
 .kk-hero--showcase .kk-hero__dot[aria-current='true'] span { width: 22px; }
-/* Many vehicles: 44px dot targets would push the controls past a phone's width, so a compact "n / N" counter replaces them there
-   (<600px, or more than 8 vehicles at any width). The previous/next buttons and the dot buttons stay the keyboard path where shown. */
-.kk-hero--showcase .kk-hero__counter { min-width: 56px; padding: 0 6px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #fff; font-variant-numeric: tabular-nums; }
-@media (min-width: 600px) { .kk-hero--showcase .kk-hero__counter:not([data-huge]) { display: none; } }
+/* Many vehicles: the overlaid "n / N" counter already tells the position, so the row never grows past a phone's width. */
 @media (max-width: 599.98px) { .kk-hero--showcase .kk-hero__dots[data-many='true'] { display: none; } }
-@media (min-width: 600px) { .kk-hero--showcase .kk-hero__dots[data-huge='true'] { display: none; } }
-
-/* Legacy (non-marketplace) layout has no information panel. */
-.kk-hero:not(.kk-hero--showcase) .kk-hero__panel { display: none; }
+.kk-hero--showcase .kk-hero__dots[data-huge='true'] { display: none; }
 
 @keyframes kk-showcase-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .kk-hero--showcase .kk-hero__vehicle { animation: none; } .kk-hero--showcase .kk-hero__shortcut { transition: none; } }
 
-/* ───────── phones: small widths tighten type and keep the stack short ───────── */
+/* ───────── small phones ───────── */
 @media (max-width: 359.98px) {
-  .kk-hero--showcase { --kk-frame-h: 176px; }
-  .kk-hero--showcase .kk-hero__inner { padding: 14px 12px 10px; gap: 10px; }
-  .kk-hero--showcase .kk-hero__title { font-size: 1.75rem; }
+  .kk-hero--showcase { --kk-frame-h: 168px; --kk-tile-h: 80px; }
+  .kk-hero--showcase .kk-hero__inner { padding: 12px 12px var(--kk-pad-b); gap: 8px; }
+  .kk-hero--showcase .kk-hero__eyebrow { font-size: 10px; letter-spacing: .06em; }
+  .kk-hero--showcase .kk-hero__title { font-size: 1.8rem; }
   .kk-hero--showcase .kk-hero__lead { font-size: 13.5px; }
-  .kk-hero--showcase .kk-hero__panel-title { font-size: 15.5px; }
-  .kk-hero--showcase .kk-hero__shortcut { font-size: 11px; min-height: 54px; }
+  .kk-hero--showcase .kk-hero__trust { gap: 6px 8px; font-size: 10.5px; }
+  .kk-hero--showcase .kk-hero__trust svg { width: 18px; height: 18px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 15px; }
+  .kk-hero--showcase .kk-hero__panel-eyebrow { font-size: 9.5px; padding: 2px 7px; letter-spacing: .03em; }
+  .kk-hero--showcase .kk-hero__panel-text { column-gap: 6px; }
+  .kk-hero--showcase .kk-hero__panel-cta { padding: 0 10px; font-size: 12px; }
+  .kk-hero--showcase .kk-hero__shortcuts { gap: 5px; }
+  .kk-hero--showcase .kk-hero__shortcut { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 22px; height: 22px; }
 }
-@media (min-width: 400px) and (max-width: 599.98px) { .kk-hero--showcase { --kk-frame-h: clamp(214px, 56vw, 270px); } }
+@media (min-width: 400px) and (max-width: 599.98px) { .kk-hero--showcase { --kk-frame-h: clamp(196px, 52vw, 250px); } }
 @media (max-height: 520px) and (max-width: 899.98px) { .kk-hero--showcase { --kk-frame-h: 170px; } }   /* landscape phones */
 
 /* ───────── >= 600px: split composition (tablet and up) ───────── */
 @media (min-width: 600px) {
-  .kk-hero--showcase { --kk-frame-h: 250px; }
+  .kk-hero--showcase { --kk-frame-h: clamp(236px, 34vw, 290px); --kk-tile-h: 104px; --kk-pad-b: 18px; }
   .kk-hero--showcase .kk-hero__inner {
-    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-    grid-template-areas: 'copy frame' 'panel frame' 'actions actions' 'controls controls';
-    grid-template-rows: auto 1fr auto auto;
-    column-gap: 22px; row-gap: 12px; padding: 22px 26px 12px; align-items: stretch;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-areas: 'copy frame' 'trust frame' 'ctl frame' 'panel panel' 'actions actions';
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 24px; row-gap: 12px; padding: 20px 28px var(--kk-pad-b);
   }
-  .kk-hero--showcase .kk-hero__frame { height: var(--kk-frame-h); align-self: center; }
-  .kk-hero--showcase .kk-hero__panel { align-self: end; }
-  .kk-hero--showcase .kk-hero__title { font-size: clamp(1.9rem, 4.6vw, 2.6rem); max-width: 9.5em; }
-  .kk-hero--showcase .kk-hero__lead { font-size: 14px; max-width: 28em; }
-  .kk-hero--showcase .kk-hero__shortcut { flex-direction: column; font-size: 13px; min-height: 62px; }
-  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 24px; height: 24px; }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.1rem, 5.4vw, 2.9rem); }
+  .kk-hero--showcase .kk-hero__lead { font-size: 15.5px; }
+  .kk-hero--showcase .kk-hero__trust { align-self: start; font-size: 12.5px; }
+  .kk-hero--showcase .kk-hero__controls { justify-self: start; align-self: end; }
+  .kk-hero--showcase .kk-hero__panel { min-height: 92px; padding: 12px 16px 12px 20px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 20px; -webkit-line-clamp: 1; }
+  .kk-hero--showcase .kk-hero__panel-detail { font-size: 14px; }
+  .kk-hero--showcase .kk-hero__panel-cta { padding: 0 20px; font-size: 14.5px; }
+  .kk-hero--showcase .kk-hero__shortcuts { gap: 14px; }
+  .kk-hero--showcase .kk-hero__shortcut { font-size: 15px; gap: 8px; }
+  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 32px; height: 32px; }
 }
 @media (min-width: 900px) {
-  .kk-hero--showcase { --kk-frame-h: 300px; }
-  /* Frame hugs a typical 3:2 – 16:10 photograph (width capped from the controlled height) so wide neutral side plates do not appear; centred in its column. */
-  .kk-hero--showcase .kk-hero__frame { width: min(100%, calc(var(--kk-frame-h) * 1.68)); justify-self: center; }
-  .kk-hero--showcase .kk-hero__inner { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); column-gap: 30px; padding: 26px 36px 12px; }
-  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.4rem, 3.7vw, 3.1rem); }
-  .kk-hero--showcase .kk-hero__lead { font-size: 15.5px; }
-  .kk-hero--showcase .kk-hero__panel-title { font-size: 19px; }
-  .kk-hero--showcase .kk-hero__panel-detail { font-size: 14px; }
+  .kk-hero--showcase { --kk-frame-h: 300px; --kk-tile-h: 112px; }
+  .kk-hero--showcase .kk-hero__inner { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); column-gap: 36px; padding: 24px 40px var(--kk-pad-b); }
+  /* Frame hugs a typical 3:2 photograph (width capped from its controlled height) so wide empty plates do not appear; centred in its column. */
+  .kk-hero--showcase .kk-hero__frame { width: min(100%, calc(var(--kk-frame-h) * 1.5)); justify-self: center; }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(2.6rem, 4vw, 3.4rem); max-width: 10em; }
+  .kk-hero--showcase .kk-hero__lead { font-size: 17px; }
+  .kk-hero--showcase .kk-hero__trust { font-size: 13.5px; gap: 8px 22px; }
 }
 @media (min-width: 1280px) {
-  .kk-hero--showcase { --kk-frame-h: 340px; }
-  .kk-hero--showcase .kk-hero__inner { padding: 30px 48px 14px; column-gap: 40px; }
+  .kk-hero--showcase { --kk-frame-h: 316px; --kk-tile-h: 112px; }
+  .kk-hero--showcase .kk-hero__inner { padding: 28px 52px var(--kk-pad-b); }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(3.2rem, 4.2vw, 3.9rem); }
 }
 @media (min-width: 1600px) {
-  .kk-hero--showcase { --kk-frame-h: 356px; }
-  .kk-hero--showcase .kk-hero__inner { max-width: 1520px; }
+  .kk-hero--showcase { --kk-frame-h: 330px; --kk-tile-h: 116px; }
+  .kk-hero--showcase .kk-hero__inner { max-width: 1360px; }
 }
