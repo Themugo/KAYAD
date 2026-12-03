@@ -1,7 +1,7 @@
 import { findAll } from "../db/index.js";
 import { evaluateEligibilityBatch } from "./privateSellerAuctionEligibility.service.js";
 
-const BASE_URL = "https://www.kayad.space";
+const BASE_URL = "https://kayard.co.ke";
 
 export const generateVehicleSitemap = async () => {
   try {

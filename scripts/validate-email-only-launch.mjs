@@ -24,7 +24,18 @@ check("Registration sends verification through email only", auth.includes('event
 check("Registration survives verification-provider failure after atomic account creation", auth.includes("kayad_register_identity_atomic") && auth.includes("void deliver(verificationPayload).catch") && !auth.includes("User.findByIdAndDelete(user.id)"));
 check("Registration uses atomic identity creation without provider rollback", auth.includes("kayad_register_identity_atomic") && auth.includes("p_email_verify_token") && auth.includes("void deliver(verificationPayload).catch") && !auth.includes("User.findByIdAndDelete(user.id)"));
 check("Verification resend preserves the previous token when replacement delivery fails", auth.includes("const nextVerifyTokenHash = hashToken(verifyToken)") && auth.includes("const nextVerifyExpire = new Date(Date.now() + 24 * 60 * 60 * 1000)") && auth.includes("userAuth.emailVerifyToken = nextVerifyTokenHash") && auth.includes("Provider acceptance is the commit point for the replacement token") && !auth.includes("const previousVerifyToken = userAuth.emailVerifyToken"));
-check("Registration sends welcome email through canonical gateway", auth.includes('eventType: COMMUNICATION_EVENTS.REGISTRATION') && auth.includes('channel: "email"') && auth.includes('templateCode: "account_welcome_email"'));
+const registrationEmail = auth.slice(
+  auth.indexOf("const buildRegistrationVerificationPayload"),
+  auth.indexOf("const respondReplay")
+);
+check("Registration sends combined welcome and verification email through canonical gateway",
+  registrationEmail.includes('channel: "email"') &&
+  registrationEmail.includes('eventType: COMMUNICATION_EVENTS.EMAIL_VERIFICATION') &&
+  registrationEmail.includes('templateCode: "account_verification_email"') &&
+  registrationEmail.includes('buildEmail("buildRegistrationEmail"') &&
+  registrationEmail.includes('idempotencyKey: `registration-verification:${user.id}`') &&
+  auth.includes("void deliver(verificationPayload).catch")
+);
 check("Communication defaults remain in-app plus email", events.includes('channels: ["in_app", "email"]'));
 check("Render keeps optional provider credentials available for later activation", render.includes('key: MPESA_CONSUMER_KEY') && render.includes('key: AT_API_KEY') && render.includes('key: TWILIO_ACCOUNT_SID'));
 

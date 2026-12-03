@@ -53,7 +53,7 @@ services:
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_FROM_EMAIL
-        value: noreply@kayad.space
+        value: no-reply@kayard.co.ke
       - key: BREVO_FROM_NAME
         value: KAYARD KE
       - key: BREVO_WEBHOOK_TOKEN

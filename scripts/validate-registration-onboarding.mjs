@@ -81,9 +81,11 @@ const checks = [
     })(),
   ],
   [
-    'welcome email is non-blocking',
-    /void deliver\(\{[\s\S]*COMMUNICATION_EVENTS\.REGISTRATION/.test(read('backend/controllers/authController.js')),
-  ],
+   'combined registration welcome and verification email is non-blocking',
+  /eventType:\s*COMMUNICATION_EVENTS\.EMAIL_VERIFICATION/.test(read('backend/controllers/authController.js')) &&
+    /buildEmail\("buildRegistrationEmail"/.test(read('backend/controllers/authController.js')) &&
+    /void deliver\(verificationPayload\)\.catch/.test(read('backend/controllers/authController.js')),
+],
   [
     'password reset email is non-blocking',
     /const resetUrl = .*reset-password\?token=/.test(read('backend/controllers/authController.js')) &&

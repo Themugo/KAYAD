@@ -1,3 +1,4 @@
+
 import { recordMetric, setGauge, incrementCounter } from "../config/metrics.js";
 import { logInfo, logError, logWarn } from "./logger.js";
 
@@ -111,17 +112,26 @@ export async function withRetry(fn, opts = {}) {
 
   // Circuit breaker check
   if (circuitBreaker) {
-    const state = circuitStore.get(key) || { failures: 0, openUntil: 0, wasOpen: false };
+    const state = circuitStore.get(key) || {
+      failures: 0,
+      openUntil: 0,
+      wasOpen: false,
+    };
 
     if (state.openUntil > Date.now()) {
       const timeUntilReset = Math.ceil((state.openUntil - Date.now()) / 1000);
 
       if (enableLogging) {
-        logWarn(`Circuit breaker open for ${key} — reset in ${timeUntilReset}s`, { key, timeUntilReset });
+        logWarn(`Circuit breaker open for ${key} — reset in ${timeUntilReset}s`, {
+          key,
+          timeUntilReset,
+        });
       }
 
       if (enableMetrics) {
-        incrementCounter("circuit_breaker_rejected", 1, { service: serviceName || key });
+        incrementCounter("circuit_breaker_rejected", 1, {
+          service: serviceName || key,
+        });
       }
 
       // Try fallback if available
@@ -129,14 +139,20 @@ export async function withRetry(fn, opts = {}) {
         if (enableLogging) {
           logInfo(`Attempting fallback for ${key}`, { key });
         }
+
         if (enableMetrics) {
-          incrementCounter("fallback_attempted", 1, { service: serviceName || key });
+          incrementCounter("fallback_attempted", 1, {
+            service: serviceName || key,
+          });
         }
+
         if (onFallback) onFallback(key);
         return await fallback();
       }
 
-      const error = new Error(`Circuit breaker open for ${key} — reset in ${timeUntilReset}s`);
+      const error = new Error(
+        `Circuit breaker open for ${key} — reset in ${timeUntilReset}s`
+      );
       error.code = "CIRCUIT_BREAKER_OPEN";
       error.key = key;
       error.resetTime = timeUntilReset;
@@ -144,22 +160,36 @@ export async function withRetry(fn, opts = {}) {
     }
 
     try {
-      const result = await attemptWithTimeout(fn, retries, baseDelayMs, maxDelayMs, timeoutMs, onRetry, onTimeout, {
-        serviceName,
-        key,
-        enableMetrics,
-        enableLogging,
-      });
+      const result = await attemptWithTimeout(
+        fn,
+        retries,
+        baseDelayMs,
+        maxDelayMs,
+        timeoutMs,
+        onRetry,
+        onTimeout,
+        {
+          serviceName,
+          key,
+          enableMetrics,
+          enableLogging,
+        }
+      );
 
       // Circuit was open, now closed
       if (state.wasOpen) {
         if (enableLogging) {
           logInfo(`Circuit breaker closed for ${key}`, { key });
         }
+
         state.wasOpen = false;
+
         if (onCircuitClose) onCircuitClose(key);
+
         if (enableMetrics) {
-          incrementCounter("circuit_breaker_closed", 1, { service: serviceName || key });
+          incrementCounter("circuit_breaker_closed", 1, {
+            service: serviceName || key,
+          });
         }
       }
 
@@ -169,8 +199,15 @@ export async function withRetry(fn, opts = {}) {
       // Record success metrics
       if (enableMetrics) {
         const duration = Date.now() - startTime;
-        recordMetric("external_service_duration", duration, { service: serviceName || key, status: "success" });
-        incrementCounter("external_service_success", 1, { service: serviceName || key });
+
+        recordMetric("external_service_duration", duration, {
+          service: serviceName || key,
+          status: "success",
+        });
+
+        incrementCounter("external_service_success", 1, {
+          service: serviceName || key,
+        });
       }
 
       return result;
@@ -183,17 +220,28 @@ export async function withRetry(fn, opts = {}) {
         state.wasOpen = true;
 
         if (enableLogging) {
-          logError(`Circuit breaker OPENED for ${key} after ${state.failures} failures`, err, {
-            key,
-            failures: state.failures,
-          });
+          logError(
+            `Circuit breaker OPENED for ${key} after ${state.failures} failures`,
+            err,
+            {
+              key,
+              failures: state.failures,
+            }
+          );
         }
 
-        if (onCircuitOpen) onCircuitOpen(key, state.failures, circuitResetMs);
+        if (onCircuitOpen) {
+          onCircuitOpen(key, state.failures, circuitResetMs);
+        }
 
         if (enableMetrics) {
-          incrementCounter("circuit_breaker_opened", 1, { service: serviceName || key });
-          setGauge("circuit_breaker_failures", state.failures, { service: serviceName || key });
+          incrementCounter("circuit_breaker_opened", 1, {
+            service: serviceName || key,
+          });
+
+          setGauge("circuit_breaker_failures", state.failures, {
+            service: serviceName || key,
+          });
         }
       }
 
@@ -202,7 +250,12 @@ export async function withRetry(fn, opts = {}) {
       // Record failure metrics
       if (enableMetrics) {
         const duration = Date.now() - startTime;
-        recordMetric("external_service_duration", duration, { service: serviceName || key, status: "error" });
+
+        recordMetric("external_service_duration", duration, {
+          service: serviceName || key,
+          status: "error",
+        });
+
         incrementCounter("external_service_failure", 1, {
           service: serviceName || key,
           error_type: err.code || "unknown",
@@ -212,11 +265,18 @@ export async function withRetry(fn, opts = {}) {
       // Try fallback if available
       if (fallback) {
         if (enableLogging) {
-          logInfo(`Attempting fallback for ${key} after failure`, { key, error: err.message });
+          logInfo(`Attempting fallback for ${key} after failure`, {
+            key,
+            error: err.message,
+          });
         }
+
         if (enableMetrics) {
-          incrementCounter("fallback_attempted", 1, { service: serviceName || key });
+          incrementCounter("fallback_attempted", 1, {
+            service: serviceName || key,
+          });
         }
+
         if (onFallback) onFallback(key, err);
         return await fallback();
       }
@@ -227,35 +287,66 @@ export async function withRetry(fn, opts = {}) {
 
   // No circuit breaker, just retry with timeout
   try {
-    const result = await attemptWithTimeout(fn, retries, baseDelayMs, maxDelayMs, timeoutMs, onRetry, onTimeout, {
-      serviceName,
-      key,
-      enableMetrics,
-      enableLogging,
-    });
+    const result = await attemptWithTimeout(
+      fn,
+      retries,
+      baseDelayMs,
+      maxDelayMs,
+      timeoutMs,
+      onRetry,
+      onTimeout,
+      {
+        serviceName,
+        key,
+        enableMetrics,
+        enableLogging,
+      }
+    );
 
     if (enableMetrics) {
       const duration = Date.now() - startTime;
-      recordMetric("external_service_duration", duration, { service: serviceName || key, status: "success" });
-      incrementCounter("external_service_success", 1, { service: serviceName || key });
+
+      recordMetric("external_service_duration", duration, {
+        service: serviceName || key,
+        status: "success",
+      });
+
+      incrementCounter("external_service_success", 1, {
+        service: serviceName || key,
+      });
     }
 
     return result;
   } catch (err) {
     if (enableMetrics) {
       const duration = Date.now() - startTime;
-      recordMetric("external_service_duration", duration, { service: serviceName || key, status: "error" });
-      incrementCounter("external_service_failure", 1, { service: serviceName || key, error_type: err.code || "unknown" });
+
+      recordMetric("external_service_duration", duration, {
+        service: serviceName || key,
+        status: "error",
+      });
+
+      incrementCounter("external_service_failure", 1, {
+        service: serviceName || key,
+        error_type: err.code || "unknown",
+      });
     }
 
     // Try fallback if available
     if (fallback) {
       if (enableLogging) {
-        logInfo(`Attempting fallback for ${key} after failure`, { key, error: err.message });
+        logInfo(`Attempting fallback for ${key} after failure`, {
+          key,
+          error: err.message,
+        });
       }
+
       if (enableMetrics) {
-        incrementCounter("fallback_attempted", 1, { service: serviceName || key });
+        incrementCounter("fallback_attempted", 1, {
+          service: serviceName || key,
+        });
       }
+
       if (onFallback) onFallback(key, err);
       return await fallback();
     }
@@ -264,67 +355,115 @@ export async function withRetry(fn, opts = {}) {
   }
 }
 
-async function attemptWithTimeout(fn, retries, baseDelayMs, maxDelayMs, timeoutMs, onRetry, onTimeout, context) {
+async function attemptWithTimeout(
+  fn,
+  retries,
+  baseDelayMs,
+  maxDelayMs,
+  timeoutMs,
+  onRetry,
+  onTimeout,
+  context
+) {
   const { serviceName, key, enableMetrics, enableLogging } = context;
   let lastErr;
 
   for (let i = 0; i <= retries; i++) {
+    let timeoutId;
+    let result;
+    let attemptError;
+    let attemptFailed = false;
+
     try {
-      // Wrap function with timeout
-      const result = await Promise.race([
-        fn(),
+      // Run the operation with a timeout.
+      // The timeout is always cleared as soon as the attempt settles.
+      result = await Promise.race([
+        Promise.resolve().then(() => fn()),
         new Promise((_, reject) => {
-          setTimeout(() => {
-            const timeoutError = new Error(`Operation timeout after ${timeoutMs}ms`);
+          timeoutId = setTimeout(() => {
+            const timeoutError = new Error(
+              `Operation timeout after ${timeoutMs}ms`
+            );
+
             timeoutError.code = "TIMEOUT";
             timeoutError.service = serviceName || key;
+
             reject(timeoutError);
           }, timeoutMs);
         }),
       ]);
-
-      return result;
     } catch (err) {
-      lastErr = err;
+      attemptFailed = true;
+      attemptError = err;
+    } finally {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+    }
 
-      if (err.code === "TIMEOUT") {
-        if (enableLogging) {
-          logError(`Operation timeout for ${key} (attempt ${i + 1}/${retries + 1})`, err, {
+    if (!attemptFailed) {
+      return result;
+    }
+
+    const err = attemptError;
+    lastErr = err;
+
+    if (err.code === "TIMEOUT") {
+      if (enableLogging) {
+        logError(
+          `Operation timeout for ${key} (attempt ${i + 1}/${retries + 1})`,
+          err,
+          {
             serviceName,
             key,
             timeoutMs,
             attempt: i + 1,
-          });
-        }
-
-        if (enableMetrics) {
-          incrementCounter("external_service_timeout", 1, { service: serviceName || key });
-        }
-
-        if (onTimeout) onTimeout(key, i + 1, timeoutMs);
+          }
+        );
       }
 
-      if (i < retries) {
-        // Exponential backoff with jitter
-        const jitter = Math.random() * 100;
-        const delay = Math.min(baseDelayMs * Math.pow(2, i) + jitter, maxDelayMs);
+      if (enableMetrics) {
+        incrementCounter("external_service_timeout", 1, {
+          service: serviceName || key,
+        });
+      }
 
-        if (enableLogging) {
-          logInfo(`Retrying ${key} (attempt ${i + 2}/${retries + 1}) after ${delay}ms`, {
+      if (onTimeout) {
+        onTimeout(key, i + 1, timeoutMs);
+      }
+    }
+
+    if (i < retries) {
+      // Exponential backoff with jitter
+      const jitter = Math.random() * 100;
+      const delay = Math.min(
+        baseDelayMs * Math.pow(2, i) + jitter,
+        maxDelayMs
+      );
+
+      if (enableLogging) {
+        logInfo(
+          `Retrying ${key} (attempt ${i + 2}/${retries + 1}) after ${delay}ms`,
+          {
             serviceName,
             key,
             delay,
             error: err.message,
-          });
-        }
-
-        if (enableMetrics) {
-          incrementCounter("external_service_retry", 1, { service: serviceName || key });
-        }
-
-        if (onRetry) onRetry(err, i + 1, retries, delay);
-        await sleep(delay);
+          }
+        );
       }
+
+      if (enableMetrics) {
+        incrementCounter("external_service_retry", 1, {
+          service: serviceName || key,
+        });
+      }
+
+      if (onRetry) {
+        onRetry(err, i + 1, retries, delay);
+      }
+
+      await sleep(delay);
     }
   }
 
@@ -333,18 +472,26 @@ async function attemptWithTimeout(fn, retries, baseDelayMs, maxDelayMs, timeoutM
 
 async function attempt(fn, retries, baseDelayMs, maxDelayMs, onRetry) {
   let lastErr;
+
   for (let i = 0; i <= retries; i++) {
     try {
       return await fn();
     } catch (err) {
       lastErr = err;
+
       if (i < retries) {
-        const delay = Math.min(baseDelayMs * Math.pow(2, i) + Math.random() * 100, maxDelayMs);
+        const delay = Math.min(
+          baseDelayMs * Math.pow(2, i) + Math.random() * 100,
+          maxDelayMs
+        );
+
         if (onRetry) onRetry(err, i + 1, retries, delay);
+
         await sleep(delay);
       }
     }
   }
+
   throw lastErr;
 }
 
@@ -356,7 +503,10 @@ export function resetCircuit(key) {
 
 export function getCircuitState(key) {
   const state = circuitStore.get(key);
-  if (!state) return { status: "closed", failures: 0 };
+
+  if (!state) {
+    return { status: "closed", failures: 0 };
+  }
 
   if (state.openUntil > Date.now()) {
     return {
@@ -374,9 +524,11 @@ export function getCircuitState(key) {
 
 export function getAllCircuitStates() {
   const states = {};
+
   for (const [key, state] of circuitStore.entries()) {
     states[key] = getCircuitState(key);
   }
+
   return states;
 }
 
@@ -386,6 +538,7 @@ export { serviceDefaults };
 // Helper function to create service-specific retry configuration
 export function createServiceConfig(serviceName, overrides = {}) {
   const defaults = serviceDefaults[serviceName] || defaultOptions;
+
   return {
     ...defaults,
     ...overrides,

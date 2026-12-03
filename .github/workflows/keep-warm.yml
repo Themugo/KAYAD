@@ -2,7 +2,7 @@
 # REQUIRED while the Render web service is on the free plan (it sleeps after ~15 min without traffic); harmless on paid plans.
 # Render free gives 750 instance-hours per month per workspace: one always-awake service uses ~744, so keep only ONE free web service awake.
 # Set the repository variable KEEP_WARM_URL (Settings -> Secrets and variables -> Actions -> Variables),
-# e.g. https://api.kayad.space/api/health/live. Without it the job does nothing.
+# e.g. https://api.kayard.co.ke/api/health/live. Without it the job does nothing.
 name: keep-warm
 on:
   schedule:

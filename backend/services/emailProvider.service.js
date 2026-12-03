@@ -5,7 +5,7 @@ import { logWarn } from "../utils/logger.js";
 // so callers continue to use email.service.js/communicationGateway.service.js.
 const config = createServiceConfig("brevo", { circuitBreaker: true });
 
-const getFrom = () => process.env.BREVO_FROM_EMAIL || process.env.EMAIL_FROM || "noreply@kayad.space";
+const getFrom = () => process.env.BREVO_FROM_EMAIL || process.env.EMAIL_FROM || "no-reply@kayard.co.ke";
 const getFromName = () => process.env.BREVO_FROM_NAME || "KAYARD KE";
 
 export const getBrevoConfig = () => ({

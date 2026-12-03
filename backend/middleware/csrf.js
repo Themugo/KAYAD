@@ -1,3 +1,4 @@
+
 import crypto from "crypto";
 import { AppError } from "../utils/AppError.js";
 
@@ -26,12 +27,18 @@ const CSRF_EXEMPT_PATHS = [
 ];
 
 const isCsrfExemptPath = (path = "") =>
-  CSRF_EXEMPT_PATHS.some((prefix) => path === prefix || path.startsWith(prefix));
+  CSRF_EXEMPT_PATHS.some(
+    (prefix) => path === prefix || path.startsWith(prefix)
+  );
 
 // csrfProtection is mounted with app.use("/api", ...), where Express strips the mount point from req.path
 // ("/payments/callback"), so the allowlist above never matched and every provider callback received 403
 // (D-FIN-1). Rebuild the full path from baseUrl and fold the versioned alias (/api/v1/...) onto /api/....
-const fullRequestPath = (req) => `${req.baseUrl || ""}${req.path || ""}`.replace(/^\/api\/v\d+(?=\/)/, "/api");
+const fullRequestPath = (req) =>
+  `${req.baseUrl || ""}${req.path || ""}`.replace(
+    /^\/api\/v\d+(?=\/)/,
+    "/api"
+  );
 
 // Validate CSRF token using the stateless double-submit-cookie contract.
 // Browser state-changing requests must present the same unpredictable token in
@@ -61,6 +68,27 @@ export const csrfProtection = (req, res, next) => {
   next();
 };
 
+// Resolve the cookie domain for the supported production domains.
+// Both the old and new frontend/API subdomains need to share the CSRF cookie.
+// Local development and unrelated hosts retain host-only cookies.
+const getCsrfCookieDomain = (hostname) => {
+  if (
+    hostname === "kayad.space" ||
+    hostname.endsWith(".kayad.space")
+  ) {
+    return ".kayad.space";
+  }
+
+  if (
+    hostname === "kayard.co.ke" ||
+    hostname.endsWith(".kayard.co.ke")
+  ) {
+    return ".kayard.co.ke";
+  }
+
+  return undefined;
+};
+
 // Middleware to generate and send a CSRF token.
 //
 // This is intentionally a stateless double-submit-cookie implementation. CSRF
@@ -71,18 +99,18 @@ export const csrfProtection = (req, res, next) => {
 export const csrfToken = (req, res, next) => {
   const cookieToken = req.cookies?.["XSRF-TOKEN"];
   const token = cookieToken || generateCsrfToken();
-  const hostname = String(req.hostname || req.headers?.host || "").split(":")[0].toLowerCase();
-  const isKayadSubdomain = hostname.endsWith(".kayad.space");
-  const cookieDomain = isKayadSubdomain ? ".kayad.space" : undefined;
 
-  // The browser UI and API are separate subdomains in production (for example
-  // www.kayad.space -> api.kayad.space). A host-only cookie issued by the API
-  // is invisible to document.cookie on www.kayad.space, so the frontend cannot
-  // echo the double-submit token. Scope the CSRF cookie to the KAYAD site in
-  // production while keeping localhost/dev cookies host-only.
+  const hostname = String(
+    req.hostname || req.headers?.host || ""
+  )
+    .split(":")[0]
+    .toLowerCase();
+
+  const cookieDomain = getCsrfCookieDomain(hostname);
+
+  // Remove any legacy host-only token first when issuing a shared domain cookie.
+  // This prevents duplicate cookies with the same name from causing ambiguity.
   if (cookieDomain && typeof res.clearCookie === "function") {
-    // Remove any legacy host-only token first; otherwise browsers can retain
-    // two cookies with the same name and produce ambiguous request headers.
     res.clearCookie("XSRF-TOKEN", { path: "/" });
   }
 
@@ -90,12 +118,13 @@ export const csrfToken = (req, res, next) => {
     httpOnly: false,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    domain: cookieDomain,
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
     path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   });
 
   res.setHeader("Cache-Control", "no-store");
   res.locals.csrfToken = token;
+
   next();
 };

@@ -126,7 +126,7 @@ const requireTypedConfirmation = (typed, expected) => {
 };
 
 // ───────────── delivery ─────────────
-const frontendUrl = () => (process.env.FRONTEND_URL || "https://www.kayad.space").replace(/\/+$/, "");
+const frontendUrl = () => (process.env.FRONTEND_URL || "https://kayard.co.ke").replace(/\/+$/, "");
 async function buildEmail(builder, args, fallback) { try { return (await import("./email.service.js"))[builder](args); } catch { return fallback; } }
 async function sendInvitationEmail({ id, email, token, kind, invitedBy, resend }) {
   const acceptUrl = `${frontendUrl()}/owner-invite?token=${encodeURIComponent(token)}`;

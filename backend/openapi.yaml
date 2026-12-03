@@ -34,18 +34,18 @@ info:
   version: 1.0.0
   contact:
     name: KAYAD API Support
-    email: api@kayad.space
-    url: https://www.kayad.space
+    email: no-reply@kayard.co.ke
+    url: https://kayard.co.ke
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
 - url: /
   description: Current KAYAD application base
-- url: https://api.kayad.space
+- url: https://api.kayard.co.ke
   description: KAYAD production API
-- url: https://staging-api.kayad.space
-  description: KAYAD staging API
+
+
 tags:
 - name: Authentication
   description: User authentication and authorization

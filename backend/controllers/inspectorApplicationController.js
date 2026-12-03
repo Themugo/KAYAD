@@ -221,7 +221,7 @@ export const approveApplication = async (req, res) => {
         resetToken: crypto.createHash("sha256").update(setupToken).digest("hex"),
         resetTokenExpire: new Date(Date.now() + 72 * 60 * 60 * 1000),
       });
-      setPasswordLink = `${process.env.FRONTEND_URL || "https://www.kayad.space"}/reset-password?token=${setupToken}`;
+      setPasswordLink = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/reset-password?token=${setupToken}`;
     } else {
       // Mailbox ownership was already proven (verified above) or the account is already an inspector; credentials are kept.
       user.role = "ghost_checker";

@@ -93,21 +93,20 @@ describe("registration onboarding integration contract", () => {
     expect(source).toMatch(/\/verify-email\?token=\$\{encodeURIComponent\(verifyToken\)\}/);
   });
 
-
-  it("does not await external verification email delivery inside registration", () => {
-    const source = fs.readFileSync(new URL("../../controllers/authController.js", import.meta.url), "utf8");
-    const register = source.slice(source.indexOf('export const register'), source.indexOf('export const login'));
-    expect(register).toMatch(/void deliver\(verificationPayload\)/);
-    expect(register).toMatch(/void deliver\(\{[\s\S]*COMMUNICATION_EVENTS\.REGISTRATION/);
-    expect(register).not.toMatch(/await deliver\(/);
-    // A failed email must never delete a committed account.
-    expect(register).not.toMatch(/findByIdAndDelete/);
-  });
-
   it("frontend has a verification page and the API uses the token path contract", () => {
     const page = fs.readFileSync(new URL("../../../src/pages/VerifyEmailPage.tsx", import.meta.url), "utf8");
     const api = fs.readFileSync(new URL("../../../src/services/authApi.ts", import.meta.url), "utf8");
     expect(page).toMatch(/verifyEmail\(token\)/);
     expect(api).toMatch(/\/verify-email\/\$\{encodeURIComponent\(token\)\}/);
+  });
+
+  it("does not await external verification email delivery inside registration", () => {
+    const source = fs.readFileSync(new URL("../../controllers/authController.js", import.meta.url), "utf8");
+    const register = source.slice(source.indexOf('export const register'), source.indexOf('export const login'));
+    expect(register.match(/void deliver\(verificationPayload\)/g) || []).toHaveLength(1);
+    expect(register).not.toMatch(/COMMUNICATION_EVENTS\.REGISTRATION/);
+    expect(register).not.toMatch(/account_welcome_email/);
+    expect(register).not.toMatch(/await deliver\(/);
+    expect(register).not.toMatch(/findByIdAndDelete/);
   });
 });

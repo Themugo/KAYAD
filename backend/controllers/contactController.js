@@ -1,3 +1,4 @@
+
 import Contact from "../models/Contact.js";
 import { deliver } from "../services/communicationGateway.service.js";
 import { logInfo, logError } from "../utils/logger.js";
@@ -15,18 +16,24 @@ const escapeHTML = (str) =>
 export const submitContact = async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
+
     if (!name || !email || !subject || !message) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
+
     const contact = await Contact.create({ name, email, subject, message });
 
-    deliver({
-      channel: "email",
-      eventType: "support.contact_form",
-      category: "transactional",
-      recipient: process.env.ADMIN_EMAIL || process.env.EMAIL_FROM,
-      subject: `Contact form: ${escapeHTML(subject)}`,
-      html: `<div style="font-family:sans-serif;background:#F6FAF9;color:#1E293B;padding:24px;max-width:500px;border:1px solid #D7E7E4;">
+    // Never send contact enquiries to the platform sender address.
+    const recipient = process.env.ADMIN_EMAIL?.trim();
+
+    if (recipient) {
+      deliver({
+        channel: "email",
+        eventType: "support.contact_form",
+        category: "transactional",
+        recipient,
+        subject: `Contact form: ${escapeHTML(subject)}`,
+        html: `<div style="font-family:sans-serif;background:#F6FAF9;color:#1E293B;padding:24px;max-width:500px;border:1px solid #D7E7E4;">
         <h2 style="color:#176B87;">New Contact Form Submission</h2>
         <p><strong>Name:</strong> ${escapeHTML(name)}</p>
         <p><strong>Email:</strong> ${escapeHTML(email)}</p>
@@ -34,14 +41,20 @@ export const submitContact = async (req, res) => {
         <hr style="border-color:#D7E7E4;" />
         <p>${escapeHTML(message)}</p>
       </div>`,
-      text: `New contact form submission from ${name} (${email}): ${subject} - ${message}`,
-      metadata: { contactId: contact._id, senderEmail: email },
-    }).catch(err => logError("Failed to send contact email", err));
+        text: `New contact form submission from ${name} (${email}): ${subject} - ${message}`,
+        metadata: { contactId: contact._id, senderEmail: email },
+      }).catch(err => logError("Failed to send contact email", err));
+    } else {
+      logInfo(
+        "Contact form notification skipped because ADMIN_EMAIL is not configured",
+        { contactId: contact._id },
+      );
+    }
 
-    res.json({ success: true, message: "Message received. We'll get back to you soon." });
+    return res.json({ success: true, message: "Message received. We'll get back to you soon." });
   } catch (err) {
     logError("Contact form error", err);
-    res.status(500).json({ success: false, message: "Failed to send message" });
+    return res.status(500).json({ success: false, message: "Failed to send message" });
   }
 };
 

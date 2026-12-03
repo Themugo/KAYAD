@@ -239,17 +239,25 @@ const registrationMessage = (role, legacySellerRole) => role === "dealer"
           : "Account created successfully. Please verify your email before signing in.";
 
 const buildRegistrationVerificationPayload = async (user, verifyToken) => {
-  const verifyUrl = `${process.env.FRONTEND_URL || "https://www.kayad.space"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
+  const verifyUrl = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
   return {
     userId: user.id,
     channel: "email",
     eventType: COMMUNICATION_EVENTS.EMAIL_VERIFICATION,
     templateCode: "account_verification_email",
     recipient: user.email,
-    ...(await buildEmail("buildVerificationEmail", { name: user.name, verifyUrl }, {
-      subject: "Verify Your Email — KAYARD KE",
-      text: `Hi ${user.name || "there"}, verify your KAYARD KE email: ${verifyUrl}`,
-      html: `<p>Hi ${escHtml(user.name || "there")},</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p>`,
+    ...(await buildEmail("buildRegistrationEmail", {
+      name: user.name,
+      role: user.role,
+      verifyUrl
+    }, {
+      subject: "Welcome to KAYARD KE - Verify Your Email",
+      text: user.role === "dealer"
+        ? `Welcome to KAYARD KE, ${user.name || "there"}. We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
+        : `Welcome to KAYARD KE, ${user.name || "there"}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`,
+      html: user.role === "dealer"
+        ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`
+        : `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`,
     })),
     metadata: { verification: true },
     idempotencyKey: `registration-verification:${user.id}`,
@@ -449,30 +457,6 @@ export const register = async (req, res) => {
       })();
     }
 
-    void deliver({
-      userId: user.id,
-      channel: "email",
-      eventType: COMMUNICATION_EVENTS.REGISTRATION,
-      templateCode: "account_welcome_email",
-      recipient: user.email,
-      ...(await buildEmail("buildWelcomeEmail", { name: user.name, role: user.role }, {
-        subject: "Welcome to KAYARD KE",
-        text: role === "dealer"
-          ? `Welcome to KAYARD KE, ${user.name || "there"}. Your dealer application is under review.`
-          : legacySellerRole
-            ? `Welcome to KAYARD KE, ${user.name || "there"}. Your personal account is ready. Private selling is part of your account; any requirements are shown in your dashboard. Please verify your email.`
-            : `Welcome to KAYARD KE, ${user.name || "there"}. Your account is ready.`,
-        html: role === "dealer"
-          ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your dealer application is under review. Please verify your email.</p>`
-          : legacySellerRole
-            ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your personal account is ready. Private selling is part of your account; any requirements are shown in your dashboard. Please verify your email.</p>`
-            : `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your account is ready.</p>`,
-      })),
-      metadata: { welcome: true },
-      idempotencyKey: `registration-welcome:${user.id}`,
-    }).catch((e) => {
-      logError("Welcome email dispatch failed", e, { userId: user.id, event: "registration.completed" });
-    });
 
     return res.status(201).json({
       success: true,
@@ -1085,7 +1069,7 @@ export const resendVerification = async (req, res) => {
     // delivery cannot strand the account.
     void (async () => {
       try {
-        const verifyUrl = `${process.env.FRONTEND_URL || "https://www.kayad.space"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
+        const verifyUrl = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
         const verificationDelivery = await deliver({
           userId: user.id || user._id,
           channel: "email",
@@ -1145,7 +1129,7 @@ export const forgotPassword = async (req, res) => {
     // request open. The reset token is already persisted before dispatch, so a
     // provider timeout cannot turn a successful reset request into a browser
     // timeout. Keep the response identical for account-enumeration safety.
-    const resetUrl = `${process.env.FRONTEND_URL || "https://www.kayad.space"}/reset-password?token=${encodeURIComponent(token)}`;
+    const resetUrl = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/reset-password?token=${encodeURIComponent(token)}`;
     void deliver({
       userId: user.id || user._id,
       channel: "email",
