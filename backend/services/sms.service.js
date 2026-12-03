@@ -25,17 +25,17 @@ const sms = async (phone, message, context = {}, useQueue = QUEUE_MODE) => {
 export const sendWelcomeSMS = (phone, name) =>
   sms(
     phone,
-    `Welcome to KAYARD KE, ${name}! Your gateway to premium cars. Browse showrooms, join live auctions, and drive your dream today. kayad.space`,
+    `Welcome to KAYARD KE, ${name}! Your gateway to premium cars. Browse showrooms, join live auctions, and drive your dream today. kayard.co.ke`,
   );
 
 export const sendBidPlacedSMS = (phone, carTitle, amount) =>
-  sms(phone, `Bid confirmed! ${formatKES(amount)} on ${carTitle || "vehicle"}. You're in the running — watch the auction live at kayad.space`, {
+  sms(phone, `Bid confirmed! ${formatKES(amount)} on ${carTitle || "vehicle"}. You're in the running — watch the auction live at kayard.co.ke`, {
     carTitle,
     amount,
   });
 
 export const sendOutbidSMS = (phone, carTitle, amount) =>
-  sms(phone, `You've been outbid! Current bid: ${formatKES(amount)} on ${carTitle || "vehicle"}. Raise your bid now to win! kayad.space`, {
+  sms(phone, `You've been outbid! Current bid: ${formatKES(amount)} on ${carTitle || "vehicle"}. Raise your bid now to win! kayard.co.ke`, {
     carTitle,
     amount,
   });
@@ -50,7 +50,7 @@ export const sendEscrowReleasedSMS = (phone, amount, carTitle) =>
 export const sendEscrowRefundedSMS = (phone, amount, carTitle) =>
   sms(
     phone,
-    `Refund processed: ${formatKES(amount)} for ${carTitle || "vehicle"} returned to your M-Pesa. Browse more cars at kayad.space`,
+    `Refund processed: ${formatKES(amount)} for ${carTitle || "vehicle"} returned to your M-Pesa. Browse more cars at kayard.co.ke`,
     { amount, carTitle },
   );
 

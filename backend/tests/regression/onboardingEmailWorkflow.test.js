@@ -36,6 +36,31 @@ describe("onboarding email builders", () => {
     }
   });
 
+  test("combined registration email welcomes a Personal Account and includes verification", async () => {
+    const m = await load();
+    const verifyUrl = "https://app.example.test/verify-email?token=registration-token";
+    const out = m.buildRegistrationEmail({ name: "Amina", role: "user", verifyUrl });
+
+    expect(out.subject).toMatch(/Welcome.*Verify/i);
+    expect(out.text).toMatch(/Personal Account/);
+    expect(out.text).toMatch(/browse and buy vehicles and also sell privately/i);
+    expect(out.text).toContain(verifyUrl);
+    expect(out.text).toMatch(/expires in 24 hours/i);
+    expect(out.html).toContain(`href="${verifyUrl}"`);
+  });
+
+  test("combined dealer registration email distinguishes verification from approval and escapes names", async () => {
+    const m = await load();
+    const verifyUrl = "https://app.example.test/verify-email?token=dealer-token";
+    const evil = `<img src=x onerror=alert(1)>`;
+    const out = m.buildRegistrationEmail({ name: evil, role: "dealer", verifyUrl });
+
+    expect(out.text).toMatch(/dealer application/i);
+    expect(out.text).toMatch(/does not mean dealer approval/i);
+    expect(out.html).toContain(`href="${verifyUrl}"`);
+    expect(out.html).not.toContain("<img src=x");
+    expect(out.html).toContain("&lt;img");
+  });
   test("verification + reset emails carry the link in button, fallback text and plain text", async () => {
     const m = await load();
     const url = "https://app.example.test/verify-email?token=" + encodeURIComponent("a+b/c=");

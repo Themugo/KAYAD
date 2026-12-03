@@ -58,7 +58,7 @@ export async function getAnalyticsSettings() {
   return value;
 }
 
-const ownHosts = () => (process.env.FRONTEND_URL || "https://www.kayad.space").split(",").map((u) => { try { return new URL(u.trim()).hostname; } catch { return ""; } }).filter(Boolean);
+const ownHosts = () => (process.env.FRONTEND_URL || "https://kayard.co.ke").split(",").map((u) => { try { return new URL(u.trim()).hostname; } catch { return ""; } }).filter(Boolean);
 const countryOf = (h) => {
   const c = String(h["cf-ipcountry"] || h["x-vercel-ip-country"] || h["x-country-code"] || "").toUpperCase();
   return /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : null;

@@ -156,7 +156,7 @@ export const runSavedSearchNotificationJob = async ({ env = process.env, deps: i
           const payload = {
             userId: owner, eventType: COMMUNICATION_EVENTS.SAVED_SEARCH_MATCH, category: "marketing",
             title: `New matching vehicles: ${search.name}`, subject: `New vehicles matching ${search.name}`,
-            message: `${fresh.length} vehicle${fresh.length > 1 ? "s" : ""} added: ${titles}${rest}. View: https://www.kayad.space/saved-searches`,
+            message: `${fresh.length} vehicle${fresh.length > 1 ? "s" : ""} added: ${titles}${rest}. View: https://kayard.co.ke/saved-searches`,
             metadata: { savedSearchId: String(search.id), count: fresh.length, carIds: carIds.slice(0, 50), idempotencyKey: batchKey(search.id, carIds), vehicles: fresh.slice(0, 10).map((c) => ({ id: c.id, title: c.title })) },
           };
           // in-app first: it is the ledger entry that deduplicates future runs. Each channel is isolated so one user's disabled

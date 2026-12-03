@@ -13,7 +13,7 @@
 import { pathToFileURL } from "node:url";
 
 const BREVO_BASE = "https://api.brevo.com/v3";
-const DEFAULT_FROM = "noreply@kayad.space"; // keep in step with services/emailProvider.service.js
+const DEFAULT_FROM = "no-reply@kayard.co.ke"; // keep in step with services/emailProvider.service.js
 
 const mask = (address) => {
   const s = String(address || ""); const at = s.indexOf("@");
@@ -55,7 +55,7 @@ export async function run({ env = process.env, fetchImpl = globalThis.fetch, arg
   if (!report.config.apiKeyPresent) report.notes.push("BREVO_API_KEY is not visible to this process: verification and resend will fail safely (no token rotation, no false success).");
   if (report.config.apiKeyPresent && !report.config.apiKeyShapeLooksLikeBrevoV3) report.notes.push("BREVO_API_KEY does not look like a Brevo v3 key (expected the xkeysib- prefix).");
   if (report.config.fromIsBuiltInDefault) report.notes.push("No From address configured: the adapter would use the built-in default and the gateway treats email as NOT configured for event-driven messages. Set BREVO_FROM_EMAIL to a validated sender.");
-  if (!report.config.frontendUrlPresent) report.notes.push("FRONTEND_URL is not set: links fall back to https://www.kayad.space regardless of the environment.");
+  if (!report.config.frontendUrlPresent) report.notes.push("FRONTEND_URL is not set: links fall back to https://kayard.co.ke regardless of the environment.");
   else if (!report.config.frontendUrlIsHttps) report.notes.push("FRONTEND_URL is not https: verification links would not be https.");
 
   let ready = report.config.apiKeyPresent && report.config.apiKeyShapeLooksLikeBrevoV3 && report.config.fromConfigured && report.config.fromAddressValidFormat && report.config.frontendUrlIsHttps;

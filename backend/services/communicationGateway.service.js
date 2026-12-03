@@ -1,3 +1,4 @@
+
 import crypto from "crypto";
 import { create, update, findById, findOne } from "../db/index.js";
 import { sendRawEmail } from "./email.service.js";
@@ -57,8 +58,10 @@ const SECRET_BEARING_EVENTS = new Set([
 ]);
 const SAFE_TRACE_ID = /^(?:[a-f0-9]{12}|[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i;
 const SAFE_SOURCE_EVENTS = new Set(["seller.approval_pending"]);
+
 export const persistedDeliveryMetadata = ({ eventType, category, metadata = {}, subject, message, text, html }) => {
   const safe = { ...metadata };
+
   // STAGE 5C: one-time codes (category "otp") are secret-bearing regardless of the event name; the rendered body is never persisted.
   if (SECRET_BEARING_EVENTS.has(String(eventType || "").toLowerCase()) || String(category || "").toLowerCase() === "otp") {
     // Never persist rendered content, subject text, URLs, or arbitrary caller
@@ -67,23 +70,29 @@ export const persistedDeliveryMetadata = ({ eventType, category, metadata = {}, 
     // or `requestId`. Trace IDs must match the application's generated ID
     // formats; event flags must be booleans; sourceEvent must be a known value.
     const safeMetadata = {};
+
     for (const key of ["verification", "resend"]) {
       if (typeof safe[key] === "boolean") safeMetadata[key] = safe[key];
     }
+
     for (const key of ["correlationId", "requestId"]) {
       if (typeof safe[key] === "string" && SAFE_TRACE_ID.test(safe[key])) safeMetadata[key] = safe[key];
     }
+
     if (typeof safe.sourceEvent === "string" && SAFE_SOURCE_EVENTS.has(safe.sourceEvent)) {
       safeMetadata.sourceEvent = safe.sourceEvent;
     }
+
     return { ...safeMetadata, sensitiveBodyOmitted: true };
   }
+
   return { ...safe, subject, message, text, html };
 };
 
 const emitDeliveryUpdate = (delivery) => {
   const io = getIO();
   if (!io || !delivery?.user_id) return;
+
   io.to(`user_${delivery.user_id}`).emit("communicationDeliveryUpdated", {
     id: delivery.id,
     channel: delivery.channel,
@@ -113,6 +122,7 @@ export const recordDelivery = async (payload) => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   });
+
   // STAGE 2 API CONTRACT CONVERGENCE FIX: this returned the undefined
   // identifier `delivery` (the created row was assigned to `row`), so every
   // call that actually inserted a new row (i.e. every delivery that wasn't an
@@ -131,12 +141,13 @@ export const updateDelivery = async (id, patch) => {
     ...patch,
     updatedAt: new Date().toISOString(),
   });
+
   emitDeliveryUpdate(delivery);
   return delivery;
 };
 
 const providerConfigured = (channel) => {
-  if (channel === "email") return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_FROM_EMAIL);
+  if (channel === "email") return Boolean(process.env.BREVO_API_KEY);
   if (channel === "sms") return Boolean(process.env.AT_API_KEY && process.env.AT_USERNAME);
   if (channel === "whatsapp") return Boolean(
     process.env.TWILIO_ACCOUNT_SID &&
@@ -150,6 +161,7 @@ const sendWhatsApp = async (phone, body) => sendTwilioWhatsApp({ phone, message:
 
 const preferenceAllows = async (userId, channel, category) => {
   if (!userId || channel === "in_app" || category === "otp" || category === "system") return true;
+
   try {
     const prefs = await findOne("communication_preferences", { userId });
     if (!prefs) return category !== "marketing";
@@ -181,6 +193,7 @@ export const deliver = async ({
   if (!CHANNELS.has(channel)) throw new Error(`Unsupported communication channel: ${channel}`);
   if (!recipient && channel !== "in_app") throw new Error(`Missing ${channel} recipient`);
   if (!(await preferenceAllows(userId, channel, category))) throw new Error(`Communication channel ${channel} is disabled for ${category} messages`);
+
   if (!(await isCommunicationEnabled({ eventType, channel, category }))) {
     logInfo("Communication suppressed by admin rollout control", { eventType, channel, category });
     return null;
@@ -195,17 +208,24 @@ export const deliver = async ({
         : "socket";
 
   let delivery = deliveryId ? await findById("communication_deliveries", deliveryId) : null;
+
   if (!delivery && idempotencyKey) {
     delivery = await findOne("communication_deliveries", { provider, channel, idempotencyKey });
     if (delivery) return delivery;
   }
+
   if (!delivery) {
     try {
       delivery = await recordDelivery({
-        userId, channel, eventType, templateCode,
-        recipient: recipient || String(userId || ""), provider,
+        userId,
+        channel,
+        eventType,
+        templateCode,
+        recipient: recipient || String(userId || ""),
+        provider,
         status: channel === "in_app" ? "delivered" : "queued",
-        metadata: persistedDeliveryMetadata({ eventType, category, metadata, subject, message, text, html }), category,
+        metadata: persistedDeliveryMetadata({ eventType, category, metadata, subject, message, text, html }),
+        category,
         idempotencyKey,
       });
     } catch (error) {
@@ -215,10 +235,16 @@ export const deliver = async ({
       if (error?.code === "23505" && idempotencyKey) {
         delivery = await findOne("communication_deliveries", { provider, channel, idempotencyKey });
       }
+
       if (!delivery) throw error;
     }
+  } else {
+    await updateDelivery(delivery.id, {
+      status: "sending",
+      lastAttemptAt: new Date().toISOString(),
+      lastError: null,
+    });
   }
-  else await updateDelivery(delivery.id, { status: "sending", lastAttemptAt: new Date().toISOString(), lastError: null });
 
   try {
     if (channel === "in_app") {
@@ -234,17 +260,31 @@ export const deliver = async ({
           read: false,
           ...(safeInAppLink(metadata?.link) ? { link: safeInAppLink(metadata.link) } : {}),
         });
+
         const io = getIO();
         if (io) {
-          const payload = { _id: row?.id, id: row?.id, userId, title: row?.title, message: row?.message, type: row?.type, read: false, createdAt: row?.createdAt || row?.created_at, ...(row?.link ? { link: row.link } : {}) };
+          const payload = {
+            _id: row?.id,
+            id: row?.id,
+            userId,
+            title: row?.title,
+            message: row?.message,
+            type: row?.type,
+            read: false,
+            createdAt: row?.createdAt || row?.created_at,
+            ...(row?.link ? { link: row.link } : {}),
+          };
+
           io.to(`user_${userId}`).emit("notification", payload);
           io.to(String(userId)).emit("notification", payload);
         }
       }
+
       return delivery;
     }
 
     let result;
+
     if (channel === "email") {
       result = await sendRawEmail({ to: recipient, subject, html, text });
       if (!result?.success) throw new Error(result?.error || "Email provider rejected delivery");
@@ -261,13 +301,16 @@ export const deliver = async ({
       sentAt: new Date().toISOString(),
       lastError: null,
     });
+
     logInfo("Communication accepted by provider", { deliveryId: delivery.id, channel, provider });
     return updated;
   } catch (error) {
     logError("Communication delivery failed", error, { deliveryId: delivery.id, channel, provider });
+
     const retryCount = Number(delivery.retryCount || 0) + 1;
     const retryable = retryCount <= 3;
     const delayMs = Math.min(60 * 60 * 1000, Math.pow(2, retryCount) * 60 * 1000);
+
     return updateDelivery(delivery.id, {
       status: retryable ? "failed" : "dead_letter",
       lastError: error.message,
@@ -294,8 +337,10 @@ export const sendUserCommunication = async ({
 }) => {
   const user = await findById("users", userId, "id,email,phone");
   if (!user) throw new Error("User not found");
+
   const results = [];
   const eventIdentity = metadata?.idempotencyKey || metadata?.eventId || metadata?.sourceEventId || metadata?.paymentId || metadata?.escrowId || metadata?.applicationId || metadata?.inspectionId || metadata?.bookingId || metadata?.bidId || metadata?.carId || metadata?.sellerId || metadata?.dealerId;
+
   for (const channel of channels) {
     // Optional providers must be capability-aware. Missing SMS/WhatsApp
     // credentials should not create failed deliveries for unrelated
@@ -304,32 +349,78 @@ export const sendUserCommunication = async ({
       logInfo("Communication channel skipped because provider is not configured", { channel });
       continue;
     }
+
     if (channel === "email" && !providerConfigured(channel)) {
       logInfo("Email channel skipped because Brevo is not configured", { channel });
       continue;
     }
+
     if (channel === "in_app") {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, subject: title, message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
+      results.push(await deliver({
+        userId,
+        channel,
+        eventType,
+        category,
+        templateCode,
+        subject: title,
+        message,
+        metadata,
+        idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null,
+      }));
     } else if (channel === "email" && user.email) {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.email, subject, html: html || `<p>${escapeHtml(message)}</p>`, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
+      results.push(await deliver({
+        userId,
+        channel,
+        eventType,
+        category,
+        templateCode,
+        recipient: user.email,
+        subject,
+        html: html || `<p>${escapeHtml(message)}</p>`,
+        text: message,
+        metadata,
+        idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null,
+      }));
     } else if ((channel === "sms" || channel === "whatsapp") && user.phone) {
-      results.push(await deliver({ userId, channel, eventType, category, templateCode, recipient: user.phone, message, text: message, metadata, idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null }));
+      results.push(await deliver({
+        userId,
+        channel,
+        eventType,
+        category,
+        templateCode,
+        recipient: user.phone,
+        message,
+        text: message,
+        metadata,
+        idempotencyKey: eventIdentity ? `${eventType}:${eventIdentity}:${userId}:${channel}` : null,
+      }));
     }
   }
+
   return results;
 };
 
 export const handleProviderStatus = async ({ provider, providerMessageId, status, error = null, providerEventId = null, metadata = {} }) => {
   if (!providerMessageId) return null;
+
   return withLock(`communication-webhook:${provider}:${providerMessageId}`, async () => {
     const db = await import("../db/index.js");
     const delivery = await db.findOne("communication_deliveries", { providerMessageId, provider });
     if (!delivery) return null;
+
     const normalized = String(status || "").toLowerCase();
-    const nextStatus = TERMINAL.has(normalized) ? normalized : normalized === "accepted" || normalized === "queued" ? "queued" : normalized === "sending" ? "sending" : "failed";
+    const nextStatus = TERMINAL.has(normalized)
+      ? normalized
+      : normalized === "accepted" || normalized === "queued"
+        ? "queued"
+        : normalized === "sending"
+          ? "sending"
+          : "failed";
+
     const hashedEventId = providerEventId ? hashExternalId(provider, providerEventId) : null;
     if (hashedEventId && delivery.providerEventId === hashedEventId) return delivery;
     if (!DELIVERY_TRANSITIONS[delivery.status]?.has(nextStatus)) return delivery;
+
     return updateDelivery(delivery.id, {
       status: nextStatus,
       provider,

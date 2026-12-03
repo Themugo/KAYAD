@@ -2,8 +2,8 @@ import { recordMetric, setGauge, incrementCounter } from "../config/metrics.js";
 import { logInfo, logError, logWarn } from "../utils/logger.js";
 
 const APP_NAME = process.env.APP_NAME || "KAYARD KE";
-const APP_URL = process.env.FRONTEND_URL || "https://www.kayad.space";
-const FROM = process.env.BREVO_FROM_EMAIL || process.env.EMAIL_FROM || `noreply@kayad.space`;
+const APP_URL = process.env.FRONTEND_URL || "https://kayard.co.ke";
+const FROM = process.env.BREVO_FROM_EMAIL || process.env.EMAIL_FROM || `no-reply@kayard.co.ke`;
 
 // Escape untrusted text before interpolating into HTML email bodies.
 export const esc = (value) =>
@@ -441,6 +441,31 @@ export const sendSavedSearchAlertEmail = (user, search, matchedCars, totalCount)
 
 // ── Onboarding payload builders (used by the communication gateway) ──────────
 // Branded, escaped, and URL-safe. Return { subject, text, html }.
+// Combined registration email: verification plus role-specific onboarding.
+export const buildRegistrationEmail = ({ name, role, verifyUrl }) => {
+  const displayName = name || "there";
+  const isDealer = role === "dealer";
+  const subject = `Welcome to ${APP_NAME} — Verify Your Email`;
+
+  const text = isDealer
+    ? `Welcome to ${APP_NAME}, ${displayName}. We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
+    : `Welcome to ${APP_NAME}, ${displayName}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`;
+
+  const html = layout(`
+    ${heading(`Welcome, ${esc(displayName)}!`)}
+    ${para(isDealer
+      ? "We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made."
+      : "Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account."
+    )}
+    ${btn("Verify My Email →", verifyUrl)}
+    ${para(`If the button does not work, copy this link into your browser:<br/><span style="word-break:break-all;color:#13B8A6;">${esc(verifyUrl)}</span>`)}
+    ${divider()}
+    ${para("<em style='color:#94A3B8;font-size:13px;'>This link expires in 24 hours. If you did not create an account, you can safely ignore this email.</em>")}
+  `, subject);
+
+  return { subject, text, html };
+};
+
 export const buildVerificationEmail = ({ name, verifyUrl, resend = false }) => ({
   subject: `Verify Your Email — ${APP_NAME}`,
   text: `Hi ${name || "there"}, ${resend ? "here is your new" : "verify your"} ${APP_NAME} email link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`,
